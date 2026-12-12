@@ -15,17 +15,24 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
-import net.minecraft.entity.mob.ZombieEntity;
+import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
+import com.latexoutbreak.infection.Strain;
 import net.minecraft.text.Text;
 
 public class LatexOutbreakClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        EntityRendererRegistry.<ZombieEntity>register(ModEntities.DARK_GOO_WOLF, ctx -> new LatexBeastRenderer(ctx,
-                LatexOutbreak.id("textures/entity/dark_goo_wolf.png"), LatexOutbreak.id("textures/entity/dark_goo_wolf_eyes.png")));
-        EntityRendererRegistry.<ZombieEntity>register(ModEntities.WHITE_GOO_CAT, ctx -> new LatexBeastRenderer(ctx,
-                LatexOutbreak.id("textures/entity/white_goo_cat.png"), LatexOutbreak.id("textures/entity/white_goo_cat_eyes.png")));
-        EntityRendererRegistry.register(ModEntities.GOO_SHARK, GooSharkRenderer::new);
+        EntityRendererRegistry.register(ModEntities.DARK_GOO_WOLF, ctx -> new AnthroBeastRenderer<>(ctx, Strain.DARK, 1.0f));
+        EntityRendererRegistry.register(ModEntities.WHITE_GOO_CAT, ctx -> new AnthroBeastRenderer<>(ctx, Strain.WHITE, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_SHARK, ctx -> new AnthroBeastRenderer<>(ctx, Strain.SHARK, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_FOX, ctx -> new AnthroBeastRenderer<>(ctx, Strain.FOX, 0.95f));
+        EntityRendererRegistry.register(ModEntities.GOO_TIGER, ctx -> new AnthroBeastRenderer<>(ctx, Strain.TIGER, 1.12f));
+        EntityRendererRegistry.register(ModEntities.GOO_DRAGON, ctx -> new AnthroBeastRenderer<>(ctx, Strain.DRAGON, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_BAT, ctx -> new AnthroBeastRenderer<>(ctx, Strain.BAT, 0.5f));
+        EntityRendererRegistry.register(ModEntities.GOO_SNAKE, ctx -> new AnthroBeastRenderer<>(ctx, Strain.SNAKE, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_SQUID, ctx -> new AnthroBeastRenderer<>(ctx, Strain.SQUID, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_DEER, ctx -> new AnthroBeastRenderer<>(ctx, Strain.DEER, 1.0f));
+        EntityRendererRegistry.register(ModEntities.GOO_SPIT, FlyingItemEntityRenderer::new);
 
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), ModBlocks.DARK_GOO_PUDDLE, ModBlocks.WHITE_GOO_PUDDLE);
 
@@ -49,11 +56,8 @@ public class LatexOutbreakClient implements ClientModInitializer {
         if (entry == null) return;
 
         int x = 6, y = 6;
-        int color = switch (entry.strain()) {
-            case WHITE -> 0xFFE8E8F0;
-            case SHARK -> 0xFF5FA8D3;
-            default -> 0xFF7A4FE0;
-        };
+        Integer rgb = entry.strain().color().getColorValue();
+        int color = 0xFF000000 | (rgb == null ? 0xFFFFFF : rgb);
         if (entry.transformed()) {
             ctx.drawTextWithShadow(client.textRenderer,
                     Text.translatable("hud.latexoutbreak.form", Text.translatable("strain.latexoutbreak." + entry.strain().id())), x, y, color);

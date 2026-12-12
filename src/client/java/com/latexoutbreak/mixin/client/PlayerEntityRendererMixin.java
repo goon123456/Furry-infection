@@ -1,7 +1,9 @@
 package com.latexoutbreak.mixin.client;
 
-import com.latexoutbreak.client.ClientInfectionState;
+import com.latexoutbreak.client.AnthroBeastRenderer;
 import com.latexoutbreak.client.LatexPlayerFeature;
+import com.latexoutbreak.client.model.AnthroBeastModel;
+import com.latexoutbreak.infection.Strain;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.OverlayTexture;
@@ -17,31 +19,25 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PlayerEntityRenderer.class)
 public abstract class PlayerEntityRendererMixin {
-    /** A transformed player's goo covers their skin, so hide the skin's outer layer (hat, jacket, sleeves, pants). */
+    /** A transformed player is drawn entirely by LatexPlayerFeature, so hide the human model. */
     @Inject(method = "setModelPose", at = @At("TAIL"))
-    private void latexoutbreak$hideOuterLayers(AbstractClientPlayerEntity player, CallbackInfo ci) {
-        ClientInfectionState.Entry entry = ClientInfectionState.get(player.getId());
-        if (entry == null || !entry.transformed()) return;
-        PlayerEntityModel<AbstractClientPlayerEntity> model = ((PlayerEntityRenderer) (Object) this).getModel();
-        model.hat.visible = false;
-        model.jacket.visible = false;
-        model.leftSleeve.visible = false;
-        model.rightSleeve.visible = false;
-        model.leftPants.visible = false;
-        model.rightPants.visible = false;
+    private void latexoutbreak$hideHuman(AbstractClientPlayerEntity player, CallbackInfo ci) {
+        if (LatexPlayerFeature.beastStrain(player) == null) return;
+        ((PlayerEntityRenderer) (Object) this).getModel().setVisible(false);
     }
 
-    /** In first person, cover the arm with a goo "sleeve". */
+    /** First person: draw the beast's arm instead of the (hidden) human one. */
     @Inject(method = "renderArm", at = @At("TAIL"))
-    private void latexoutbreak$gooArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
-                                      AbstractClientPlayerEntity player, ModelPart arm, ModelPart sleeve, CallbackInfo ci) {
-        ClientInfectionState.Entry entry = ClientInfectionState.get(player.getId());
-        if (entry == null || !entry.transformed()) return;
-        boolean wasVisible = sleeve.visible;
-        sleeve.visible = true;
-        sleeve.copyTransform(arm);
-        sleeve.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityTranslucent(LatexPlayerFeature.skin(entry.strain()))),
+    private void latexoutbreak$beastArm(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light,
+                                        AbstractClientPlayerEntity player, ModelPart arm, ModelPart sleeve, CallbackInfo ci) {
+        Strain strain = LatexPlayerFeature.beastStrain(player);
+        if (strain == null) return;
+        PlayerEntityModel<AbstractClientPlayerEntity> human = ((PlayerEntityRenderer) (Object) this).getModel();
+        AnthroBeastModel<AbstractClientPlayerEntity> beast = LatexPlayerFeature.modelFor(strain);
+        ModelPart beastArm = arm == human.rightArm ? beast.rightArm : beast.leftArm;
+        beastArm.copyTransform(arm);
+        beastArm.visible = true;
+        beastArm.render(matrices, vertexConsumers.getBuffer(RenderLayer.getEntityCutoutNoCull(AnthroBeastRenderer.texture(strain))),
                 light, OverlayTexture.DEFAULT_UV);
-        sleeve.visible = wasVisible;
     }
 }

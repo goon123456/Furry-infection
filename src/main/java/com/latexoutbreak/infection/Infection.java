@@ -26,6 +26,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -114,8 +115,19 @@ public final class Infection {
 
     // ---- ticking ------------------------------------------------------------------------------
 
+    /** Winged forms glide instead of falling (hold sneak to drop normally). */
+    private static void tickGlide(ServerPlayerEntity player) {
+        InfectionData data = get(player);
+        if (!data.transformed() || (data.strain() != Strain.DRAGON && data.strain() != Strain.BAT)) return;
+        if (!player.isOnGround() && !player.isTouchingWater() && !player.isSneaking() && !player.getAbilities().flying
+                && player.getVelocity().y < -0.15) {
+            player.addStatusEffect(effect(StatusEffects.SLOW_FALLING, 10, 0));
+        }
+    }
+
     private static void tick(MinecraftServer server) {
         int ticks = server.getTicks();
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) tickGlide(player);
         if (ticks % 20 != 0) return;
         for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
             InfectionData data = get(player);
@@ -168,6 +180,13 @@ public final class Infection {
             case DARK -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.STRENGTH, StatusEffects.SPEED);
             case WHITE -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED, StatusEffects.JUMP_BOOST);
             case SHARK -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.WATER_BREATHING, StatusEffects.DOLPHINS_GRACE);
+            case FOX -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED);
+            case TIGER -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.STRENGTH, StatusEffects.RESISTANCE);
+            case DRAGON -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.FIRE_RESISTANCE, StatusEffects.SLOW_FALLING);
+            case BAT -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED, StatusEffects.SLOW_FALLING);
+            case SNAKE -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED);
+            case SQUID -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.WATER_BREATHING, StatusEffects.CONDUIT_POWER);
+            case DEER -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED, StatusEffects.JUMP_BOOST);
             case NONE -> List.of();
         };
     }
@@ -188,6 +207,25 @@ public final class Infection {
                 player.addStatusEffect(effect(StatusEffects.WATER_BREATHING, 60, 0));
                 if (player.isTouchingWater()) player.addStatusEffect(effect(StatusEffects.DOLPHINS_GRACE, 60, 0));
             }
+            case FOX -> player.addStatusEffect(effect(StatusEffects.SPEED, 60, 0)); // + no fall damage, see init()
+            case TIGER -> {
+                player.addStatusEffect(effect(StatusEffects.STRENGTH, 60, 1));
+                player.addStatusEffect(effect(StatusEffects.RESISTANCE, 60, 0));
+            }
+            case DRAGON -> player.addStatusEffect(effect(StatusEffects.FIRE_RESISTANCE, 60, 0)); // + gliding, see tickGlide()
+            case BAT -> player.addStatusEffect(effect(StatusEffects.SPEED, 60, 0));             // + gliding
+            case SNAKE -> {
+                player.addStatusEffect(effect(StatusEffects.SPEED, 60, 0));
+                player.removeStatusEffect(StatusEffects.POISON); // venom-proof
+            }
+            case SQUID -> {
+                player.addStatusEffect(effect(StatusEffects.WATER_BREATHING, 60, 0));
+                if (player.isTouchingWater()) player.addStatusEffect(effect(StatusEffects.CONDUIT_POWER, 60, 0));
+            }
+            case DEER -> {
+                player.addStatusEffect(effect(StatusEffects.SPEED, 60, 1));
+                player.addStatusEffect(effect(StatusEffects.JUMP_BOOST, 60, 0));
+            }
             case NONE -> { }
         }
     }
@@ -198,8 +236,10 @@ public final class Infection {
 
     public static ParticleEffect particleFor(Strain strain) {
         return switch (strain) {
-            case WHITE -> ParticleTypes.WHITE_ASH;
-            case SHARK -> ParticleTypes.BUBBLE_POP;
+            case WHITE, DEER -> ParticleTypes.WHITE_ASH;
+            case SHARK, SQUID -> ParticleTypes.BUBBLE_POP;
+            case FOX, TIGER -> ParticleTypes.SMALL_FLAME;
+            case DRAGON, SNAKE -> ParticleTypes.HAPPY_VILLAGER;
             default -> ParticleTypes.SQUID_INK;
         };
     }
@@ -208,7 +248,14 @@ public final class Infection {
         return switch (strain) {
             case WHITE -> ModEntities.WHITE_GOO_CAT;
             case SHARK -> ModEntities.GOO_SHARK;
-            default -> ModEntities.DARK_GOO_WOLF;
+            case FOX -> ModEntities.GOO_FOX;
+            case TIGER -> ModEntities.GOO_TIGER;
+            case DRAGON -> ModEntities.GOO_DRAGON;
+            case BAT -> ModEntities.GOO_BAT;
+            case SNAKE -> ModEntities.GOO_SNAKE;
+            case SQUID -> ModEntities.GOO_SQUID;
+            case DEER -> ModEntities.GOO_DEER;
+            case DARK, NONE -> ModEntities.DARK_GOO_WOLF;
         };
     }
 
@@ -254,6 +301,11 @@ public final class Infection {
             if (!data.transformed() && data.progress() > 0) newPlayer.setAttached(DATA, InfectionData.CLEAN);
             sync(newPlayer);
         });
+
+        // Fox forms always land on their feet.
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity instanceof ServerPlayerEntity p && source.isIn(DamageTypeTags.IS_FALL)
+                        && isTransformed(p) && get(p).strain() == Strain.FOX));
 
         // Transformed players spread their strain with their attacks.
         AttackEntityCallback.EVENT.register((player, world, hand, target, hit) -> {

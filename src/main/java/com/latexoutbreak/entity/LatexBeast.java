@@ -21,6 +21,7 @@ import net.minecraft.util.math.BlockPos;
 
 /** Shared behaviour for every latex beast. */
 public interface LatexBeast {
+    /** The strain this beast spreads. */
     Strain strain();
 
     /** How much infection one hit adds, before randomness. */
@@ -30,17 +31,17 @@ public interface LatexBeast {
     static boolean isEnemy(LatexBeast self, LivingEntity target) {
         if (target instanceof PlayerEntity player) {
             // Players who turned into the same strain are part of the pack.
-            return !(Infection.isTransformed(player) && Infection.get(player).strain() == self.strain());
+            return !Infection.isTransformed(player) || Infection.get(player).strain() != self.strain();
         }
         if (target instanceof LatexBeast other) {
-            // Rival strains fight. Sharks stay out of land feuds.
-            return other.strain() != self.strain()
-                    && self.strain() != Strain.SHARK && other.strain() != Strain.SHARK;
+            // The dark and white strains are at war. Everyone else keeps to themselves.
+            return (self.strain() == Strain.DARK && other.strain() == Strain.WHITE)
+                    || (self.strain() == Strain.WHITE && other.strain() == Strain.DARK);
         }
         return true;
     }
 
-    /** Replaces the vanilla zombie targeting with latex-beast targeting. */
+    /** Replaces vanilla targeting with latex-beast targeting. */
     static <T extends PathAwareEntity & LatexBeast> void setUpTargets(T mob, GoalSelector targetSelector) {
         targetSelector.clear(goal -> true);
         targetSelector.add(1, new RevengeGoal(mob));
@@ -58,10 +59,10 @@ public interface LatexBeast {
         }
     }
 
-    /** Beasts sometimes leave goo puddles behind (gamerule doGooSpread). */
+    /** Dark and white beasts sometimes leave goo puddles behind (gamerule doGooSpread). */
     static void maybeDripGoo(MobEntity mob, LatexBeast self) {
-        if (!(mob.getWorld() instanceof ServerWorld world)) return;
-        if (self.strain() == Strain.SHARK || mob.isTouchingWater()) return;
+        if (self.strain() != Strain.DARK && self.strain() != Strain.WHITE) return;
+        if (!(mob.getWorld() instanceof ServerWorld world) || mob.isTouchingWater()) return;
         if (mob.getRandom().nextInt(1200) != 0) return;
         if (!world.getGameRules().getBoolean(LatexOutbreak.DO_GOO_SPREAD)) return;
         BlockPos pos = mob.getBlockPos();

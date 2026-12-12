@@ -2,6 +2,13 @@
   "values": [
     "latexoutbreak:dark_goo",
     "latexoutbreak:white_goo",
-    "latexoutbreak:shark_tooth"
+    "latexoutbreak:shark_tooth",
+    "latexoutbreak:fox_tail_tuft",
+    "latexoutbreak:tiger_claw",
+    "latexoutbreak:dragon_scale",
+    "latexoutbreak:bat_wing_membrane",
+    "latexoutbreak:snake_fang",
+    "latexoutbreak:goo_ink_sac",
+    "latexoutbreak:deer_antler"
   ]
 }
