@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "latexoutbreak",
+  "version": "${version}",
+  "name": "Latex Outbreak",
+  "description": "Latex creatures roam the world. Get bitten and the infection spreads until you turn into a goo beast yourself, unless you find a cure.",
+  "authors": [
+    "goon123456"
+  ],
+  "license": "MIT",
+  "icon": "assets/latexoutbreak/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.latexoutbreak.LatexOutbreak"
+    ],
+    "client": [
+      "com.latexoutbreak.client.LatexOutbreakClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  },
+  "mixins": [
+    {
+      "config": "latexoutbreak.client.mixins.json",
+      "environment": "client"
+    }
+  ]
+}

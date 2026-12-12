@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/carpet",
+  "textures": {
+    "wool": "latexoutbreak:block/white_goo_puddle"
+  }
+}

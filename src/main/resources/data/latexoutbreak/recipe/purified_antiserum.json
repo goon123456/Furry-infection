@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " D ",
+    "GAG",
+    " D "
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:golden_apple"
+    },
+    "A": {
+      "item": "latexoutbreak:antiserum"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:purified_antiserum",
+    "count": 1
+  }
+}

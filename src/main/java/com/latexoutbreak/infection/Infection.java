@@ -1,0 +1,285 @@
+package com.latexoutbreak.infection;
+
+import com.latexoutbreak.LatexOutbreak;
+import com.latexoutbreak.entity.LatexBeast;
+import com.latexoutbreak.entity.ModEntities;
+import com.latexoutbreak.network.InfectionSyncPayload;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.EntityTrackingEvents;
+import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+
+import java.util.List;
+
+/** All server-side infection logic: spreading, stages, transformation, cures and syncing. */
+public final class Infection {
+    public static final AttachmentType<InfectionData> DATA = AttachmentRegistry.<InfectionData>builder()
+            .persistent(InfectionData.CODEC)
+            .copyOnDeath()
+            .initializer(() -> InfectionData.CLEAN)
+            .buildAndRegister(LatexOutbreak.id("infection"));
+
+    /** Infection grows by 1% every this many ticks (100 ticks = 5 s, so a fresh hit takes ~8 minutes). */
+    private static final int GROWTH_INTERVAL = 100;
+    /** Immunity granted by antiserum: 3 minutes. */
+    public static final int CURE_IMMUNITY = 20 * 60 * 3;
+
+    private static final List<RegistryEntry<StatusEffect>> STAGE_EFFECTS = List.of(
+            StatusEffects.HUNGER, StatusEffects.SLOWNESS, StatusEffects.WEAKNESS, StatusEffects.NAUSEA);
+
+    // ---- queries ------------------------------------------------------------------------------
+
+    public static InfectionData get(PlayerEntity player) {
+        return player.getAttachedOrElse(DATA, InfectionData.CLEAN);
+    }
+
+    public static boolean isTransformed(PlayerEntity player) {
+        return get(player).transformed();
+    }
+
+    // ---- changes ------------------------------------------------------------------------------
+
+    public static void set(ServerPlayerEntity player, InfectionData data) {
+        player.setAttached(DATA, data);
+        sync(player);
+    }
+
+    /** Adds infection from a strain. Does nothing to creative players, transformed players or immune players. */
+    public static void infect(ServerPlayerEntity player, Strain strain, int amount) {
+        if (!player.getServerWorld().getGameRules().getBoolean(LatexOutbreak.DO_LATEX_INFECTION)) return;
+        if (player.isCreative() || player.isSpectator()) return;
+        InfectionData data = get(player);
+        if (data.transformed() || data.immunity() > 0) return;
+
+        if (data.progress() == 0) {
+            player.sendMessage(Text.translatable("message.latexoutbreak.infected." + strain.id()).formatted(strain.color()), false);
+        }
+        int before = data.progress();
+        data = data.withStrain(strain).withProgress(before + amount);
+        set(player, data);
+        stageMessages(player, before, data.progress());
+        if (data.progress() >= 100) transform(player, strain);
+    }
+
+    /** Fully turns a player into a latex beast of the given strain. */
+    public static void transform(ServerPlayerEntity player, Strain strain) {
+        set(player, new InfectionData(100, strain, true, 0));
+        for (RegistryEntry<StatusEffect> e : STAGE_EFFECTS) player.removeStatusEffect(e);
+
+        ServerWorld world = player.getServerWorld();
+        world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED, SoundCategory.PLAYERS, 1f, 0.8f);
+        world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, SoundCategory.PLAYERS, 1.5f, 0.6f);
+        world.spawnParticles(particleFor(strain), player.getX(), player.getBodyY(0.5), player.getZ(), 60, 0.4, 0.8, 0.4, 0.05);
+
+        player.sendMessage(Text.translatable("message.latexoutbreak.transformed." + strain.id())
+                .formatted(strain.color(), Formatting.BOLD), false);
+        player.sendMessage(Text.translatable("message.latexoutbreak.transformed.hint").formatted(Formatting.GRAY), false);
+    }
+
+    /** Clears infection (and transformation) and grants temporary immunity. */
+    public static void cure(ServerPlayerEntity player) {
+        InfectionData data = get(player);
+        if (data.transformed()) {
+            for (RegistryEntry<StatusEffect> e : perksFor(data.strain())) player.removeStatusEffect(e);
+        }
+        for (RegistryEntry<StatusEffect> e : STAGE_EFFECTS) player.removeStatusEffect(e);
+        set(player, InfectionData.CLEAN.withImmunity(CURE_IMMUNITY));
+    }
+
+    // ---- ticking ------------------------------------------------------------------------------
+
+    private static void tick(MinecraftServer server) {
+        int ticks = server.getTicks();
+        if (ticks % 20 != 0) return;
+        for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
+            InfectionData data = get(player);
+            InfectionData updated = data;
+            if (data.immunity() > 0) updated = updated.withImmunity(data.immunity() - 20);
+
+            if (data.transformed()) {
+                applyPerks(player, data.strain());
+            } else if (data.progress() > 0 && !player.isCreative() && !player.isSpectator()) {
+                if (ticks % GROWTH_INTERVAL == 0) {
+                    updated = updated.withProgress(data.progress() + 1);
+                    stageMessages(player, data.progress(), updated.progress());
+                }
+                applyStageEffects(player, updated.progress());
+            }
+
+            if (!updated.equals(data)) {
+                // Immunity alone changing doesn't need a packet; progress changes do.
+                if (updated.progress() != data.progress()) set(player, updated);
+                else player.setAttached(DATA, updated);
+                if (updated.progress() >= 100) transform(player, updated.strain());
+            }
+        }
+    }
+
+    private static void applyStageEffects(ServerPlayerEntity player, int progress) {
+        if (progress >= 25) player.addStatusEffect(effect(StatusEffects.HUNGER, 60, 0));
+        if (progress >= 50) player.addStatusEffect(effect(StatusEffects.SLOWNESS, 60, 0));
+        if (progress >= 75) player.addStatusEffect(effect(StatusEffects.WEAKNESS, 60, 0));
+        if (progress >= 60 && player.getRandom().nextInt(25) == 0) {
+            player.addStatusEffect(effect(StatusEffects.NAUSEA, 120, 0));
+            player.sendMessage(Text.translatable("message.latexoutbreak.itch").formatted(Formatting.DARK_GRAY, Formatting.ITALIC), true);
+        }
+        if (player.getRandom().nextInt(4) == 0) {
+            player.getServerWorld().spawnParticles(particleFor(get(player).strain()),
+                    player.getX(), player.getBodyY(0.6), player.getZ(), 1 + progress / 30, 0.25, 0.4, 0.25, 0.01);
+        }
+    }
+
+    private static void stageMessages(ServerPlayerEntity player, int before, int after) {
+        for (int stage : new int[]{25, 50, 75, 90}) {
+            if (before < stage && after >= stage) {
+                player.sendMessage(Text.translatable("message.latexoutbreak.stage." + stage).formatted(Formatting.GOLD), false);
+            }
+        }
+    }
+
+    private static List<RegistryEntry<StatusEffect>> perksFor(Strain strain) {
+        return switch (strain) {
+            case DARK -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.STRENGTH, StatusEffects.SPEED);
+            case WHITE -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.SPEED, StatusEffects.JUMP_BOOST);
+            case SHARK -> List.of(StatusEffects.NIGHT_VISION, StatusEffects.WATER_BREATHING, StatusEffects.DOLPHINS_GRACE);
+            case NONE -> List.of();
+        };
+    }
+
+    private static void applyPerks(ServerPlayerEntity player, Strain strain) {
+        // Night vision is kept above 10 s so the screen doesn't flicker as it runs out.
+        player.addStatusEffect(effect(StatusEffects.NIGHT_VISION, 260, 0));
+        switch (strain) {
+            case DARK -> {
+                player.addStatusEffect(effect(StatusEffects.STRENGTH, 60, 0));
+                player.addStatusEffect(effect(StatusEffects.SPEED, 60, 0));
+            }
+            case WHITE -> {
+                player.addStatusEffect(effect(StatusEffects.SPEED, 60, 1));
+                player.addStatusEffect(effect(StatusEffects.JUMP_BOOST, 60, 1));
+            }
+            case SHARK -> {
+                player.addStatusEffect(effect(StatusEffects.WATER_BREATHING, 60, 0));
+                if (player.isTouchingWater()) player.addStatusEffect(effect(StatusEffects.DOLPHINS_GRACE, 60, 0));
+            }
+            case NONE -> { }
+        }
+    }
+
+    private static StatusEffectInstance effect(RegistryEntry<StatusEffect> type, int duration, int amplifier) {
+        return new StatusEffectInstance(type, duration, amplifier, true, false, true);
+    }
+
+    public static ParticleEffect particleFor(Strain strain) {
+        return switch (strain) {
+            case WHITE -> ParticleTypes.WHITE_ASH;
+            case SHARK -> ParticleTypes.BUBBLE_POP;
+            default -> ParticleTypes.SQUID_INK;
+        };
+    }
+
+    public static EntityType<? extends MobEntity> beastFor(Strain strain) {
+        return switch (strain) {
+            case WHITE -> ModEntities.WHITE_GOO_CAT;
+            case SHARK -> ModEntities.GOO_SHARK;
+            default -> ModEntities.DARK_GOO_WOLF;
+        };
+    }
+
+    /** Which strain (if any) the killer of something spreads. */
+    private static Strain strainOf(Entity attacker) {
+        if (attacker instanceof LatexBeast beast) return beast.strain();
+        if (attacker instanceof PlayerEntity player && isTransformed(player)) return get(player).strain();
+        return Strain.NONE;
+    }
+
+    // ---- syncing ------------------------------------------------------------------------------
+
+    private static InfectionSyncPayload payload(ServerPlayerEntity player) {
+        InfectionData d = get(player);
+        return new InfectionSyncPayload(player.getId(), d.strain().ordinal(), d.transformed(), d.progress());
+    }
+
+    /** Sends a player's state to themselves and everyone who can see them. */
+    public static void sync(ServerPlayerEntity player) {
+        InfectionSyncPayload payload = payload(player);
+        if (ServerPlayNetworking.canSend(player, InfectionSyncPayload.ID)) ServerPlayNetworking.send(player, payload);
+        for (ServerPlayerEntity other : PlayerLookup.tracking(player)) {
+            if (other != player && ServerPlayNetworking.canSend(other, InfectionSyncPayload.ID)) ServerPlayNetworking.send(other, payload);
+        }
+    }
+
+    // ---- events -------------------------------------------------------------------------------
+
+    public static void init() {
+        ServerTickEvents.END_SERVER_TICK.register(Infection::tick);
+
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.getPlayer()));
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player, origin, destination) -> sync(player));
+        EntityTrackingEvents.START_TRACKING.register((tracked, viewer) -> {
+            if (tracked instanceof ServerPlayerEntity trackedPlayer && ServerPlayNetworking.canSend(viewer, InfectionSyncPayload.ID)) {
+                ServerPlayNetworking.send(viewer, payload(trackedPlayer));
+            }
+        });
+
+        // Dying clears an unfinished infection. A full transformation stays.
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            InfectionData data = get(newPlayer);
+            if (!data.transformed() && data.progress() > 0) newPlayer.setAttached(DATA, InfectionData.CLEAN);
+            sync(newPlayer);
+        });
+
+        // Transformed players spread their strain with their attacks.
+        AttackEntityCallback.EVENT.register((player, world, hand, target, hit) -> {
+            if (!world.isClient && target instanceof ServerPlayerEntity victim && isTransformed(player)
+                    && player.getAttackCooldownProgress(0.5f) > 0.9f) {
+                infect(victim, get(player).strain(), 10);
+            }
+            return ActionResult.PASS;
+        });
+
+        // Villagers killed by a latex beast (or a transformed player) become beasts themselves.
+        ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
+            if (!(entity instanceof VillagerEntity villager)) return true;
+            if (!villager.getWorld().getGameRules().getBoolean(LatexOutbreak.DO_LATEX_INFECTION)) return true;
+            Strain strain = strainOf(source.getAttacker());
+            if (strain == Strain.NONE) return true;
+            MobEntity beast = villager.convertTo(beastFor(strain), false);
+            if (beast == null) return true;
+            beast.setHealth(beast.getMaxHealth());
+            if (villager.getWorld() instanceof ServerWorld world) {
+                world.playSound(null, beast.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_INFECT, SoundCategory.HOSTILE, 1f, 0.8f);
+                world.spawnParticles(particleFor(strain), beast.getX(), beast.getBodyY(0.5), beast.getZ(), 40, 0.3, 0.6, 0.3, 0.05);
+            }
+            return false;
+        });
+    }
+
+    private Infection() { }
+}
