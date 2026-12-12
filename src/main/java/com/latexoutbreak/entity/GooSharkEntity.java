@@ -1,5 +1,11 @@
 package com.latexoutbreak.entity;
 
+import com.latexoutbreak.ModSounds;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+
 import com.latexoutbreak.infection.Strain;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
@@ -12,7 +18,6 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
@@ -61,7 +66,13 @@ public class GooSharkEntity extends DrownedEntity implements LatexBeast {
     @Override protected void initEquipment(Random random, LocalDifficulty difficulty) { }
     @Override protected void applyAttributeModifiers(float chanceMultiplier) { }
 
-    @Override protected SoundEvent getAmbientSound() { return isTouchingWater() ? SoundEvents.ENTITY_GUARDIAN_AMBIENT : SoundEvents.ENTITY_DROWNED_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_GUARDIAN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_GUARDIAN_DEATH; }
+    @Override protected SoundEvent getAmbientSound() { return ModSounds.voice(strain()).ambient(); }
+    @Override protected SoundEvent getSwimSound() { return ModSounds.GOO_STEP; }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.voice(strain()).hurt(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.voice(strain()).death(); }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(ModSounds.GOO_STEP, 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
+    }
 }

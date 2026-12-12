@@ -1,0 +1,383 @@
+{
+  "dark.ambient": {
+    "sounds": [
+      "latexoutbreak:dark/ambient1",
+      "latexoutbreak:dark/ambient2",
+      "latexoutbreak:dark/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dark.ambient"
+  },
+  "dark.hurt": {
+    "sounds": [
+      "latexoutbreak:dark/hurt1",
+      "latexoutbreak:dark/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dark.hurt"
+  },
+  "dark.death": {
+    "sounds": [
+      "latexoutbreak:dark/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dark.death"
+  },
+  "dark.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:dark/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:dark/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.dark.call"
+  },
+  "white.ambient": {
+    "sounds": [
+      "latexoutbreak:white/ambient1",
+      "latexoutbreak:white/ambient2",
+      "latexoutbreak:white/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.white.ambient"
+  },
+  "white.hurt": {
+    "sounds": [
+      "latexoutbreak:white/hurt1",
+      "latexoutbreak:white/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.white.hurt"
+  },
+  "white.death": {
+    "sounds": [
+      "latexoutbreak:white/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.white.death"
+  },
+  "white.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:white/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:white/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.white.call"
+  },
+  "shark.ambient": {
+    "sounds": [
+      "latexoutbreak:shark/ambient1",
+      "latexoutbreak:shark/ambient2",
+      "latexoutbreak:shark/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.shark.ambient"
+  },
+  "shark.hurt": {
+    "sounds": [
+      "latexoutbreak:shark/hurt1",
+      "latexoutbreak:shark/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.shark.hurt"
+  },
+  "shark.death": {
+    "sounds": [
+      "latexoutbreak:shark/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.shark.death"
+  },
+  "shark.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:shark/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:shark/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.shark.call"
+  },
+  "fox.ambient": {
+    "sounds": [
+      "latexoutbreak:fox/ambient1",
+      "latexoutbreak:fox/ambient2",
+      "latexoutbreak:fox/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.fox.ambient"
+  },
+  "fox.hurt": {
+    "sounds": [
+      "latexoutbreak:fox/hurt1",
+      "latexoutbreak:fox/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.fox.hurt"
+  },
+  "fox.death": {
+    "sounds": [
+      "latexoutbreak:fox/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.fox.death"
+  },
+  "fox.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:fox/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:fox/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.fox.call"
+  },
+  "tiger.ambient": {
+    "sounds": [
+      "latexoutbreak:tiger/ambient1",
+      "latexoutbreak:tiger/ambient2",
+      "latexoutbreak:tiger/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.tiger.ambient"
+  },
+  "tiger.hurt": {
+    "sounds": [
+      "latexoutbreak:tiger/hurt1",
+      "latexoutbreak:tiger/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.tiger.hurt"
+  },
+  "tiger.death": {
+    "sounds": [
+      "latexoutbreak:tiger/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.tiger.death"
+  },
+  "tiger.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:tiger/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:tiger/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.tiger.call"
+  },
+  "dragon.ambient": {
+    "sounds": [
+      "latexoutbreak:dragon/ambient1",
+      "latexoutbreak:dragon/ambient2",
+      "latexoutbreak:dragon/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dragon.ambient"
+  },
+  "dragon.hurt": {
+    "sounds": [
+      "latexoutbreak:dragon/hurt1",
+      "latexoutbreak:dragon/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dragon.hurt"
+  },
+  "dragon.death": {
+    "sounds": [
+      "latexoutbreak:dragon/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dragon.death"
+  },
+  "dragon.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:dragon/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:dragon/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.dragon.call"
+  },
+  "bat.ambient": {
+    "sounds": [
+      "latexoutbreak:bat/ambient1",
+      "latexoutbreak:bat/ambient2",
+      "latexoutbreak:bat/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.bat.ambient"
+  },
+  "bat.hurt": {
+    "sounds": [
+      "latexoutbreak:bat/hurt1",
+      "latexoutbreak:bat/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.bat.hurt"
+  },
+  "bat.death": {
+    "sounds": [
+      "latexoutbreak:bat/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.bat.death"
+  },
+  "bat.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:bat/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:bat/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.bat.call"
+  },
+  "snake.ambient": {
+    "sounds": [
+      "latexoutbreak:snake/ambient1",
+      "latexoutbreak:snake/ambient2",
+      "latexoutbreak:snake/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.snake.ambient"
+  },
+  "snake.hurt": {
+    "sounds": [
+      "latexoutbreak:snake/hurt1",
+      "latexoutbreak:snake/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.snake.hurt"
+  },
+  "snake.death": {
+    "sounds": [
+      "latexoutbreak:snake/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.snake.death"
+  },
+  "snake.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:snake/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:snake/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.snake.call"
+  },
+  "squid.ambient": {
+    "sounds": [
+      "latexoutbreak:squid/ambient1",
+      "latexoutbreak:squid/ambient2",
+      "latexoutbreak:squid/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.squid.ambient"
+  },
+  "squid.hurt": {
+    "sounds": [
+      "latexoutbreak:squid/hurt1",
+      "latexoutbreak:squid/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.squid.hurt"
+  },
+  "squid.death": {
+    "sounds": [
+      "latexoutbreak:squid/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.squid.death"
+  },
+  "squid.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:squid/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:squid/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.squid.call"
+  },
+  "deer.ambient": {
+    "sounds": [
+      "latexoutbreak:deer/ambient1",
+      "latexoutbreak:deer/ambient2",
+      "latexoutbreak:deer/ambient3"
+    ],
+    "subtitle": "subtitles.latexoutbreak.deer.ambient"
+  },
+  "deer.hurt": {
+    "sounds": [
+      "latexoutbreak:deer/hurt1",
+      "latexoutbreak:deer/hurt2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.deer.hurt"
+  },
+  "deer.death": {
+    "sounds": [
+      "latexoutbreak:deer/death"
+    ],
+    "subtitle": "subtitles.latexoutbreak.deer.death"
+  },
+  "deer.call": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:deer/call1",
+        "attenuation_distance": 48
+      },
+      {
+        "name": "latexoutbreak:deer/call2",
+        "attenuation_distance": 48
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.deer.call"
+  },
+  "goo.step": {
+    "sounds": [
+      "latexoutbreak:goo/step1",
+      "latexoutbreak:goo/step2",
+      "latexoutbreak:goo/step3",
+      "latexoutbreak:goo/step4"
+    ],
+    "subtitle": "subtitles.latexoutbreak.goo.step"
+  },
+  "infection.heartbeat": {
+    "sounds": [
+      "latexoutbreak:heartbeat"
+    ],
+    "subtitle": "subtitles.latexoutbreak.infection.heartbeat"
+  },
+  "infection.creep": {
+    "sounds": [
+      "latexoutbreak:creep1",
+      "latexoutbreak:creep2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.infection.creep"
+  },
+  "infection.transform": {
+    "sounds": [
+      "latexoutbreak:transform"
+    ],
+    "subtitle": "subtitles.latexoutbreak.infection.transform"
+  },
+  "infection.cure": {
+    "sounds": [
+      "latexoutbreak:cure"
+    ],
+    "subtitle": "subtitles.latexoutbreak.infection.cure"
+  },
+  "dragon.spit": {
+    "sounds": [
+      "latexoutbreak:spit1",
+      "latexoutbreak:spit2"
+    ],
+    "subtitle": "subtitles.latexoutbreak.dragon.spit"
+  }
+}

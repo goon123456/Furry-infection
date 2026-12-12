@@ -7,10 +7,7 @@ import net.minecraft.entity.ai.RangedAttackMob;
 import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -42,7 +39,7 @@ public class GooDragonEntity extends AbstractLatexBeast implements RangedAttackM
         double dz = target.getZ() - this.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
         spit.setVelocity(dx, dy + flat * 0.12, dz, 1.3f, 4.0f);
-        this.playSound(SoundEvents.ENTITY_LLAMA_SPIT, 1.0f, 0.7f);
+        this.playSound(com.latexoutbreak.ModSounds.SPIT, 1.0f, 0.9f + this.getRandom().nextFloat() * 0.2f);
         this.getWorld().spawnEntity(spit);
     }
 
@@ -56,8 +53,4 @@ public class GooDragonEntity extends AbstractLatexBeast implements RangedAttackM
         }
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_HOGLIN_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_HOGLIN_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_HOGLIN_DEATH; }
-    @Override public float getSoundPitch() { return 1.3f; }
 }

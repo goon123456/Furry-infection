@@ -25,6 +25,7 @@
     "fabric-api": "*"
   },
   "mixins": [
+    "latexoutbreak.mixins.json",
     {
       "config": "latexoutbreak.client.mixins.json",
       "environment": "client"

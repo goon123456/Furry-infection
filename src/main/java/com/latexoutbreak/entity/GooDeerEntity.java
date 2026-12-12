@@ -9,11 +9,8 @@ import net.minecraft.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.entity.ai.goal.RevengeGoal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.world.World;
 
 /** A skittish antlered goo deer. Runs from you, but charges if you get too close. */
@@ -48,7 +45,4 @@ public class GooDeerEntity extends AbstractLatexBeast {
         if (target != null && target != getAttacker() && squaredDistanceTo(target) > 100) setTarget(null);
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_GOAT_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_GOAT_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_GOAT_DEATH; }
 }

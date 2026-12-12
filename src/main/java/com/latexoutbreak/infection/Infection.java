@@ -1,6 +1,8 @@
 package com.latexoutbreak.infection;
 
 import com.latexoutbreak.LatexOutbreak;
+import com.latexoutbreak.ModSounds;
+import com.latexoutbreak.network.CallPayload;
 import com.latexoutbreak.entity.LatexBeast;
 import com.latexoutbreak.entity.ModEntities;
 import com.latexoutbreak.network.InfectionSyncPayload;
@@ -31,12 +33,15 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Formatting;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.Function;
 
 /** All server-side infection logic: spreading, stages, transformation, cures and syncing. */
 public final class Infection {
@@ -94,8 +99,7 @@ public final class Infection {
         for (RegistryEntry<StatusEffect> e : STAGE_EFFECTS) player.removeStatusEffect(e);
 
         ServerWorld world = player.getServerWorld();
-        world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_VILLAGER_CONVERTED, SoundCategory.PLAYERS, 1f, 0.8f);
-        world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_HONEY_BLOCK_SLIDE, SoundCategory.PLAYERS, 1.5f, 0.6f);
+        world.playSound(null, player.getBlockPos(), ModSounds.TRANSFORM, SoundCategory.PLAYERS, 1.2f, 1f);
         world.spawnParticles(particleFor(strain), player.getX(), player.getBodyY(0.5), player.getZ(), 60, 0.4, 0.8, 0.4, 0.05);
 
         player.sendMessage(Text.translatable("message.latexoutbreak.transformed." + strain.id())
@@ -111,6 +115,7 @@ public final class Infection {
         }
         for (RegistryEntry<StatusEffect> e : STAGE_EFFECTS) player.removeStatusEffect(e);
         set(player, InfectionData.CLEAN.withImmunity(CURE_IMMUNITY));
+        player.getServerWorld().playSound(null, player.getBlockPos(), ModSounds.CURE, SoundCategory.PLAYERS, 1f, 1f);
     }
 
     // ---- ticking ------------------------------------------------------------------------------
@@ -168,11 +173,14 @@ public final class Infection {
     }
 
     private static void stageMessages(ServerPlayerEntity player, int before, int after) {
+        boolean crossed = false;
         for (int stage : new int[]{25, 50, 75, 90}) {
             if (before < stage && after >= stage) {
                 player.sendMessage(Text.translatable("message.latexoutbreak.stage." + stage).formatted(Formatting.GOLD), false);
+                crossed = true;
             }
         }
+        if (crossed) player.playSoundToPlayer(ModSounds.CREEP, SoundCategory.PLAYERS, 0.8f, 1f);
     }
 
     private static List<RegistryEntry<StatusEffect>> perksFor(Strain strain) {
@@ -284,7 +292,39 @@ public final class Infection {
 
     // ---- events -------------------------------------------------------------------------------
 
+
+    /**
+     * How the client answers {@link #beastStrain} for players, since the attachment only lives on the server.
+     * Set by the client initializer.
+     */
+    public static Function<PlayerEntity, Strain> clientLookup = p -> null;
+
+    /** The beast strain a player is transformed into, or null. Works on either side. */
+    public static Strain beastStrain(PlayerEntity player) {
+        if (player.getWorld().isClient()) return clientLookup.apply(player);
+        InfectionData data = get(player);
+        return data.transformed() ? data.strain() : null;
+    }
+
+    private static final int CALL_COOLDOWN = 60;
+    private static final Map<UUID, Long> LAST_CALL = new HashMap<>();
+
+    /** A transformed player pressed the call key: howl, hiss or roar so everyone nearby hears it. */
+    private static void call(ServerPlayerEntity player) {
+        Strain strain = beastStrain(player);
+        if (strain == null || player.isSpectator() || !player.isAlive()) return;
+        long now = player.getServerWorld().getTime();
+        Long last = LAST_CALL.get(player.getUuid());
+        if (last != null && now - last < CALL_COOLDOWN && now >= last) return;
+        LAST_CALL.put(player.getUuid(), now);
+        player.getServerWorld().playSound(null, player.getX(), player.getY(), player.getZ(),
+                ModSounds.voice(strain).call(), SoundCategory.PLAYERS, 2.0f, 0.95f + player.getRandom().nextFloat() * 0.1f);
+        player.getServerWorld().spawnParticles(particleFor(strain), player.getX(), player.getEyeY(), player.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
+    }
+
     public static void init() {
+        ServerPlayNetworking.registerGlobalReceiver(CallPayload.ID, (payload, context) -> call(context.player()));
+        ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> LAST_CALL.remove(handler.player.getUuid()));
         ServerTickEvents.END_SERVER_TICK.register(Infection::tick);
 
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.getPlayer()));
@@ -326,7 +366,7 @@ public final class Infection {
             if (beast == null) return true;
             beast.setHealth(beast.getMaxHealth());
             if (villager.getWorld() instanceof ServerWorld world) {
-                world.playSound(null, beast.getBlockPos(), SoundEvents.ENTITY_ZOMBIE_INFECT, SoundCategory.HOSTILE, 1f, 0.8f);
+                world.playSound(null, beast.getBlockPos(), ModSounds.TRANSFORM, SoundCategory.HOSTILE, 1f, 1.1f);
                 world.spawnParticles(particleFor(strain), beast.getX(), beast.getBodyY(0.5), beast.getZ(), 40, 0.3, 0.6, 0.3, 0.05);
             }
             return false;

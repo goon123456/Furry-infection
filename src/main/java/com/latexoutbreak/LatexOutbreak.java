@@ -4,6 +4,7 @@ import com.latexoutbreak.block.ModBlocks;
 import com.latexoutbreak.entity.ModEntities;
 import com.latexoutbreak.infection.Infection;
 import com.latexoutbreak.item.ModItems;
+import com.latexoutbreak.network.CallPayload;
 import com.latexoutbreak.network.InfectionSyncPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -32,10 +33,12 @@ public class LatexOutbreak implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        ModSounds.init();
         ModBlocks.init();
         ModItems.init();
         ModEntities.init();
         PayloadTypeRegistry.playS2C().register(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC);
+        PayloadTypeRegistry.playC2S().register(CallPayload.ID, CallPayload.CODEC);
         Infection.init();
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> LatexCommand.register(dispatcher));
         LOGGER.info("Latex Outbreak loaded. Watch out for puddles.");

@@ -45,6 +45,7 @@ public class LatexOutbreakClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(InfectionSyncPayload.ID, (payload, context) -> ClientInfectionState.accept(payload));
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientInfectionState.clear());
 
+        SoundClient.init();
         HudRenderCallback.EVENT.register((ctx, tickCounter) -> drawHud(ctx));
     }
 

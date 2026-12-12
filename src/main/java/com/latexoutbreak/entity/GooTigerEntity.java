@@ -6,10 +6,7 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.goal.Goal;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
 import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
@@ -32,10 +29,6 @@ public class GooTigerEntity extends AbstractLatexBeast {
         super.initAttackGoals();
     }
 
-    @Override protected SoundEvent getAmbientSound() { return SoundEvents.ENTITY_OCELOT_AMBIENT; }
-    @Override protected SoundEvent getHurtSound(DamageSource source) { return SoundEvents.ENTITY_OCELOT_HURT; }
-    @Override protected SoundEvent getDeathSound() { return SoundEvents.ENTITY_OCELOT_DEATH; }
-    @Override public float getSoundPitch() { return 0.6f; }
 
     /** Leaps at a target 4-10 blocks away. */
     static class PounceGoal extends Goal {
@@ -66,7 +59,7 @@ public class GooTigerEntity extends AbstractLatexBeast {
             double strength = Math.min(1.6, Math.sqrt(tiger.squaredDistanceTo(target)) * 0.16);
             tiger.setVelocity(dir.x * strength, 0.5, dir.z * strength);
             tiger.getLookControl().lookAt(target);
-            tiger.playSound(SoundEvents.ENTITY_RAVAGER_ROAR, 0.6f, 1.6f);
+            tiger.playSound(com.latexoutbreak.ModSounds.voice(com.latexoutbreak.infection.Strain.TIGER).call(), 1.2f, 1.15f);
             cooldown = 80;
         }
     }

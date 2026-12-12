@@ -11,7 +11,6 @@ import net.minecraft.item.ItemUsage;
 import net.minecraft.item.Items;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
@@ -45,7 +44,6 @@ public class AntiserumItem extends Item {
                 player.sendMessage(Text.translatable(data.transformed()
                         ? "message.latexoutbreak.purified" : "message.latexoutbreak.cured").formatted(Formatting.GREEN), true);
             }
-            world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_BREWING_STAND_BREW, player.getSoundCategory(), 1f, 1.2f);
         }
         if (user instanceof PlayerEntity player && !player.getAbilities().creativeMode) {
             stack.decrement(1);

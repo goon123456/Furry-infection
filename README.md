@@ -60,6 +60,23 @@ animate on the beast body, and you get a beast arm in first person. The transfor
 Creatures of your own strain leave you alone. Other strains still
 attack you. Your attacks infect other players, and villagers you kill turn into your kind of creature.
 
+Transformed players also sound like their creature: goo footsteps, and the creature's hurt and death sounds.
+Press **V** (Beast Call, can be rebound under Controls) to howl, yowl, hiss or roar. Players up to about 48 blocks
+away can hear it. There is a 3-second cooldown.
+
+## Sounds
+
+Every sound is custom made for the mod:
+
+- Each strain has its own voice: idle sounds, hurt, death and a signature call (wolf howl, cat yowl, shark gurgle-roar,
+  fox yips, tiger roar, dragon roar, bat screech, snake hiss-rattle, squid warble, deer bugle).
+- Creatures (and transformed players) walk with wet goo footsteps.
+- While you're infected you hear a heartbeat that only you can hear. It starts at 25% and speeds up as the goo spreads,
+  and a creeping goo sound marks each new stage.
+- Transforming, being cured and dragon spit each have their own sound.
+
+All sounds have subtitles.
+
 ## Cures
 
 * **Antiserum** (shapeless): Glass Bottle + Golden Carrot + Sugar + any creature drop (an infection sample). It cures any infection below 100% and gives **3 minutes of immunity**.
@@ -104,3 +121,16 @@ python3 tools/gen_assets.py
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.
+
+## Changing the sounds
+
+`tools/gen_sounds.py` builds every `.ogg` in `assets/latexoutbreak/sounds/` and writes `sounds.json`. It works
+from a few Splice samples that it chops, re-pitches, filters and layers with synthesized sound. The raw samples are
+not in this repository, because they are licensed to the Splice account that downloaded them. Only the finished,
+processed sounds ship with the mod. The script's header lists which samples it expects. With those in a folder, run:
+
+```bash
+python3 tools/gen_sounds.py /path/to/samples
+```
+
+You need numpy and ffmpeg (with libvorbis).

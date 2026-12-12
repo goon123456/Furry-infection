@@ -1,5 +1,11 @@
 package com.latexoutbreak.entity;
 
+import com.latexoutbreak.ModSounds;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.math.BlockPos;
+
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ai.goal.LookAroundGoal;
@@ -63,5 +69,14 @@ public abstract class AbstractLatexBeast extends HostileEntity implements LatexB
     public void tickMovement() {
         super.tickMovement();
         LatexBeast.maybeDripGoo(this, this);
+    }
+
+    @Override protected SoundEvent getAmbientSound() { return ModSounds.voice(strain()).ambient(); }
+    @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.voice(strain()).hurt(); }
+    @Override protected SoundEvent getDeathSound() { return ModSounds.voice(strain()).death(); }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(ModSounds.GOO_STEP, 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
     }
 }
