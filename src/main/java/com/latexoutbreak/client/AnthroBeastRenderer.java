@@ -19,10 +19,16 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
     private final float scale;
 
     public AnthroBeastRenderer(EntityRendererProvider.Context ctx, Strain strain, float scale) {
-        super(ctx, new AnthroBeastModel<>(BeastModels.create(strain).bakeRoot(), strain), 0.5f * scale);
-        this.texture = texture(strain);
+        this(ctx, BeastModels.create(strain), strain, strain.id(), scale);
+    }
+
+    /** For creatures that aren't strains, like the lumen otter: their own model and textures/entity/{name}.png. */
+    public AnthroBeastRenderer(EntityRendererProvider.Context ctx, net.minecraft.client.model.geom.builders.LayerDefinition model,
+                               Strain look, String name, float scale) {
+        super(ctx, new AnthroBeastModel<>(model.bakeRoot(), look), 0.5f * scale);
+        this.texture = LatexOutbreak.id("textures/entity/" + name + ".png");
         this.scale = scale;
-        this.addLayer(new GlowingEyes<>(this, RenderType.eyes(eyes(strain))));
+        this.addLayer(new GlowingEyes<>(this, RenderType.eyes(LatexOutbreak.id("textures/entity/" + name + "_eyes.png"))));
     }
 
     public static ResourceLocation texture(Strain strain) { return LatexOutbreak.id("textures/entity/" + strain.id() + ".png"); }
@@ -34,6 +40,10 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
     @Override
     protected void scale(T entity, PoseStack matrices, float amount) {
         if (scale != 1.0f) matrices.scale(scale, scale, scale);
+        // An ambusher lying in wait is squashed flat into a puddle of goo.
+        if (entity instanceof com.latexoutbreak.entity.LatexBeast beast && beast.isDisguised()) matrices.scale(1.5f, 0.06f, 1.5f);
+        // Sitting pets drop down so their outstretched legs rest on the ground.
+        if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) matrices.translate(0, 0.6, 0);
     }
 
     @Override

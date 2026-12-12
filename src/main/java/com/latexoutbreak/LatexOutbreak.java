@@ -44,6 +44,9 @@ public class LatexOutbreak {
         ModItems.init(modBus);
         ModEntities.init(modBus);
         Infection.init(modBus);
+        com.latexoutbreak.ability.StrainAbilities.init();
+        com.latexoutbreak.entity.Rivalry.init();
+        com.latexoutbreak.worldgen.ModFeatures.init(modBus);
         com.latexoutbreak.lab.LabRegistry.init(modBus);
         modBus.addListener(LatexOutbreak::registerPayloads);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
@@ -51,7 +54,7 @@ public class LatexOutbreak {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("1");
+        PayloadRegistrar registrar = event.registrar("2");
         registrar.playToClient(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> clientSyncHandler.accept(payload)));
         registrar.playToServer(CallPayload.ID, CallPayload.CODEC,

@@ -45,6 +45,9 @@ PALETTES = {
                    eye=(90, 236, 236), nose=(70, 24, 52), bone=(246, 206, 224), membrane=(204, 92, 150), mark=(150, 56, 108), tip=(246, 206, 224)),
     "deer":   dict(base=(172, 120, 72), shadow=(130, 86, 48), hi=(222, 176, 128), accent=(244, 232, 210), paw=(56, 40, 30),
                    eye=(255, 190, 90), nose=(30, 22, 18), bone=(236, 222, 190), membrane=(172, 120, 72), mark=(250, 244, 230), tip=(250, 246, 238)),
+    # The lumen otter is not a strain: a shy glowing goo critter that can be tamed. Its spots glow in the dark.
+    "otter":  dict(base=(46, 128, 136), shadow=(26, 84, 94), hi=(150, 236, 226), accent=(196, 244, 232), paw=(30, 92, 100),
+                   eye=(255, 236, 130), nose=(18, 44, 50), bone=(230, 250, 244), membrane=(46, 128, 136), mark=(120, 255, 220), tip=(120, 255, 220)),
 }
 
 # ---------------------------------------------------------------------------------------------
@@ -234,8 +237,21 @@ def deer():
     ) + tail([(3, 3, 2, 0, "tail_tip")], first_pitch=0.4)
 
 
+def otter():
+    """Small, round and soft: a stubby muzzle, button ears, whisker tufts and a thick tapering rudder tail."""
+    return base_body(slim=True, head=(8, 7, 7)) + [
+        snout(-2, -3, -5.5, 4, 3, 2, "snout_light"),
+        Part("whiskers", "head", cubes=[Cube(-4.5, -2.5, -4, 1, 2, 1, "fluff"), Cube(3.5, -2.5, -4, 1, 2, 1, "fluff")]),
+        Part("chest_fluff", "body", cubes=[Cube(-3, 0.5, -2.5, 6, 6, 1, "fluff")]),
+    ] + ears(2, 2, (-3, -6.5, 0), 0.4) + tail([
+        (4, 4, 3, 0, "tail"), (4, 4, 2, -0.15, "tail"), (3, 4, 2, -0.15, "tail"), (2, 3, 1, -0.1, "tail_tip")], first_pitch=1.25)
+
+
 CREATURES = dict(dark=dark, white=white, shark=shark, fox=fox, tiger=tiger, dragon=dragon,
                  bat=bat, snake=snake, squid=squid, deer=deer)
+# Models that aren't strains: written as their own Java methods (not in the Strain switch).
+# name -> (texture name, builder); the palette is looked up by name.
+EXTRA_CREATURES = dict(otter=("lumen_otter", otter))
 
 # ---------------------------------------------------------------------------------------------
 # UV packing
@@ -318,6 +334,9 @@ def marking(strain, role, face, x, y, w, h, rng):
     if strain == "dragon" and (x // 2 + y // 2) % 2 == 0:
         return "scale"
     if strain == "squid" and rng.random() < 0.05:
+        return "mark"
+    if strain == "otter" and face in ("back", "left", "right", "top") and role in ("torso", "tail", "head", "thigh") \
+            and rng.random() < 0.08:
         return "mark"
     return None
 
@@ -512,6 +531,12 @@ def paint_creature(strain, parts, size):
     glow = Image.new("RGBA", size, (0, 0, 0, 0))
     for (x, y) in eyes:
         glow.putpixel((x, y), img.getpixel((x, y)))
+    if strain == "otter":  # bioluminescent spots and tail tip
+        mark = (*pal["mark"], 255)
+        for y in range(size[1]):
+            for x in range(size[0]):
+                if img.getpixel((x, y)) == mark:
+                    glow.putpixel((x, y), mark)
     return img, glow
 
 
@@ -682,6 +707,66 @@ def puddle(strain):
 
 
 
+CRYSTAL_COLORS = {
+    "dark": dict(edge=(18, 12, 30), body=(58, 38, 104), light=(140, 100, 226), core=(214, 186, 255)),
+    "white": dict(edge=(132, 150, 162), body=(214, 226, 234), light=(250, 252, 255), core=(150, 255, 214)),
+}
+
+
+def crystal(strain, age):
+    """A cross-model crystal cluster texture: three shards that grow taller with age."""
+    col = CRYSTAL_COLORS[strain]
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    full = (5, 8, 11, 15)[age]
+    for cx, w, ratio in ((3.5, 3, 0.65), (8, 4, 1.0), (12.5, 3, 0.55)):
+        h = max(3, round(full * ratio))
+        for y in range(16 - h, 16):
+            t = (y - (16 - h)) / max(1, h - 1)          # 0 at the tip, 1 at the base
+            half = max(0.5, min(w / 2, (t * h) / 2.2))  # pointed tip
+            x0, x1 = math.floor(cx - half), math.ceil(cx + half) - 1
+            for x in range(x0, x1 + 1):
+                if not 0 <= x < 16:
+                    continue
+                if x in (x0, x1) or y == 16 - h:
+                    c = col["edge"]
+                else:
+                    u = (x - x0) / max(1, x1 - x0)
+                    c = mix(col["body"], col["light"], u)
+                    if x == x1 - 1 and t < 0.85:
+                        c = col["core"]
+                img.putpixel((x, y), (*clamp(c), 255))
+    return img
+
+
+def write_json(rel, data):
+    import json
+    path = os.path.join(ASSETS, rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w") as fh:
+        json.dump(data, fh, indent=2)
+        fh.write("\n")
+
+
+FACING_ROT = {"up": {}, "down": {"x": 180}, "north": {"x": 90}, "south": {"x": 90, "y": 180},
+              "east": {"x": 90, "y": 90}, "west": {"x": 90, "y": 270}}
+
+
+def crystals():
+    for strain in CRYSTAL_COLORS:
+        name = f"{strain}_goo_crystal"
+        variants = {}
+        for age in range(4):
+            save(crystal(strain, age), "block", f"{name}_{age}")
+            write_json(f"models/block/{name}_{age}.json", {
+                "parent": "minecraft:block/cross", "textures": {"cross": f"latexoutbreak:block/{name}_{age}"},
+                "render_type": "minecraft:cutout"})
+            for facing, rot in FACING_ROT.items():
+                variants[f"age={age},facing={facing}"] = {"model": f"latexoutbreak:block/{name}_{age}", **rot}
+        write_json(f"blockstates/{name}.json", {"variants": variants})
+        write_json(f"models/item/{name}.json", {"parent": "minecraft:item/generated",
+                                                "textures": {"layer0": f"latexoutbreak:block/{name}_3"}})
+
+
 def save(img, folder, name):
     path = os.path.join(TEX, folder, name + ".png")
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -697,11 +782,19 @@ def main():
         save(tex, "entity", strain)
         save(glow, "entity", strain + "_eyes")
         blocks.append(java_creature(strain, parts, size))
+    for name, (texture, build) in EXTRA_CREATURES.items():
+        parts = build()
+        size = pack(parts)
+        tex, glow = paint_creature(name, parts, size)
+        save(tex, "entity", texture)
+        save(glow, "entity", texture + "_eyes")
+        blocks.append(java_creature(name, parts, size))
     write_java(blocks)
 
     items()
     save(puddle("dark"), "block", "dark_goo_puddle")
     save(puddle("white"), "block", "white_goo_puddle")
+    crystals()
 
     # Mod icon: the dark wolf's face, scaled up
     parts = dark()

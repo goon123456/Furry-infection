@@ -19,6 +19,20 @@ public final class ModBlocks {
     public static final DeferredBlock<GooPuddleBlock> WHITE_GOO_PUDDLE =
             BLOCKS.register("white_goo_puddle", () -> new GooPuddleBlock(Strain.WHITE, puddle(MapColor.SNOW)));
 
+    public static final DeferredBlock<GooCrystalBlock> DARK_GOO_CRYSTAL =
+            BLOCKS.register("dark_goo_crystal", () -> new GooCrystalBlock(Strain.DARK, crystal(MapColor.COLOR_PURPLE)));
+    public static final DeferredBlock<GooCrystalBlock> WHITE_GOO_CRYSTAL =
+            BLOCKS.register("white_goo_crystal", () -> new GooCrystalBlock(Strain.WHITE, crystal(MapColor.SNOW)));
+
+    private static BlockBehaviour.Properties crystal(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).noOcclusion().strength(1.5f).requiresCorrectToolForDrops()
+                .sound(SoundType.AMETHYST_CLUSTER).lightLevel(GooCrystalBlock::light).pushReaction(PushReaction.DESTROY);
+    }
+
+    public static GooCrystalBlock crystalFor(Strain strain) {
+        return strain == Strain.WHITE ? WHITE_GOO_CRYSTAL.get() : DARK_GOO_CRYSTAL.get();
+    }
+
     private static BlockBehaviour.Properties puddle(MapColor color) {
         return BlockBehaviour.Properties.of().mapColor(color).noCollission().instabreak().randomTicks()
                 .sound(SoundType.HONEY_BLOCK).noOcclusion().replaceable().pushReaction(PushReaction.DESTROY);

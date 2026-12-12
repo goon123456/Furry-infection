@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 
 import net.minecraft.network.chat.Component;
+import com.latexoutbreak.infection.Infection;
 import com.latexoutbreak.infection.Strain;
 
 @Mod(value = LatexOutbreak.MOD_ID, dist = Dist.CLIENT)
@@ -47,6 +48,8 @@ public class LatexOutbreakClient {
         event.registerEntityRenderer(ModEntities.GOO_SNAKE.get(), ctx -> new AnthroBeastRenderer<>(ctx, Strain.SNAKE, 1.0f));
         event.registerEntityRenderer(ModEntities.GOO_SQUID.get(), ctx -> new AnthroBeastRenderer<>(ctx, Strain.SQUID, 1.0f));
         event.registerEntityRenderer(ModEntities.GOO_DEER.get(), ctx -> new AnthroBeastRenderer<>(ctx, Strain.DEER, 1.0f));
+        event.registerEntityRenderer(ModEntities.LUMEN_OTTER.get(), ctx -> new AnthroBeastRenderer<>(ctx,
+                com.latexoutbreak.client.model.BeastModels.otter(), Strain.NONE, "lumen_otter", 0.55f));
         event.registerEntityRenderer(ModEntities.GOO_SPIT.get(), ThrownItemRenderer::new);
     }
 
@@ -71,7 +74,7 @@ public class LatexOutbreakClient {
         int color = 0xFF000000 | (rgb == null ? 0xFFFFFF : rgb);
         if (entry.transformed()) {
             ctx.drawString(client.font,
-                    Component.translatable("hud.latexoutbreak.form", Component.translatable("strain.latexoutbreak." + entry.strain().id())), x, y, color);
+                    Component.translatable("hud.latexoutbreak.form", Infection.formName(entry.strain(), entry.hybrid())), x, y, color);
             return;
         }
         ctx.drawString(client.font, Component.translatable("hud.latexoutbreak.infection", entry.progress()), x, y, 0xFFFFFFFF);

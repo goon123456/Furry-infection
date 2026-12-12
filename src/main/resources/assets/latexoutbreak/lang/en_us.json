@@ -164,5 +164,16 @@
   "message.latexoutbreak.chamber_recharging": "The chamber is still recharging (%ss).",
   "tooltip.latexoutbreak.cage": "Use on a knocked-out creature or player to lock them in. Attach a lead to drag it.",
   "tooltip.latexoutbreak.syringe.empty": "Fill from a serum vial or antiserum in your other hand.",
-  "tooltip.latexoutbreak.syringe.full": "Use on a creature or player. Sneak-use to inject yourself."
+  "tooltip.latexoutbreak.syringe.full": "Use on a creature or player. Sneak-use to inject yourself.",
+  "block.latexoutbreak.dark_goo_crystal": "Dark Goo Crystal",
+  "block.latexoutbreak.white_goo_crystal": "White Goo Crystal",
+  "entity.latexoutbreak.lumen_otter": "Lumen Otter",
+  "item.latexoutbreak.lumen_otter_spawn_egg": "Lumen Otter Spawn Egg",
+  "strain.latexoutbreak.hybrid": "%s / %s hybrid",
+  "message.latexoutbreak.fusing": "The %s goo and the %s goo are mixing in your blood... you're becoming something new.",
+  "message.latexoutbreak.transformed.hybrid": "The goo takes over. You are now a %s / %s hybrid!",
+  "message.latexoutbreak.otter.tamed": "The lumen otter trusts you now.",
+  "message.latexoutbreak.otter.hungry": "Your lumen otter is hungry. Feed it a fish before it gives up on you.",
+  "message.latexoutbreak.otter.feral": "Your lumen otter went too long without food. It has turned on you!",
+  "message.latexoutbreak.otter.betrayed": "You hurt your lumen otter. It has turned on you!"
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "latexoutbreak:block/white_goo_crystal_3"
+  },
+  "render_type": "minecraft:cutout"
+}

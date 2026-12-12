@@ -33,6 +33,9 @@ public final class ModEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<GooSquidEntity>> GOO_SQUID = beast("goo_squid", GooSquidEntity::new, 0.6f, 1.95f);
     public static final DeferredHolder<EntityType<?>, EntityType<GooDeerEntity>> GOO_DEER = beast("goo_deer", GooDeerEntity::new, 0.6f, 1.95f);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<LumenOtterEntity>> LUMEN_OTTER = register("lumen_otter",
+            () -> EntityType.Builder.of(LumenOtterEntity::new, MobCategory.CREATURE).sized(0.5f, 1.1f).eyeHeight(0.95f).clientTrackingRange(10));
+
     public static final DeferredHolder<EntityType<?>, EntityType<GooSpitEntity>> GOO_SPIT = register("goo_spit",
             () -> EntityType.Builder.<GooSpitEntity>of(GooSpitEntity::new, MobCategory.MISC).sized(0.25f, 0.25f)
                     .clientTrackingRange(4).updateInterval(10));
@@ -63,6 +66,7 @@ public final class ModEntities {
         event.put(GOO_SNAKE.get(), GooSnakeEntity.createAttributes().build());
         event.put(GOO_SQUID.get(), GooSquidEntity.createAttributes().build());
         event.put(GOO_DEER.get(), GooDeerEntity.createAttributes().build());
+        event.put(LUMEN_OTTER.get(), LumenOtterEntity.createAttributes().build());
     }
 
     private static void spawnPlacements(RegisterSpawnPlacementsEvent event) {
@@ -75,6 +79,7 @@ public final class ModEntities {
         event.register(GOO_DRAGON.get(), SpawnPlacementTypes.ON_GROUND, ground, Monster::checkMonsterSpawnRules, replace);
         event.register(GOO_SNAKE.get(), SpawnPlacementTypes.ON_GROUND, ground, Monster::checkMonsterSpawnRules, replace);
         event.register(GOO_DEER.get(), SpawnPlacementTypes.ON_GROUND, ground, Monster::checkMonsterSpawnRules, replace);
+        event.register(LUMEN_OTTER.get(), SpawnPlacementTypes.ON_GROUND, ground, LumenOtterEntity::canOtterSpawn, replace);
         event.register(GOO_BAT.get(), SpawnPlacementTypes.ON_GROUND, ground, GooBatEntity::canBatSpawn, replace);
         event.register(GOO_SHARK.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR, GooSharkEntity::canSharkSpawn, replace);
         event.register(GOO_SQUID.get(), SpawnPlacementTypes.IN_WATER, Heightmap.Types.OCEAN_FLOOR, GooSquidEntity::canSquidSpawn, replace);

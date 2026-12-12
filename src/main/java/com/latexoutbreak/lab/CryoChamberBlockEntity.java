@@ -222,7 +222,7 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
             ServerPlayer p = server.getServer().getPlayerList().getPlayer(player);
             if (p != null) {
                 worked = switch (dose.kind()) {
-                    case STRAIN -> { Infection.transform(p, dose.strain()); yield true; }
+                    case STRAIN -> { Infection.injectSerum(p, dose.strain()); yield true; }
                     case ANTISERUM, PURIFIED -> com.latexoutbreak.item.AntiserumItem.apply(p, dose.kind() == SyringeContents.Kind.PURIFIED);
                     case EMPTY -> false;
                 };

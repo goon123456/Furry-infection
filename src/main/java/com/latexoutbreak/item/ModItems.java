@@ -37,6 +37,11 @@ public final class ModItems {
     public static final DeferredItem<Item> GOO_INK_SAC = register("goo_ink_sac", () -> new Item(new Item.Properties()));
     public static final DeferredItem<Item> DEER_ANTLER = register("deer_antler", () -> new Item(new Item.Properties()));
 
+    public static final DeferredItem<Item> DARK_GOO_CRYSTAL = register("dark_goo_crystal",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.DARK_GOO_CRYSTAL.get(), new Item.Properties()));
+    public static final DeferredItem<Item> WHITE_GOO_CRYSTAL = register("white_goo_crystal",
+            () -> new net.minecraft.world.item.BlockItem(ModBlocks.WHITE_GOO_CRYSTAL.get(), new Item.Properties()));
+
     public static final DeferredItem<Item> ANTISERUM = register("antiserum", () -> new AntiserumItem(false, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> PURIFIED_ANTISERUM = register("purified_antiserum",
             () -> new AntiserumItem(true, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
@@ -52,6 +57,7 @@ public final class ModItems {
     public static final DeferredItem<Item> GOO_SNAKE_SPAWN_EGG = egg("goo_snake", ModEntities.GOO_SNAKE, 0x549c40, 0xe6d878);
     public static final DeferredItem<Item> GOO_SQUID_SPAWN_EGG = egg("goo_squid", ModEntities.GOO_SQUID, 0xcc5c96, 0x5aecec);
     public static final DeferredItem<Item> GOO_DEER_SPAWN_EGG = egg("goo_deer", ModEntities.GOO_DEER, 0xac7848, 0xf4e8d2);
+    public static final DeferredItem<Item> LUMEN_OTTER_SPAWN_EGG = egg("lumen_otter", ModEntities.LUMEN_OTTER, 0x2e8088, 0x78ffdc);
 
     /** What dragons spit. Not obtainable; it only exists so the projectile has something to look like. */
     public static final DeferredItem<Item> GOO_SPIT = ITEMS.registerSimpleItem("goo_spit");

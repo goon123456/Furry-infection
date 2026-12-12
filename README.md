@@ -13,14 +13,14 @@ tail, wings or tentacles that animate as it moves.
 
 | Creature | Where | What it does | Drops |
 |---|---|---|---|
-| **Dark Goo Wolf** | Forests, taigas (rarely anywhere) | Tough pack hunter, 28 HP. At war with white cats | Dark Goo |
-| **White Goo Cat** | Mountains, snowy biomes (rarely anywhere) | Fast but fragile, 16 HP. At war with dark wolves | White Goo |
+| **Dark Goo Wolf** | Forests, taigas (rarely anywhere) | Tough pack hunter, 28 HP. Packs of 2–4 follow a bigger alpha. At war with white cats | Dark Goo |
+| **White Goo Cat** | Mountains, snowy biomes (rarely anywhere) | Fast but fragile, 16 HP. A stalker. At war with dark wolves | White Goo |
 | **Goo Shark** | Oceans, rivers | Swims fast, strong bite | Goo Shark Tooth |
 | **Goo Fox** | Taigas, forests | Turns invisible for a moment after every bite | Goo Fox Tail Tuft |
 | **Goo Tiger** | Jungles, savannas | Huge (36 HP, 7 damage); pounces from up to 10 blocks away | Goo Tiger Claw |
 | **Goo Dragon** | Badlands, mountains | Spits infectious goo from range, glides instead of falling | Goo Dragon Scale |
 | **Goo Bat** | Caves (below y=50) | Small, flies and swoops down to bite | Goo Bat Wing Membrane |
-| **Goo Snake** | Jungles, swamps, deserts | Hooded serpent with a poisonous bite | Goo Snake Fang |
+| **Goo Snake** | Jungles, swamps, deserts | Hooded serpent with a poisonous bite. An ambusher | Goo Snake Fang |
 | **Goo Squid** | Deep oceans | Bite blinds you, and it squirts blinding ink when hit | Goo Ink Sac |
 | **Goo Deer** | Plains, meadows, forests | Runs away from you, but charges with its antlers if you get within 4 blocks | Goo Deer Antler |
 
@@ -28,12 +28,64 @@ None of the creatures burn in sunlight. If a creature kills a villager, the vill
 
 ![Side view](docs/creatures_side.png)
 
+### How they hunt
+
+* **Pack hunters (dark wolves).** The first wolf of a pack is its **alpha**: 30% bigger, with more health and a
+  harder hit. When the alpha picks a target it howls and the whole pack turns on it. Packmates near the alpha get
+  Strength and Speed, and wander back to it when they have nothing to chase.
+* **Stalkers (white cats).** While you look at a stalking cat it only creeps toward you, very slowly. Look away and
+  it rushes you, and from a few blocks out it lunges.
+* **Ambushers (snakes).** With nothing to hunt, a snake flattens itself into what looks like a goo puddle and goes
+  still and silent. Step within about a block and a half of it and it springs up at you. Hitting the "puddle"
+  wakes it too.
+
+![An alpha and its pack, a snake disguised as a puddle](docs/hunting.png)
+
+### The goo war
+
+Dark and white goo are natural enemies and attack each other on sight. When one kills the other it **absorbs**
+it: it heals fully, grows a little bigger and stronger (up to 3 times), and the loser melts into a puddle of its own
+goo. A juvenile that wins grows up on the spot. If you're a transformed dark or white beast, killing the rival kind
+heals you and gives you a burst of Regeneration and Strength.
+
+### Nests, crystals and juveniles
+
+Deep in caves, goo grows **nests**: clusters of glowing **goo crystals** on the floor, walls and ceiling, with
+puddles in between. Nests below y=0 are mostly dark goo; shallower ones are mostly white. Adult dark and white
+beasts also seed new crystals now and then while they roam dark places.
+
+A crystal swells over time (four sizes, glowing brighter as it grows), but only away from daylight. Fully grown,
+it cracks open and **hatches a juvenile** of its strain: half the size and half the strength, with a squeakier
+voice. After 20 minutes it grows into an adult. Nests stop hatching once 6 or more beasts are nearby.
+
+Mining a crystal with a pickaxe gives 1–3 goo; with Silk Touch you get the crystal itself, to grow your own.
+The `doGooSpread` game rule stops crystals growing.
+
+![A goo nest at night with an adult and a juvenile wolf, and a nest found in a lush cave](docs/nests.png)
+
+### Lumen otter
+
+A small, rare and shy creature of glowing teal goo, found by rivers, in swamps and in lush caves. It isn't a strain
+and never infects anyone. Wild otters run from you unless you're holding a fish.
+
+* **Taming:** feed it fish (any kind). Each fish has a 1 in 3 chance to win its trust.
+* **Tame otters** follow you, fight any latex beast they see, and help when you're attacked. Sneak + use with an
+  empty hand to make one sit or stand. Fish heals them.
+* **Trust can be lost.** Hit your otter and it turns on you at once. Leave it unfed for 3 in-game days and it gets
+  hungry and tells you so; after 5 days it goes feral, forgets you and attacks. A grudge fades after a minute, and
+  then you can win it back with fish.
+
+![Lumen otters, one sitting, next to a dark goo wolf](docs/otters.png)
+
 ## Infection
 
 * Each beast hit adds 10–17% infection of that beast's strain. After that, it grows by 1% every 5 seconds.
 * **25%**: hunger. **50%**: slowness. **60%+**: random nausea. **75%**: weakness.
 * A meter in the top-left corner shows how far along you are.
 * Dying before 100% clears the infection.
+* **Fusion:** if a beast of a *different* strain hits you while you're already infected, the two strains mix. The
+  first strain stays dominant and the newest one is mixed in (a third strain replaces the second). At 100% you
+  become a **hybrid** (see below).
 * **Goo puddles** slow you down and infect you while you stand in them. Beasts sometimes leave puddles
   behind, and puddles slowly spread (with a cap, so they won't cover the world).
 
@@ -44,18 +96,30 @@ animate on the beast body, and you get a beast arm in first person. The transfor
 
 ![A player transformed into a goo dragon](docs/player_dragon.png)
 
-| Form | Perks |
-|---|---|
-| Dark Goo Wolf | Night vision, Strength, Speed |
-| White Goo Cat | Night vision, Speed II, Jump Boost II |
-| Goo Shark | Night vision, Water Breathing, Dolphin's Grace in water |
-| Goo Fox | Night vision, Speed, no fall damage |
-| Goo Tiger | Night vision, Strength II, Resistance |
-| Goo Dragon | Night vision, Fire Resistance, glide (hold sneak to drop) |
-| Goo Bat | Night vision, Speed, glide (hold sneak to drop) |
-| Goo Snake | Night vision, Speed, immune to poison |
-| Goo Squid | Night vision, Water Breathing, Conduit Power in water |
-| Goo Deer | Night vision, Speed II, Jump Boost |
+| Form | Perks | Ability |
+|---|---|---|
+| Dark Goo Wolf | Night vision, Strength, Speed | |
+| White Goo Cat | Night vision, Speed II, Jump Boost II | |
+| Goo Shark | Night vision, Water Breathing, Dolphin's Grace in water | Swims more than twice as fast |
+| Goo Fox | Night vision, Speed | Never takes fall damage |
+| Goo Tiger | Night vision, Strength II, Resistance | Extra burst of speed while sprinting |
+| Goo Dragon | Night vision, Fire Resistance | Glides instead of falling (hold sneak to drop), softer landings |
+| Goo Bat | Night vision, Speed | Glides instead of falling (hold sneak to drop), softer landings |
+| Goo Snake | Night vision, Speed, immune to poison | Climbs straight up walls (hold sneak to cling in place), steps up full blocks |
+| Goo Squid | Night vision, Water Breathing, Conduit Power in water | Swims faster |
+| Goo Deer | Night vision, Speed II | Jumps about 3 blocks high and lands softly |
+
+### Hybrids
+
+A fused player becomes a hybrid of both strains. You keep the dominant strain's head, body and limbs, and wear the
+second strain's ears, horns, antlers, fins, wings and tail, each in its own colors. A snake or squid keeps its
+serpent tail or tentacles either way. Hybrids get the **perks and abilities of both strains** (a fox/dragon hybrid
+glides *and* never takes fall damage), and creatures of both strains treat you as one of their own.
+
+Injecting a second strain's serum into someone who is already transformed (yourself, a restrained player, or a
+player in a cryo chamber) also fuses it in. Purified Antiserum cures hybrids like any other form.
+
+![Hybrids, front and back: dark/fox, fox/dragon, snake/bat, white/shark, tiger/deer](docs/hybrids.png)
 
 Creatures of your own strain leave you alone. Other strains still
 attack you. Your attacks infect other players, and villagers you kill turn into your kind of creature.
@@ -123,14 +187,14 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
 
 ```
 /latex status [player]
-/latex infect <players> <strain> <amount>    (op)
-/latex transform <players> <strain>          (op)
-/latex cure <players>                                  (op)
+/latex infect <players> <strain> <amount>             (op)
+/latex transform <players> <strain> [second strain]   (op; a second strain makes a hybrid)
+/latex cure <players>                                 (op)
 
 # strains: dark, white, shark, fox, tiger, dragon, bat, snake, squid, deer
 
 /gamerule doLatexInfection false   # turn the infection off completely
-/gamerule doGooSpread false        # stop beasts dripping goo and puddles spreading
+/gamerule doGooSpread false        # stop goo puddles and crystals spreading, growing and hatching
 ```
 
 ## Building

@@ -146,7 +146,7 @@ public class SyringeItem extends Item implements GeoItem {
     private static boolean injectStrain(Player user, LivingEntity target, Strain strain) {
         if (target instanceof ServerPlayer victim) {
             if (victim == user || Capture.isRestrained(victim)) {
-                Infection.transform(victim, strain);
+                Infection.injectSerum(victim, strain);
                 return true;
             }
             if (Infection.isTransformed(victim) || victim.isCreative()) return false;

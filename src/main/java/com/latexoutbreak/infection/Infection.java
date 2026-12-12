@@ -82,39 +82,84 @@ public final class Infection {
         InfectionData data = get(player);
         if (data.transformed() || data.immunity() > 0) return;
 
-        if (data.progress() == 0) {
+        if (data.progress() == 0 || data.strain() == Strain.NONE) {
             player.displayClientMessage(Component.translatable("message.latexoutbreak.infected." + strain.id()).withStyle(strain.color()), false);
+            data = data.withStrain(strain).withHybrid(Strain.NONE);
+        } else if (data.strain() != strain && data.hybrid() != strain) {
+            // A second strain gets into blood that's already fighting the first: the two fuse.
+            // The first strain stays dominant; the newest one replaces any earlier mix.
+            data = data.withHybrid(strain);
+            player.displayClientMessage(Component.translatable("message.latexoutbreak.fusing",
+                    strainName(data.strain()), strainName(strain)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+            player.serverLevel().playSound(null, player.blockPosition(), ModSounds.CREEP.get(), SoundSource.PLAYERS, 1f, 0.7f);
         }
         int before = data.progress();
-        data = data.withStrain(strain).withProgress(before + amount);
+        data = data.withProgress(before + amount);
         set(player, data);
         stageMessages(player, before, data.progress());
-        if (data.progress() >= 100) transform(player, strain);
+        if (data.progress() >= 100) transform(player, data.strain(), data.hybrid());
+    }
+
+    public static Component strainName(Strain strain) {
+        return Component.translatable("strain.latexoutbreak." + strain.id());
+    }
+
+    /** The name of a player's form, e.g. "Dark Latex" or "Dark Latex / Goo Fox hybrid". */
+    public static Component formName(Strain strain, Strain hybrid) {
+        if (hybrid == Strain.NONE || hybrid == strain) return strainName(strain);
+        return Component.translatable("strain.latexoutbreak.hybrid", strainName(strain), strainName(hybrid));
     }
 
     /** Fully turns a player into a latex beast of the given strain. */
     public static void transform(ServerPlayer player, Strain strain) {
-        set(player, new InfectionData(100, strain, true, 0));
+        transform(player, strain, Strain.NONE);
+    }
+
+    /** Fully turns a player into a latex beast: a hybrid of two strains if hybrid isn't NONE. */
+    public static void transform(ServerPlayer player, Strain strain, Strain hybrid) {
+        InfectionData old = get(player);
+        if (old.transformed()) removePerks(player, old);
+        if (hybrid == strain) hybrid = Strain.NONE;
+        set(player, new InfectionData(100, strain, true, 0, hybrid));
         for (Holder<MobEffect> e : STAGE_EFFECTS) player.removeEffect(e);
 
         ServerLevel world = player.serverLevel();
         world.playSound(null, player.blockPosition(), ModSounds.TRANSFORM.get(), SoundSource.PLAYERS, 1.2f, 1f);
         world.sendParticles(particleFor(strain), player.getX(), player.getY(0.5), player.getZ(), 60, 0.4, 0.8, 0.4, 0.05);
 
-        player.displayClientMessage(Component.translatable("message.latexoutbreak.transformed." + strain.id())
-                .withStyle(strain.color(), ChatFormatting.BOLD), false);
+        if (hybrid != Strain.NONE) {
+            world.sendParticles(particleFor(hybrid), player.getX(), player.getY(0.5), player.getZ(), 40, 0.4, 0.8, 0.4, 0.05);
+            player.displayClientMessage(Component.translatable("message.latexoutbreak.transformed.hybrid",
+                    strainName(strain), strainName(hybrid)).withStyle(strain.color(), ChatFormatting.BOLD), false);
+        } else {
+            player.displayClientMessage(Component.translatable("message.latexoutbreak.transformed." + strain.id())
+                    .withStyle(strain.color(), ChatFormatting.BOLD), false);
+        }
         player.displayClientMessage(Component.translatable("message.latexoutbreak.transformed.hint").withStyle(ChatFormatting.GRAY), false);
+    }
+
+    /**
+     * A full dose of serum straight into the blood (syringe or cryo pod): transforms the player, or, if they're
+     * already a beast of another strain, fuses the new strain into them as a hybrid.
+     */
+    public static void injectSerum(ServerPlayer player, Strain strain) {
+        InfectionData data = get(player);
+        if (data.transformed() && data.strain() != strain) transform(player, data.strain(), strain);
+        else transform(player, strain);
     }
 
     /** Clears infection (and transformation) and grants temporary immunity. */
     public static void cure(ServerPlayer player) {
         InfectionData data = get(player);
-        if (data.transformed()) {
-            for (Holder<MobEffect> e : perksFor(data.strain())) player.removeEffect(e);
-        }
+        if (data.transformed()) removePerks(player, data);
         for (Holder<MobEffect> e : STAGE_EFFECTS) player.removeEffect(e);
         set(player, InfectionData.CLEAN.withImmunity(CURE_IMMUNITY));
         player.serverLevel().playSound(null, player.blockPosition(), ModSounds.CURE.get(), SoundSource.PLAYERS, 1f, 1f);
+    }
+
+    private static void removePerks(ServerPlayer player, InfectionData data) {
+        for (Holder<MobEffect> e : perksFor(data.strain())) player.removeEffect(e);
+        for (Holder<MobEffect> e : perksFor(data.hybrid())) player.removeEffect(e);
     }
 
     // ---- ticking ------------------------------------------------------------------------------
@@ -122,7 +167,7 @@ public final class Infection {
     /** Winged forms glide instead of falling (hold sneak to drop normally). */
     private static void tickGlide(ServerPlayer player) {
         InfectionData data = get(player);
-        if (!data.transformed() || (data.strain() != Strain.DRAGON && data.strain() != Strain.BAT)) return;
+        if (!data.transformed() || (!data.has(Strain.DRAGON) && !data.has(Strain.BAT))) return;
         if (!player.onGround() && !player.isInWater() && !player.isShiftKeyDown() && !player.getAbilities().flying
                 && player.getDeltaMovement().y < -0.15) {
             player.addEffect(effect(MobEffects.SLOW_FALLING, 10, 0));
@@ -140,6 +185,7 @@ public final class Infection {
 
             if (data.transformed()) {
                 applyPerks(player, data.strain());
+                if (data.isHybrid()) applyPerks(player, data.hybrid());
             } else if (data.progress() > 0 && !player.isCreative() && !player.isSpectator()) {
                 if (ticks % GROWTH_INTERVAL == 0) {
                     updated = updated.withProgress(data.progress() + 1);
@@ -152,7 +198,7 @@ public final class Infection {
                 // Immunity alone changing doesn't need a packet; progress changes do.
                 if (updated.progress() != data.progress()) set(player, updated);
                 else player.setData(DATA, updated);
-                if (updated.progress() >= 100) transform(player, updated.strain());
+                if (updated.progress() >= 100) transform(player, updated.strain(), updated.hybrid());
             }
         }
     }
@@ -215,7 +261,7 @@ public final class Infection {
                 if (player.isInWater()) player.addEffect(effect(MobEffects.DOLPHINS_GRACE, 60, 0));
             }
             case FOX -> player.addEffect(effect(MobEffects.MOVEMENT_SPEED, 60, 0)); // + no fall damage, see init()
-            case TIGER -> {
+            case TIGER -> { // + sprint burst, see StrainAbilities
                 player.addEffect(effect(MobEffects.DAMAGE_BOOST, 60, 1));
                 player.addEffect(effect(MobEffects.DAMAGE_RESISTANCE, 60, 0));
             }
@@ -229,10 +275,7 @@ public final class Infection {
                 player.addEffect(effect(MobEffects.WATER_BREATHING, 60, 0));
                 if (player.isInWater()) player.addEffect(effect(MobEffects.CONDUIT_POWER, 60, 0));
             }
-            case DEER -> {
-                player.addEffect(effect(MobEffects.MOVEMENT_SPEED, 60, 1));
-                player.addEffect(effect(MobEffects.JUMP, 60, 0));
-            }
+            case DEER -> player.addEffect(effect(MobEffects.MOVEMENT_SPEED, 60, 1)); // + high jumps, see StrainAbilities
             case NONE -> { }
         }
     }
@@ -277,7 +320,7 @@ public final class Infection {
 
     private static InfectionSyncPayload payload(ServerPlayer player) {
         InfectionData d = get(player);
-        return new InfectionSyncPayload(player.getId(), d.strain().ordinal(), d.transformed(), d.progress());
+        return new InfectionSyncPayload(player.getId(), d.strain().ordinal(), d.transformed(), d.progress(), d.hybrid().ordinal());
     }
 
     /** Sends a player's state to themselves and everyone who can see them. */
@@ -295,12 +338,23 @@ public final class Infection {
      * Set by the client initializer.
      */
     public static Function<Player, Strain> clientLookup = p -> null;
+    /** Like {@link #clientLookup}, for the second strain of a hybrid (NONE if there isn't one). */
+    public static Function<Player, Strain> clientHybridLookup = p -> Strain.NONE;
 
     /** The beast strain a player is transformed into, or null. Works on either side. */
     public static Strain beastStrain(Player player) {
         if (player.level().isClientSide()) return clientLookup.apply(player);
         InfectionData data = get(player);
         return data.transformed() ? data.strain() : null;
+    }
+
+    /** True if the player is transformed into this strain, or a hybrid that includes it. Works on either side. */
+    public static boolean hasForm(Player player, Strain strain) {
+        Strain main = beastStrain(player);
+        if (main == null) return false;
+        if (main == strain) return true;
+        Strain hybrid = player.level().isClientSide() ? clientHybridLookup.apply(player) : get(player).hybrid();
+        return hybrid == strain;
     }
 
     private static final int CALL_COOLDOWN = 60;
@@ -360,7 +414,7 @@ public final class Infection {
         // Fox forms always land on their feet.
         bus.addListener((LivingIncomingDamageEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p && e.getSource().is(DamageTypeTags.IS_FALL)
-                    && isTransformed(p) && get(p).strain() == Strain.FOX) {
+                    && isTransformed(p) && get(p).has(Strain.FOX)) {
                 e.setCanceled(true);
             }
         });

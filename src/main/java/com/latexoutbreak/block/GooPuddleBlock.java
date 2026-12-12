@@ -54,7 +54,7 @@ public class GooPuddleBlock extends Block {
     protected void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
         if (!(entity instanceof LivingEntity) || entity instanceof LatexBeast) return;
         if (entity instanceof ServerPlayer player) {
-            if (Infection.isTransformed(player) && Infection.get(player).strain() == strain) return; // home sweet goo
+            if (Infection.isTransformed(player) && Infection.get(player).has(strain)) return; // home sweet goo
             if (world.getGameTime() % 20 == 0) Infection.infect(player, strain, 3);
         }
         entity.makeStuckInBlock(state, new Vec3(0.7, 1.0, 0.7));

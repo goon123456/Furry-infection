@@ -17,11 +17,88 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import com.latexoutbreak.LatexOutbreak;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 /** Base class for the land beasts: melee hunters that wander, chase and infect. */
 public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
+    /** How long a juvenile hatched from a goo crystal takes to grow up: 20 minutes. */
+    public static final int GROW_UP_TICKS = 20 * 60 * 20;
+    private static final ResourceLocation JUVENILE = LatexOutbreak.id("juvenile");
+
+    /** Ticks until this juvenile is an adult; 0 for adults. */
+    private int growTicks;
+
     protected AbstractLatexBeast(EntityType<? extends Monster> type, Level world) {
         super(type, world);
+    }
+
+    // ---- juveniles ----------------------------------------------------------------------------
+
+    public boolean isJuvenile() { return growTicks > 0; }
+
+    /** Makes this a small, weak juvenile that grows into an adult over the given number of ticks. */
+    public void setJuvenile(int ticks) {
+        growTicks = Math.max(0, ticks);
+        applyJuvenileModifiers();
+        setHealth(getMaxHealth());
+    }
+
+    private void applyJuvenileModifiers() {
+        boolean young = isJuvenile();
+        juvenileModifier(Attributes.SCALE, young ? -0.45 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        juvenileModifier(Attributes.MAX_HEALTH, young ? -0.5 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        juvenileModifier(Attributes.ATTACK_DAMAGE, young ? -0.5 : 0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
+        if (getHealth() > getMaxHealth()) setHealth(getMaxHealth());
+    }
+
+    private void juvenileModifier(net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+                                  double amount, AttributeModifier.Operation op) {
+        AttributeInstance instance = getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(JUVENILE);
+        if (amount != 0) instance.addPermanentModifier(new AttributeModifier(JUVENILE, amount, op));
+    }
+
+    /** Juveniles grow up all at once, in a burst of goo. */
+    public void growUp() {
+        if (!isJuvenile()) return;
+        growTicks = 0;
+        applyJuvenileModifiers();
+        setHealth(getMaxHealth());
+        if (level() instanceof ServerLevel world) {
+            world.sendParticles(com.latexoutbreak.infection.Infection.particleFor(strain()), getX(), getY(0.5), getZ(),
+                    30, 0.4, 0.6, 0.4, 0.05);
+            world.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.5), getZ(), 6, 0.4, 0.6, 0.4, 0.0);
+            playSound(ModSounds.TRANSFORM.get(), 0.8f, 1.3f);
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (growTicks > 0) tag.putInt("GrowTicks", growTicks);
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        growTicks = tag.getInt("GrowTicks");
+    }
+
+    @Override
+    protected int getBaseExperienceReward() {
+        return isJuvenile() ? 1 : super.getBaseExperienceReward();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * (isJuvenile() ? 1.4f : 1f);
     }
 
     public static AttributeSupplier.Builder beastAttributes(double health, double damage, double speed) {
@@ -68,6 +145,10 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     public void aiStep() {
         super.aiStep();
         LatexBeast.maybeDripGoo(this, this);
+        if (!level().isClientSide && growTicks > 0 && --growTicks == 0) {
+            growTicks = 1;
+            growUp();
+        }
     }
 
     @Override protected SoundEvent getAmbientSound() { return ModSounds.voice(strain()).ambient(); }

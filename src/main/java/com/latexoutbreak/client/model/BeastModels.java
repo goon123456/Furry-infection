@@ -271,6 +271,31 @@ public final class BeastModels {
         PartDefinition p_tail_1 = p_body.addOrReplaceChild("tail_1", CubeListBuilder.create().texOffs(12, 32).mirror(false).addBox(-1.5f, 0.0f, -1.0f, 3.0f, 3.0f, 2.0f), PartPose.offsetAndRotation(0.0f, 10.0f, 2.0f, 0.4f, 0.0f, 0.0f));
         return LayerDefinition.create(data, 64, 64);
     }
+    public static LayerDefinition otter() {
+        MeshDefinition data = new MeshDefinition();
+        PartDefinition root = data.getRoot();
+        PartDefinition p_head = root.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 16).mirror(false).addBox(-4.0f, -7.0f, -3.5f, 8.0f, 7.0f, 7.0f), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_hat = root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_body = root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0).mirror(false).addBox(-4.0f, 0.0f, -2.0f, 8.0f, 12.0f, 4.0f), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_right_arm = root.addOrReplaceChild("right_arm", CubeListBuilder.create().texOffs(24, 0).mirror(false).addBox(-2.0f, -2.0f, -2.0f, 3.0f, 12.0f, 4.0f), PartPose.offsetAndRotation(-5.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_left_arm = root.addOrReplaceChild("left_arm", CubeListBuilder.create().texOffs(24, 0).mirror(true).addBox(-1.0f, -2.0f, -2.0f, 3.0f, 12.0f, 4.0f), PartPose.offsetAndRotation(5.0f, 2.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create().texOffs(30, 16).mirror(false).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f), PartPose.offsetAndRotation(-1.9f, 12.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_right_shin = p_right_leg.addOrReplaceChild("right_shin", CubeListBuilder.create().texOffs(46, 16).mirror(false).addBox(-1.5f, 0.0f, -1.5f, 3.0f, 6.0f, 3.0f), PartPose.offsetAndRotation(0.0f, 5.5f, 0.0f, 1.05f, 0.0f, 0.0f));
+        PartDefinition p_right_foot = p_right_shin.addOrReplaceChild("right_foot", CubeListBuilder.create().texOffs(0, 30).mirror(false).addBox(-2.0f, 0.0f, -4.0f, 4.0f, 2.0f, 5.0f), PartPose.offsetAndRotation(0.0f, 5.5f, 0.0f, -0.65f, 0.0f, 0.0f));
+        PartDefinition p_left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create().texOffs(30, 16).mirror(true).addBox(-2.0f, 0.0f, -2.0f, 4.0f, 6.0f, 4.0f), PartPose.offsetAndRotation(1.9f, 12.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_left_shin = p_left_leg.addOrReplaceChild("left_shin", CubeListBuilder.create().texOffs(46, 16).mirror(true).addBox(-1.5f, 0.0f, -1.5f, 3.0f, 6.0f, 3.0f), PartPose.offsetAndRotation(0.0f, 5.5f, 0.0f, 1.05f, 0.0f, 0.0f));
+        PartDefinition p_left_foot = p_left_shin.addOrReplaceChild("left_foot", CubeListBuilder.create().texOffs(0, 30).mirror(true).addBox(-2.0f, 0.0f, -4.0f, 4.0f, 2.0f, 5.0f), PartPose.offsetAndRotation(0.0f, 5.5f, 0.0f, -0.65f, 0.0f, 0.0f));
+        PartDefinition p_snout = p_head.addOrReplaceChild("snout", CubeListBuilder.create().texOffs(10, 37).mirror(false).addBox(-2.0f, -3.0f, -5.5f, 4.0f, 3.0f, 2.0f), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_whiskers = p_head.addOrReplaceChild("whiskers", CubeListBuilder.create().texOffs(28, 37).mirror(false).addBox(-4.5f, -2.5f, -4.0f, 1.0f, 2.0f, 1.0f).texOffs(32, 37).mirror(false).addBox(3.5f, -2.5f, -4.0f, 1.0f, 2.0f, 1.0f), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_chest_fluff = p_body.addOrReplaceChild("chest_fluff", CubeListBuilder.create().texOffs(18, 30).mirror(false).addBox(-3.0f, 0.5f, -2.5f, 6.0f, 6.0f, 1.0f), PartPose.offsetAndRotation(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f));
+        PartDefinition p_right_ear = p_head.addOrReplaceChild("right_ear", CubeListBuilder.create().texOffs(36, 37).mirror(false).addBox(-1.0f, -2.0f, -0.5f, 2.0f, 2.0f, 1.0f), PartPose.offsetAndRotation(-3.0f, -6.5f, 0.0f, 0.0f, 0.0f, -0.4f));
+        PartDefinition p_left_ear = p_head.addOrReplaceChild("left_ear", CubeListBuilder.create().texOffs(36, 37).mirror(true).addBox(-1.0f, -2.0f, -0.5f, 2.0f, 2.0f, 1.0f), PartPose.offsetAndRotation(3.0f, -6.5f, 0.0f, 0.0f, 0.0f, 0.4f));
+        PartDefinition p_tail_1 = p_body.addOrReplaceChild("tail_1", CubeListBuilder.create().texOffs(32, 30).mirror(false).addBox(-2.0f, 0.0f, -1.5f, 4.0f, 4.0f, 3.0f), PartPose.offsetAndRotation(0.0f, 10.0f, 2.0f, 1.25f, 0.0f, 0.0f));
+        PartDefinition p_tail_2 = p_tail_1.addOrReplaceChild("tail_2", CubeListBuilder.create().texOffs(46, 30).mirror(false).addBox(-2.0f, 0.0f, -1.0f, 4.0f, 4.0f, 2.0f), PartPose.offsetAndRotation(0.0f, 3.5f, 0.0f, -0.15f, 0.0f, 0.0f));
+        PartDefinition p_tail_3 = p_tail_2.addOrReplaceChild("tail_3", CubeListBuilder.create().texOffs(0, 37).mirror(false).addBox(-1.5f, 0.0f, -1.0f, 3.0f, 4.0f, 2.0f), PartPose.offsetAndRotation(0.0f, 3.5f, 0.0f, -0.15f, 0.0f, 0.0f));
+        PartDefinition p_tail_4 = p_tail_3.addOrReplaceChild("tail_4", CubeListBuilder.create().texOffs(22, 37).mirror(false).addBox(-1.0f, 0.0f, -0.5f, 2.0f, 3.0f, 1.0f), PartPose.offsetAndRotation(0.0f, 3.5f, 0.0f, -0.1f, 0.0f, 0.0f));
+        return LayerDefinition.create(data, 64, 64);
+    }
 
     private BeastModels() { }
 }

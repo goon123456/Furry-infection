@@ -51,13 +51,18 @@ public final class LatexCommand {
                                                 })))))
                 .then(Commands.literal("transform").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())
-                                .then(strainArg().executes(ctx -> {
-                                    Strain strain = strain(ctx);
-                                    Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
-                                    for (ServerPlayer p : players) Infection.transform(p, strain);
-                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.transform", players.size()), true);
-                                    return players.size();
-                                }))))
+                                .then(strainArg().executes(ctx -> transform(ctx, Strain.NONE))
+                                        // A second strain makes a hybrid: /latex transform @s dark fox
+                                        .then(Commands.argument("hybrid", StringArgumentType.word())
+                                                .suggests((ctx, builder) -> {
+                                                    for (Strain s : Strain.values()) if (s != Strain.NONE) builder.suggest(s.id());
+                                                    return builder.buildFuture();
+                                                })
+                                                .executes(ctx -> {
+                                                    Strain hybrid = Strain.byId(StringArgumentType.getString(ctx, "hybrid"));
+                                                    if (hybrid == Strain.NONE) throw BAD_STRAIN.create();
+                                                    return transform(ctx, hybrid);
+                                                })))))
                 .then(Commands.literal("cure").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(ctx -> {
@@ -82,13 +87,21 @@ public final class LatexCommand {
         return s;
     }
 
+    private static int transform(CommandContext<CommandSourceStack> ctx, Strain hybrid) throws CommandSyntaxException {
+        Strain strain = strain(ctx);
+        Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+        for (ServerPlayer p : players) Infection.transform(p, strain, hybrid);
+        ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.transform", players.size()), true);
+        return players.size();
+    }
+
     private static int status(CommandSourceStack source, ServerPlayer player) {
         InfectionData d = Infection.get(player);
         Component msg;
         if (d.transformed()) msg = Component.translatable("commands.latexoutbreak.status.transformed", player.getDisplayName(),
-                Component.translatable("strain.latexoutbreak." + d.strain().id()));
+                Infection.formName(d.strain(), d.hybrid()));
         else if (d.progress() > 0) msg = Component.translatable("commands.latexoutbreak.status.infected", player.getDisplayName(),
-                d.progress(), Component.translatable("strain.latexoutbreak." + d.strain().id()));
+                d.progress(), Infection.formName(d.strain(), d.hybrid()));
         else msg = Component.translatable("commands.latexoutbreak.status.clean", player.getDisplayName(), d.immunity() / 20);
         source.sendSuccess(() -> msg, false);
         return d.progress();

@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexoutbreak:block/white_goo_crystal_3"
+  }
+}

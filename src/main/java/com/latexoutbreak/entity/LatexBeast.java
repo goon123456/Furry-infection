@@ -27,16 +27,24 @@ public interface LatexBeast {
     /** How much infection one hit adds, before randomness. */
     default int infectionPerHit() { return 10; }
 
+    /** True while this beast is disguised (the ambusher lying flat as a harmless-looking puddle). */
+    default boolean isDisguised() { return false; }
+
+    /** Dark and white goo are at war: the two factions attack and absorb each other on sight. */
+    static boolean rivals(Strain a, Strain b) {
+        return (a == Strain.DARK && b == Strain.WHITE) || (a == Strain.WHITE && b == Strain.DARK);
+    }
+
     /** Is the given entity someone this beast wants to attack? */
     static boolean isEnemy(LatexBeast self, LivingEntity target) {
         if (target instanceof Player player) {
             // Players who turned into the same strain are part of the pack.
-            return !Infection.isTransformed(player) || Infection.get(player).strain() != self.strain();
+            // Hybrids count as kin to both of their strains.
+            return !Infection.isTransformed(player) || !Infection.get(player).has(self.strain());
         }
         if (target instanceof LatexBeast other) {
             // The dark and white strains are at war. Everyone else keeps to themselves.
-            return (self.strain() == Strain.DARK && other.strain() == Strain.WHITE)
-                    || (self.strain() == Strain.WHITE && other.strain() == Strain.DARK);
+            return rivals(self.strain(), other.strain());
         }
         return true;
     }
@@ -55,7 +63,9 @@ public interface LatexBeast {
     /** Called after a successful melee hit. */
     static void onHit(Mob mob, LatexBeast self, Entity target) {
         if (target instanceof ServerPlayer player) {
-            Infection.infect(player, self.strain(), self.infectionPerHit() + mob.getRandom().nextInt(6));
+            int amount = self.infectionPerHit() + mob.getRandom().nextInt(6);
+            if (mob instanceof AbstractLatexBeast beast && beast.isJuvenile()) amount /= 2;
+            Infection.infect(player, self.strain(), amount);
         }
     }
 
@@ -63,12 +73,30 @@ public interface LatexBeast {
     static void maybeDripGoo(Mob mob, LatexBeast self) {
         if (self.strain() != Strain.DARK && self.strain() != Strain.WHITE) return;
         if (!(mob.level() instanceof ServerLevel world) || mob.isInWater()) return;
-        if (mob.getRandom().nextInt(1200) != 0) return;
+        boolean drip = mob.getRandom().nextInt(1200) == 0;
+        boolean seed = mob.getRandom().nextInt(6000) == 0;
+        if (!drip && !seed) return;
         if (!world.getGameRules().getBoolean(LatexOutbreak.DO_GOO_SPREAD)) return;
+        if (mob instanceof AbstractLatexBeast beast && beast.isJuvenile()) return;
         BlockPos pos = mob.blockPosition();
-        BlockState puddle = ModBlocks.puddleFor(self.strain()).defaultBlockState();
-        if (world.getBlockState(pos).isAir() && puddle.canSurvive(world, pos)) {
-            world.setBlockAndUpdate(pos, puddle);
+        if (!world.getBlockState(pos).isAir()) return;
+        if (seed) {
+            // Deep in the dark, adults seed new nests: a crystal that will one day hatch another of their kind.
+            BlockState crystal = ModBlocks.crystalFor(self.strain()).defaultBlockState();
+            boolean dark = world.getBrightness(net.minecraft.world.level.LightLayer.SKY, pos) <= 4
+                    && world.getBrightness(net.minecraft.world.level.LightLayer.BLOCK, pos) <= 9;
+            if (dark && crystal.canSurvive(world, pos) && nearbyCrystals(world, pos) < 6) world.setBlockAndUpdate(pos, crystal);
+            return;
         }
+        BlockState puddle = ModBlocks.puddleFor(self.strain()).defaultBlockState();
+        if (puddle.canSurvive(world, pos)) world.setBlockAndUpdate(pos, puddle);
+    }
+
+    private static int nearbyCrystals(ServerLevel world, BlockPos center) {
+        int n = 0;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-6, -3, -6), center.offset(6, 3, 6))) {
+            if (world.getBlockState(p).getBlock() instanceof com.latexoutbreak.block.GooCrystalBlock) n++;
+        }
+        return n;
     }
 }

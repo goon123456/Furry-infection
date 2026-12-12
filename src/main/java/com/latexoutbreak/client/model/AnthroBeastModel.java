@@ -24,6 +24,14 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     private final List<ModelPart> hair = new ArrayList<>();
     private final ModelPart rightEar, leftEar, rightWing, leftWing, rightWingTip, leftWingTip;
     private final boolean digitigrade;
+    /** Ears, horns, tails, wings, fins...: what a hybrid takes from its second strain. See {@link #features()}. */
+    private final List<ModelPart> features = new ArrayList<>();
+    private final List<ModelPart> lowerBody = new ArrayList<>();
+
+    private static final String[] HEAD_FEATURES = {"right_ear", "left_ear", "right_horn", "left_horn", "right_antler",
+            "left_antler", "hood", "mantle", "whiskers", "hair_0", "hair_1", "hair_2", "hair_3"};
+    private static final String[] BODY_FEATURES = {"chest_fluff", "dorsal_fin", "spines", "right_wing", "left_wing"};
+    private static final String[] ARM_FEATURES = {"right_arm_fin", "left_arm_fin"};
 
     public AnthroBeastModel(ModelPart root, Strain strain) {
         super(root, RenderType::entityCutoutNoCull);
@@ -46,6 +54,36 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         rightWingTip = rightWing == null ? null : rightWing.getChild("right_wing_tip");
         leftWingTip = leftWing == null ? null : leftWing.getChild("left_wing_tip");
         digitigrade = rightLeg.hasChild("right_shin");
+
+        for (String n : HEAD_FEATURES) if (head.hasChild(n)) features.add(head.getChild(n));
+        for (String n : BODY_FEATURES) if (body.hasChild(n)) features.add(body.getChild(n));
+        if (rightArm.hasChild(ARM_FEATURES[0])) features.add(rightArm.getChild(ARM_FEATURES[0]));
+        if (leftArm.hasChild(ARM_FEATURES[1])) features.add(leftArm.getChild(ARM_FEATURES[1]));
+        if (body.hasChild("tail_1")) lowerBody.add(body.getChild("tail_1"));
+        for (int i = 0; body.hasChild("tentacle_" + i); i++) lowerBody.add(body.getChild("tentacle_" + i));
+    }
+
+    /** True for forms whose tail or tentacles replace their legs (snakes, squids). */
+    public boolean legless() { return strain == Strain.SNAKE || strain == Strain.SQUID; }
+
+    /** The decorative parts a hybrid can swap: ears, horns, hoods, fins, wings and so on (not tails). */
+    public List<ModelPart> features() { return features; }
+
+    /** The tail chain and tentacles hanging from the body. */
+    public List<ModelPart> lowerBody() { return lowerBody; }
+
+    /** The parts every form has: head, snout, torso and limbs. */
+    public List<ModelPart> core() {
+        List<ModelPart> core = new ArrayList<>(List.of(head, body, rightArm, leftArm, rightLeg, leftLeg));
+        if (head.hasChild("snout")) core.add(head.getChild("snout"));
+        if (rightLeg.hasChild("right_shin")) {
+            ModelPart rs = rightLeg.getChild("right_shin"), ls = leftLeg.getChild("left_shin");
+            core.add(rs);
+            core.add(ls);
+            if (rs.hasChild("right_foot")) core.add(rs.getChild("right_foot"));
+            if (ls.hasChild("left_foot")) core.add(ls.getChild("left_foot"));
+        }
+        return core;
     }
 
     private static ModelPart optional(ModelPart parent, String name) {
@@ -54,6 +92,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
 
     @Override
     public void setupAnim(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
+        if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) riding = true;
         super.setupAnim(entity, limbAngle, limbDistance, age, headYaw, headPitch);
 
         // Hunting mobs reach forward with their claws, like they're about to grab you.

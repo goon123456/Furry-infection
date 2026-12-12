@@ -1,0 +1,15 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": [
+    "minecraft:river",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:lush_caves"
+  ],
+  "spawners": {
+    "type": "latexoutbreak:lumen_otter",
+    "weight": 3,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

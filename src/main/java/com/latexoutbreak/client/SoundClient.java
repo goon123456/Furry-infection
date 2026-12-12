@@ -27,6 +27,10 @@ public final class SoundClient {
             ClientInfectionState.Entry e = ClientInfectionState.get(player.getId());
             return e != null && e.transformed() ? e.strain() : null;
         };
+        Infection.clientHybridLookup = player -> {
+            ClientInfectionState.Entry e = ClientInfectionState.get(player.getId());
+            return e != null && e.transformed() && e.isHybrid() ? e.hybrid() : com.latexoutbreak.infection.Strain.NONE;
+        };
         NeoForge.EVENT_BUS.addListener((ClientTickEvent.Post e) -> tick(Minecraft.getInstance()));
     }
 

@@ -1,6 +1,8 @@
 {
   "values": [
     "latexoutbreak:cryo_chamber",
-    "latexoutbreak:centrifuge"
+    "latexoutbreak:centrifuge",
+    "latexoutbreak:dark_goo_crystal",
+    "latexoutbreak:white_goo_crystal"
   ]
 }
