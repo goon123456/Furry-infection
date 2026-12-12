@@ -1,0 +1,31 @@
+package com.latexoutbreak.security;
+
+import com.latexoutbreak.facility.FurnitureBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
+
+import java.util.function.Consumer;
+
+/** A security monitor. Use it to watch through the cameras around it; A / D switch cameras and sneaking stops watching. */
+public class MonitorBlock extends FurnitureBlock {
+    /** How far away a camera can be and still show up on a monitor. */
+    public static final int RANGE = 48;
+    /** Set by the client: starts watching cameras from the monitor at this position. */
+    public static Consumer<BlockPos> watch = p -> { };
+
+    public MonitorBlock(Properties properties) {
+        super(Shapes.or(Block.box(1, 0, 4, 15, 2, 14), Block.box(1, 2, 6, 15, 13, 12)), properties);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) watch.accept(pos);
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+}

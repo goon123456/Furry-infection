@@ -81,7 +81,7 @@ public final class Infection {
     }
 
     /** How the goo got in. Contact can be blocked by a hazmat suit and is scaled by the config; injections can't. */
-    public enum Source { HIT, PUDDLE, INJECTION }
+    public enum Source { HIT, PUDDLE, INJECTION, GAS }
 
     /** Goo from a hit (creature, spit or transformed player). */
     public static void infect(ServerPlayer player, Strain strain, int amount) {
@@ -97,7 +97,8 @@ public final class Infection {
         if (source != Source.INJECTION) {
             if (source == Source.PUDDLE && player.hasEffect(com.latexoutbreak.facility.FacilityRegistry.DECONTAMINATED)) return;
             amount = com.latexoutbreak.LatexConfig.scaleInfection(amount);
-            amount = com.latexoutbreak.research.Hazmat.reduce(player, amount, source == Source.PUDDLE);
+            // gas is breathed in: only a filter helps (checked by the gas cloud), not the suit's fabric
+            if (source != Source.GAS) amount = com.latexoutbreak.research.Hazmat.reduce(player, amount, source == Source.PUDDLE);
             if (amount <= 0) return;
         }
 

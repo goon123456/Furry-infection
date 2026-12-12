@@ -56,7 +56,12 @@ public final class ResearchRegistry {
     public static final DeferredItem<HazmatArmorItem> HAZMAT_BOOTS = armor("hazmat_boots", ArmorItem.Type.BOOTS);
 
     private static DeferredItem<HazmatArmorItem> armor(String name, ArmorItem.Type type) {
-        return ITEMS.register(name, () -> new HazmatArmorItem(HAZMAT_MATERIAL, type, new Item.Properties().durability(type.getDurability(14))));
+        return ITEMS.register(name, () -> {
+            Item.Properties props = new Item.Properties().durability(type.getDurability(14));
+            // the hood has a breathing filter against goo gas
+            if (type == ArmorItem.Type.HELMET) props.component(com.latexoutbreak.gas.GasRegistry.FILTER.get(), com.latexoutbreak.gas.Breathing.MAX);
+            return new HazmatArmorItem(HAZMAT_MATERIAL, type, props);
+        });
     }
 
     public static void addToTab(CreativeModeTab.Output out) {

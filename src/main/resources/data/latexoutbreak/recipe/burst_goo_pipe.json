@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "latexoutbreak:goo_pipe"
+    },
+    {
+      "item": "latexoutbreak:dark_goo"
+    }
+  ],
+  "result": {
+    "id": "latexoutbreak:burst_goo_pipe",
+    "count": 1
+  }
+}

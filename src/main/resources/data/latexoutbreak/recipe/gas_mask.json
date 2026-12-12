@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "GLG",
+    " F "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "F": {
+      "item": "latexoutbreak:gas_filter"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:gas_mask",
+    "count": 1
+  }
+}

@@ -206,7 +206,7 @@ recipe book. Creative players can craft everything.
 * **Lab Lights** in white, cyan, red and amber: flat light panels for ceilings, walls and floors (full brightness).
   A redstone signal switches them off.
 * **Lab Door**: a two-block-tall door whose panels slide apart into the walls. Opens by hand or with redstone.
-* **Security Door**: the same, but only a **Keycard** (paper + gold nugget + redstone) or redstone opens it, and it
+* **Security Door**: the same, but only a **Keycard** (see [Security](#security)) or redstone opens it, and it
   closes again by itself after 3 seconds.
 * Creatures can't open any kind of door.
 * **Big doors** (below).
@@ -246,6 +246,80 @@ The **Hazmat Suit** has its own 3D model: a bulky hood with a wrap-around visor,
 a jacket with a sealed collar, harness straps, reflective bands and twin air tanks with a hose up to the hood; cuffs and
 thick rubber gloves; trousers with knee pads; and chunky rubber boots. Each piece shows up on its own, so a half-worn
 suit looks right too.
+
+## Security
+
+![The security wall: card reader, keypad, gas sensor, camera, lockdown alarm and secure doors; the keypad screen; a camera feed; the lockdown alarm going off as a goo wolf walks in; the security monitor](docs/security.png)
+
+### Keycards and clearance
+
+There are three keycards. A card opens any secure door at its own level or lower:
+
+| Card | Level | Recipe |
+|---|---|---|
+| **Green Keycard** | 1 | Paper + gold nugget + redstone |
+| **Amber Keycard** | 2 | Green Keycard + gold ingot + redstone |
+| **Red Keycard** | 3 | Amber Keycard + diamond + redstone |
+
+Every secure door (the Security Door and the secure big doors) and every Card Reader starts at green. **Sneak and use a
+card** on it to set it to that card's level; you can only set a door to a level your own card reaches (creative players
+can set any level). A small light on the door's frame shows its level in green, amber or red. A card that's too low gets
+a buzz and an "Amber clearance required" message.
+
+### Devices
+
+All of these go on walls and give out a redstone signal, both around themselves and through the block they're on, so
+a door right behind or next to one opens when it fires.
+
+* **Card Reader** (iron ingot + redstone + gold nugget + stone button): swipe a card that's high enough and it sends a
+  2-second pulse. Use it to open ordinary doors, pistons or anything else with a card.
+* **Keypad** (iron ingot + redstone + 2 stone buttons): use it to open a number pad. The first 4-digit code anyone
+  enters becomes its code. After that, the right code sends a 3-second pulse. Three wrong codes in a row lock it for 10
+  seconds. The player who placed it (or a creative player) can sneak and use it with an empty hand to clear the code.
+  The code is never sent to other players.
+* **Security Camera** (2 iron ingots + glass pane + redstone): slowly sweeps from side to side.
+* **Security Monitor** (iron ingot + 2 glass panes + redstone + glowstone dust): use it to watch through every camera
+  within 48 blocks. **A / D** switch cameras, **sneak** stops watching. You also stop if you get hurt or wander off.
+* **Lockdown Alarm** (iron ingot + redstone + red dye + note block + glass pane): goes on walls or ceilings. When a
+  goo creature or a transformed player comes within 12 blocks, it starts a **lockdown**:
+  * a siren wails and the red Lab Lights within 16 blocks flash;
+  * every open lab door and big door within 16 blocks slams shut;
+  * while it's on, doors in range won't open by hand or with redstone, only a **Red Keycard** works on secure doors
+    and card readers, and keypads refuse every code;
+  * it gives off a redstone signal, so you can hook up more.
+
+  The alarm calms down 10 seconds after the last intruder leaves (or dies).
+
+## Gas
+
+![Goo gas filling a sealed room seen through a window and from above, the gas mask, and the gas props: pipes, a cracked tank, vent fan and air scrubber](docs/gas.png)
+
+Goo can turn into **gas**. Gas clouds drift slowly, sink a little, spread out into nearby open space (through open
+doors, gaps and vents, but not through walls or shut doors) and fade over time. Breathing inside a cloud infects you
+with its strain, faster where it's thick. Your suit doesn't help here: only a **filter** does.
+
+Where gas comes from:
+
+* **Burst Goo Pipe** (Goo Pipe + dark goo): hisses out a puff every few seconds from whichever side is open. Plain
+  **Goo Pipes** (2 iron ingots + glass, makes 4) are safe and just look the part. A redstone signal stops a burst pipe.
+* **Cracked Goo Tank** (iron ingots, glass and dark goo): leaks gas, and now and then a puddle.
+* **Goo crystals** sometimes give off a small cloud (when the goo-spread game rule is on).
+
+Gear:
+
+* **Gas Mask** (3 leather + 2 glass panes + gas filter): goggles, a face plate and two filter canisters. While its filter
+  lasts, gas can't infect you. The **Hazmat Suit**'s hood has a filter too.
+* **Gas Filter** (coal or charcoal + paper + string, makes 2): use it while wearing a mask or hood to swap in a fresh
+  filter. The tooltip shows how much is left. A filter lasts about 5 minutes of breathing gas, and you're told when it
+  clogs.
+* **Gas Detector** (iron ingot + redstone + glowstone dust + gold nugget): beeps faster the closer you are to gas, from
+  anywhere in your inventory. Hold it to see a reading.
+* **Gas Sensor** (iron ingot + redstone + quartz): a wall block that gives out a redstone signal as strong as the gas
+  around it. Hook it to doors, fans or an alarm.
+* **Air Scrubber** (iron ingots, 2 gas filters and redstone): soaks up gas within 8 blocks. A redstone signal switches it
+  off.
+* **Vent Fan** (iron ingots, iron bars and redstone): faces the way you look when you place it and blows gas up to 8
+  blocks in that direction. Gas passes through it. A redstone signal switches it off.
 
 ## The lab
 
@@ -342,7 +416,7 @@ python3 tools/gen_assets.py
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
-loot tables and recipes) come from `tools/gen_facility.py`, and the big doors from `tools/gen_doors.py`. You can also open the generated files in Blockbench and edit them there.
+loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, and the security and gas blocks from `tools/gen_security.py` (run it after `gen_facility.py`). You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.

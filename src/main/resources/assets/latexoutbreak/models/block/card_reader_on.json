@@ -1,0 +1,49 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/card_reader_on",
+    "side": "latexoutbreak:block/security_device",
+    "particle": "latexoutbreak:block/security_device"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        2,
+        13
+      ],
+      "to": [
+        12,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front",
+          "uv": [
+            4,
+            2,
+            12,
+            14
+          ]
+        },
+        "south": {
+          "texture": "#side",
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#side"
+        },
+        "down": {
+          "texture": "#side"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

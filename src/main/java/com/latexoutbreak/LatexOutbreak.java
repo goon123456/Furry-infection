@@ -56,6 +56,8 @@ public class LatexOutbreak {
         com.latexoutbreak.research.ResearchRegistry.init(modBus);
         com.latexoutbreak.facility.FacilityRegistry.init(modBus);
         com.latexoutbreak.facility.VentCrawl.init();
+        com.latexoutbreak.security.SecurityRegistry.init(modBus);
+        com.latexoutbreak.gas.GasRegistry.init(modBus);
         Balance.init();
         modBus.addListener(LatexOutbreak::registerPayloads);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
@@ -63,7 +65,7 @@ public class LatexOutbreak {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("3");
+        PayloadRegistrar registrar = event.registrar("4");
         registrar.playToClient(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> clientSyncHandler.accept(payload)));
         registrar.playToClient(com.latexoutbreak.network.BeastActionPayload.ID, com.latexoutbreak.network.BeastActionPayload.CODEC,
@@ -71,6 +73,10 @@ public class LatexOutbreak {
         registrar.playToServer(com.latexoutbreak.network.EmotePayload.ID, com.latexoutbreak.network.EmotePayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) com.latexoutbreak.anim.BeastActions.emote(player, payload.action());
+                }));
+        registrar.playToServer(com.latexoutbreak.network.KeypadPayload.ID, com.latexoutbreak.network.KeypadPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) com.latexoutbreak.security.KeypadBlock.submit(player, payload.pos(), payload.code());
                 }));
         registrar.playToServer(CallPayload.ID, CallPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {

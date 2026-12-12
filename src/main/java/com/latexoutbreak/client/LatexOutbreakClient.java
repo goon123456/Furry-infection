@@ -37,6 +37,7 @@ public class LatexOutbreakClient {
         com.latexoutbreak.client.anim.AnimClient.init(modBus);
         com.latexoutbreak.client.lab.LabClient.init(modBus);
         com.latexoutbreak.client.facility.FacilityClient.init(modBus);
+        com.latexoutbreak.client.security.SecurityClient.init(modBus);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

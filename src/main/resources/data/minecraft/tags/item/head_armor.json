@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "latexoutbreak:hazmat_helmet"
+    "latexoutbreak:hazmat_helmet",
+    "latexoutbreak:gas_mask"
   ]
 }

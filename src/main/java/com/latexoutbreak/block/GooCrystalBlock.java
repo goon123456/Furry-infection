@@ -60,6 +60,11 @@ public class GooCrystalBlock extends AmethystClusterBlock {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        // crystals breathe out a little goo gas now and then
+        if (random.nextInt(5) == 0 && world.getGameRules().getBoolean(LatexOutbreak.DO_GOO_SPREAD)
+                && world.getEntitiesOfClass(com.latexoutbreak.gas.GasCloud.class, new AABB(pos).inflate(4)).isEmpty()) {
+            com.latexoutbreak.gas.GasCloud.leak(world, pos.getBottomCenter().add(0, 0.2, 0), strain, 1.2f);
+        }
         if (!world.getGameRules().getBoolean(LatexOutbreak.DO_GOO_SPREAD)) return;
         // Goo only grows away from daylight (its own glow doesn't count).
         if (world.getBrightness(LightLayer.SKY, pos) > 7) return;

@@ -83,7 +83,7 @@ public final class FacilityRegistry {
     public static final DeferredBlock<BigDoorBlock> SECURE_BLAST_DOOR = bigDoor(BigDoorType.BLAST, true);
     public static final DeferredBlock<BigDoorBlock> SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, false);
     public static final DeferredBlock<BigDoorBlock> SECURE_SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, true);
-    public static final DeferredItem<KeycardItem> KEYCARD = item("keycard", () -> new KeycardItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<KeycardItem> KEYCARD = item("keycard", () -> new KeycardItem(com.latexoutbreak.security.Clearance.GREEN, new Item.Properties().stacksTo(1)));
     public static final DeferredBlock<DeconSprayerBlock> DECON_SPRAYER = block("decon_sprayer", () -> new DeconSprayerBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL).noOcclusion()
                     .requiresCorrectToolForDrops()));

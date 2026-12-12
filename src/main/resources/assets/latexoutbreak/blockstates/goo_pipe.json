@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "latexoutbreak:block/goo_pipe"
+    },
+    "axis=z": {
+      "model": "latexoutbreak:block/goo_pipe",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "latexoutbreak:block/goo_pipe",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

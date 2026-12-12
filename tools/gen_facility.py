@@ -471,11 +471,13 @@ def research_side():
 
 # ---- item textures -------------------------------------------------------------------------------
 
-def keycard():
+def keycard(stripe=(62, 196, 109)):
+    """A keycard; the stripe shows its clearance (green, amber or red)."""
     c = Canvas(seed=40)
     c.rect(2, 4, 12, 8, WHITE)
     c.bevel(2, 4, 12, 8, WHITE_HI, WHITE_LO)
-    c.rect(2, 6, 12, 2, TEAL)
+    c.rect(2, 6, 12, 2, stripe)
+    c.rect(2, 6, 12, 1, mix(stripe, (255, 255, 255), 0.35))
     c.rect(4, 9, 3, 2, HAZARD)
     c.px(4, 9, (250, 220, 120))
     c.rect(9, 9, 4, 1, STEEL)
@@ -1315,6 +1317,9 @@ def tags():
                # big doors from gen_doors.py
                "large_lab_door", "large_security_door", "bulkhead_door", "secure_bulkhead_door",
                "blast_door", "secure_blast_door", "shutter_door", "secure_shutter_door",
+               # security and gas blocks from gen_security.py
+               "card_reader", "keypad", "security_camera", "security_monitor", "lockdown_alarm",
+               "goo_pipe", "burst_goo_pipe", "cracked_goo_tank", "gas_sensor", "air_scrubber", "vent_fan",
                # lab equipment from gen_lab.py and the goo crystals
                "cryo_chamber", "centrifuge", "dark_goo_crystal", "white_goo_crystal"]
     write_json("tags/block/mineable/pickaxe.json", {"replace": False, "values": [t(n) for n in pickaxe]}, os.path.join(RES, "data", "minecraft"))
@@ -1327,7 +1332,7 @@ def tags():
     write_json("tags/item/stairs.json", {"replace": False, "values": [t(n) for n in ("lab_tile_stairs", "metal_panel_stairs")]},
                os.path.join(RES, "data", "minecraft"))
     write_json("tags/block/impermeable.json", {"replace": False, "values": [t("reinforced_glass")]}, os.path.join(RES, "data", "minecraft"))
-    for tag, piece in (("head_armor", "helmet"), ("chest_armor", "chestplate"), ("leg_armor", "leggings"), ("foot_armor", "boots")):
+    for tag, piece in (("chest_armor", "chestplate"), ("leg_armor", "leggings"), ("foot_armor", "boots")):
         write_json(f"tags/item/{tag}.json", {"replace": False, "values": [t(f"hazmat_{piece}")]}, os.path.join(RES, "data", "minecraft"))
 
 

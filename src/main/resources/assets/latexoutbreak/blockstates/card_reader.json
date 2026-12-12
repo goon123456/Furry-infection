@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,clearance=1,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on"
+    },
+    "facing=north,clearance=1,powered=false": {
+      "model": "latexoutbreak:block/card_reader_1"
+    },
+    "facing=north,clearance=2,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on"
+    },
+    "facing=north,clearance=2,powered=false": {
+      "model": "latexoutbreak:block/card_reader_2"
+    },
+    "facing=north,clearance=3,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on"
+    },
+    "facing=north,clearance=3,powered=false": {
+      "model": "latexoutbreak:block/card_reader_3"
+    },
+    "facing=east,clearance=1,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 90
+    },
+    "facing=east,clearance=1,powered=false": {
+      "model": "latexoutbreak:block/card_reader_1",
+      "y": 90
+    },
+    "facing=east,clearance=2,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 90
+    },
+    "facing=east,clearance=2,powered=false": {
+      "model": "latexoutbreak:block/card_reader_2",
+      "y": 90
+    },
+    "facing=east,clearance=3,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 90
+    },
+    "facing=east,clearance=3,powered=false": {
+      "model": "latexoutbreak:block/card_reader_3",
+      "y": 90
+    },
+    "facing=south,clearance=1,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 180
+    },
+    "facing=south,clearance=1,powered=false": {
+      "model": "latexoutbreak:block/card_reader_1",
+      "y": 180
+    },
+    "facing=south,clearance=2,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 180
+    },
+    "facing=south,clearance=2,powered=false": {
+      "model": "latexoutbreak:block/card_reader_2",
+      "y": 180
+    },
+    "facing=south,clearance=3,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 180
+    },
+    "facing=south,clearance=3,powered=false": {
+      "model": "latexoutbreak:block/card_reader_3",
+      "y": 180
+    },
+    "facing=west,clearance=1,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 270
+    },
+    "facing=west,clearance=1,powered=false": {
+      "model": "latexoutbreak:block/card_reader_1",
+      "y": 270
+    },
+    "facing=west,clearance=2,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 270
+    },
+    "facing=west,clearance=2,powered=false": {
+      "model": "latexoutbreak:block/card_reader_2",
+      "y": 270
+    },
+    "facing=west,clearance=3,powered=true": {
+      "model": "latexoutbreak:block/card_reader_on",
+      "y": 270
+    },
+    "facing=west,clearance=3,powered=false": {
+      "model": "latexoutbreak:block/card_reader_3",
+      "y": 270
+    }
+  }
+}

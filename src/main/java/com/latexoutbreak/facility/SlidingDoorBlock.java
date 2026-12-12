@@ -1,7 +1,8 @@
 package com.latexoutbreak.facility;
 
 import com.mojang.serialization.MapCodec;
-import net.minecraft.ChatFormatting;
+import com.latexoutbreak.security.Lockdown;
+import com.latexoutbreak.security.SecureAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -71,7 +72,7 @@ public class SlidingDoorBlock extends BaseEntityBlock {
         this.keycard = keycard;
         this.codec = simpleCodec(p -> new SlidingDoorBlock(keycard, p));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(HALF, DoubleBlockHalf.LOWER)
-                .setValue(OPEN, false).setValue(POWERED, false));
+                .setValue(OPEN, false).setValue(POWERED, false).setValue(SecureAccess.CLEARANCE, 1));
     }
 
     public boolean needsKeycard() { return keycard; }
@@ -80,7 +81,7 @@ public class SlidingDoorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, HALF, OPEN, POWERED);
+        builder.add(FACING, HALF, OPEN, POWERED, SecureAccess.CLEARANCE);
     }
 
     // ---- shape --------------------------------------------------------------------------------
@@ -155,34 +156,34 @@ public class SlidingDoorBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) return InteractionResult.SUCCESS;
         if (keycard) {
-            if (!level.isClientSide) deny(level, pos, player);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            SecureAccess.deny(level, pos, player, Component.translatable("message.latexoutbreak.access_denied"));
+        } else if (!state.getValue(OPEN) && Lockdown.isLocked(level, pos)) {
+            SecureAccess.denyLockdown(level, pos, player);
+        } else {
+            setOpen(level, state, pos, !state.getValue(OPEN));
         }
-        if (!level.isClientSide) setOpen(level, state, pos, !state.getValue(OPEN));
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.CONSUME;
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (!keycard) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!stack.is(FacilityRegistry.KEYCARD.get())) {
-            if (!level.isClientSide) deny(level, pos, player);
-            return ItemInteractionResult.sidedSuccess(level.isClientSide);
-        }
-        if (!level.isClientSide) {
-            level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6f, 1.8f);
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+        SecureAccess.Result result = SecureAccess.useCard(level, pos, state, player, stack, c -> {
+            for (BlockPos p : new BlockPos[]{lower, lower.above()}) {
+                BlockState s = level.getBlockState(p);
+                if (s.is(this)) level.setBlock(p, s.setValue(SecureAccess.CLEARANCE, c), Block.UPDATE_CLIENTS);
+            }
+        });
+        if (result == SecureAccess.Result.OPEN) {
             setOpen(level, state, pos, true);
-            BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
             level.scheduleTick(lower, this, AUTO_CLOSE);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    private static void deny(Level level, BlockPos pos, Player player) {
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8f, 0.5f);
-        player.displayClientMessage(Component.translatable("message.latexoutbreak.access_denied").withStyle(ChatFormatting.RED), true);
+        return ItemInteractionResult.CONSUME;
     }
 
     public void setOpen(Level level, BlockState state, BlockPos pos, boolean open) {
@@ -209,6 +210,7 @@ public class SlidingDoorBlock extends BaseEntityBlock {
         level.setBlock(pos, updated, Block.UPDATE_CLIENTS);
         BlockState otherState = level.getBlockState(other);
         if (otherState.is(this)) level.setBlock(other, otherState.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
+        if (powered && Lockdown.isLocked(level, pos)) return;
         setOpen(level, updated, pos, powered);
     }
 

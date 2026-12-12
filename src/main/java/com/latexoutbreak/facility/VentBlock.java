@@ -33,7 +33,7 @@ public class VentBlock extends Block {
 
     /** Who fits through vents. */
     public static boolean canSqueeze(@Nullable Entity entity) {
-        if (entity instanceof LatexBeast) return true;
+        if (entity instanceof LatexBeast || entity instanceof com.latexoutbreak.gas.GasCloud) return true;
         return entity instanceof Player p && Infection.beastStrain(p) != null;
     }
 

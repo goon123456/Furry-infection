@@ -1,0 +1,50 @@
+{
+  "variants": {
+    "facing=north,powered=true": {
+      "model": "latexoutbreak:block/vent_fan"
+    },
+    "facing=north,powered=false": {
+      "model": "latexoutbreak:block/vent_fan"
+    },
+    "facing=south,powered=true": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 180
+    },
+    "facing=south,powered=false": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 180
+    },
+    "facing=east,powered=true": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 90
+    },
+    "facing=east,powered=false": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 90
+    },
+    "facing=west,powered=true": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 270
+    },
+    "facing=west,powered=false": {
+      "model": "latexoutbreak:block/vent_fan",
+      "y": 270
+    },
+    "facing=up,powered=true": {
+      "model": "latexoutbreak:block/vent_fan",
+      "x": 270
+    },
+    "facing=up,powered=false": {
+      "model": "latexoutbreak:block/vent_fan",
+      "x": 270
+    },
+    "facing=down,powered=true": {
+      "model": "latexoutbreak:block/vent_fan",
+      "x": 90
+    },
+    "facing=down,powered=false": {
+      "model": "latexoutbreak:block/vent_fan",
+      "x": 90
+    }
+  }
+}

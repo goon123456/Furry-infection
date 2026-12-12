@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "GDG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "latexoutbreak:dark_goo"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:cracked_goo_tank",
+    "count": 1
+  }
+}

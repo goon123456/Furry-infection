@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "powered=false": {
+      "model": "latexoutbreak:block/air_scrubber"
+    },
+    "powered=true": {
+      "model": "latexoutbreak:block/air_scrubber"
+    }
+  }
+}

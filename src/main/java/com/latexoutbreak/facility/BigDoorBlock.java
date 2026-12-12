@@ -1,5 +1,7 @@
 package com.latexoutbreak.facility;
 
+import com.latexoutbreak.security.Lockdown;
+import com.latexoutbreak.security.SecureAccess;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -71,7 +73,7 @@ public class BigDoorBlock extends BaseEntityBlock {
         this.closed = ShapeUtil.horizontal(Block.box(0, 0, type.z0, 16, 16, type.z1));
         this.codec = simpleCodec(p -> new BigDoorBlock(type, secure, p));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(COL, 0).setValue(ROW, 0)
-                .setValue(OPEN, false).setValue(POWERED, false).setValue(PASSABLE, false).setValue(WIDTH, type.width));
+                .setValue(OPEN, false).setValue(POWERED, false).setValue(PASSABLE, false).setValue(WIDTH, type.width).setValue(SecureAccess.CLEARANCE, 1));
     }
 
     public BigDoorType type() { return type; }
@@ -81,7 +83,7 @@ public class BigDoorBlock extends BaseEntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, COL, ROW, OPEN, POWERED, PASSABLE, WIDTH);
+        builder.add(FACING, COL, ROW, OPEN, POWERED, PASSABLE, WIDTH, SecureAccess.CLEARANCE);
     }
 
     // ---- geometry -----------------------------------------------------------------------------
@@ -191,33 +193,34 @@ public class BigDoorBlock extends BaseEntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!level.isClientSide) {
-            if (secure) deny(level, pos, player);
-            else setOpen(level, origin(pos, state), !state.getValue(OPEN));
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (secure) {
+            SecureAccess.deny(level, pos, player, Component.translatable("message.latexoutbreak.access_denied"));
+        } else if (!state.getValue(OPEN) && Lockdown.isLocked(level, pos)) {
+            SecureAccess.denyLockdown(level, pos, player);
+        } else {
+            setOpen(level, origin(pos, state), !state.getValue(OPEN));
         }
-        return InteractionResult.sidedSuccess(level.isClientSide);
+        return InteractionResult.CONSUME;
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                                               InteractionHand hand, BlockHitResult hit) {
         if (!secure) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-        if (!level.isClientSide) {
-            if (!stack.is(FacilityRegistry.KEYCARD.get())) {
-                deny(level, pos, player);
-            } else {
-                BlockPos origin = origin(pos, state);
-                level.playSound(null, pos, SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.BLOCKS, 0.6f, 1.8f);
-                setOpen(level, origin, true);
-                level.scheduleTick(origin, this, type.duration + type.autoClose);
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        BlockPos origin = origin(pos, state);
+        SecureAccess.Result result = SecureAccess.useCard(level, pos, state, player, stack, c -> {
+            for (BlockPos p : cells(pos, state)) {
+                BlockState s = level.getBlockState(p);
+                if (s.is(this)) level.setBlock(p, s.setValue(SecureAccess.CLEARANCE, c), Block.UPDATE_CLIENTS);
             }
+        });
+        if (result == SecureAccess.Result.OPEN) {
+            setOpen(level, origin, true);
+            level.scheduleTick(origin, this, type.duration + type.autoClose);
         }
-        return ItemInteractionResult.sidedSuccess(level.isClientSide);
-    }
-
-    private static void deny(Level level, BlockPos pos, Player player) {
-        level.playSound(null, pos, SoundEvents.NOTE_BLOCK_BASS.value(), SoundSource.BLOCKS, 0.8f, 0.5f);
-        player.displayClientMessage(Component.translatable("message.latexoutbreak.access_denied").withStyle(ChatFormatting.RED), true);
+        return ItemInteractionResult.CONSUME;
     }
 
     /** Opens or closes the whole door. Sounds come from the block entity as the animation plays. */
@@ -260,6 +263,7 @@ public class BigDoorBlock extends BaseEntityBlock {
             BlockState s = level.getBlockState(p);
             if (s.is(this)) level.setBlock(p, s.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
         }
+        if (powered && Lockdown.isLocked(level, pos)) return;
         setOpen(level, origin, powered);
     }
 

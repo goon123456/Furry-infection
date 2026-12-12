@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexoutbreak:block/cracked_goo_tank"
+    },
+    "facing=east": {
+      "model": "latexoutbreak:block/cracked_goo_tank",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexoutbreak:block/cracked_goo_tank",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexoutbreak:block/cracked_goo_tank",
+      "y": 270
+    }
+  }
+}

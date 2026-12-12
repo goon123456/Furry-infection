@@ -48,6 +48,10 @@ public class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlock
                     ModelData.EMPTY, RenderType.cutout());
             pose.popPose();
         }
+        if (block.needsKeycard()) {
+            com.latexoutbreak.client.security.SecurityClient.lockLight(pose, buffers, state,
+                    state.getValue(com.latexoutbreak.security.SecureAccess.CLEARANCE), 14, 18, 10, 6, overlay);
+        }
         pose.popPose();
     }
 

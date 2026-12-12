@@ -79,6 +79,17 @@ public class BigDoorRenderer implements BlockEntityRenderer<BigDoorBlockEntity> 
             case BLAST -> blast(door, pose, part, id, t, light, partial, type);
             case SHUTTER -> shutter(pose, part, id, t, light, state.getValue(BigDoorBlock.WIDTH), type);
         }
+        if (block.secure()) {
+            // clearance lamp on the right-hand jamb, front and back
+            float x = state.getValue(BigDoorBlock.WIDTH) * 16 - 2.5f;
+            float[] z = switch (type) {
+                case BULKHEAD -> new float[]{11, 4};
+                case BLAST -> new float[]{13, 3};
+                default -> new float[]{10, 6};
+            };
+            com.latexoutbreak.client.security.SecurityClient.lockLight(pose, buffers, state,
+                    state.getValue(com.latexoutbreak.security.SecureAccess.CLEARANCE), x, 18, z[0], z[1], overlay);
+        }
         pose.popPose();
     }
 
