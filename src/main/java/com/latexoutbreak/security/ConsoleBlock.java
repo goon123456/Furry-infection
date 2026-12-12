@@ -45,20 +45,23 @@ import java.util.Map;
 public class ConsoleBlock extends BaseEntityBlock implements PowerConsumer {
     public static final MapCodec<ConsoleBlock> CODEC = simpleCodec(ConsoleBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    /** Shown on the main screen: a red LOCKDOWN banner or amber evacuation arrows. */
+    public static final net.minecraft.world.level.block.state.properties.EnumProperty<ConsoleBlockEntity.Mode> MODE =
+            net.minecraft.world.level.block.state.properties.EnumProperty.create("mode", ConsoleBlockEntity.Mode.class);
     private static final Map<Direction, VoxelShape> SHAPES = Shapes2.horizontal(
-            Shapes.or(Block.box(0, 0, 2, 16, 9, 16), Block.box(1, 9, 9, 15, 16, 15)));
+            Shapes.or(Block.box(0, 0, 1, 16, 8, 16), Block.box(0, 8, 10, 16, 16, 16)));
 
     public ConsoleBlock(Properties properties) {
         super(properties);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OFFLINE, false)
-                .setValue(SecureAccess.CLEARANCE, 1));
+                .setValue(SecureAccess.CLEARANCE, 1).setValue(MODE, ConsoleBlockEntity.Mode.NORMAL));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, OFFLINE, SecureAccess.CLEARANCE);
+        builder.add(FACING, OFFLINE, SecureAccess.CLEARANCE, MODE);
     }
 
     @Override

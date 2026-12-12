@@ -30,7 +30,7 @@ public class BreakerBlock extends WallDeviceBlock {
     public static final BooleanProperty ON = BlockStateProperties.ENABLED;
 
     public BreakerBlock(Properties properties) {
-        super(Block.box(3, 1, 13, 13, 15, 16), properties, BreakerBlock::new);
+        super(Block.box(3, 0, 12, 13, 16, 16), properties, BreakerBlock::new);
         registerDefaultState(defaultBlockState().setValue(ON, true));
     }
 

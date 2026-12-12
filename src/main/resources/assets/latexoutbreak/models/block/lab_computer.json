@@ -1,91 +1,122 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "screen": "latexoutbreak:block/computer_screen",
-    "case": "latexoutbreak:block/lab_steel",
-    "keys": "latexoutbreak:block/keyboard",
-    "particle": "latexoutbreak:block/lab_steel"
+    "bezel": "latexoutbreak:block/pc_bezel",
+    "case": "latexoutbreak:block/pc_case",
+    "screen": "latexoutbreak:block/pc_screen",
+    "keys": "latexoutbreak:block/pc_keys",
+    "dark": "latexoutbreak:block/rubber",
+    "mouse": "latexoutbreak:block/pc_mouse",
+    "led": "latexoutbreak:block/lamp_green",
+    "bezel_edge": "latexoutbreak:block/pc_case",
+    "particle": "latexoutbreak:block/pc_case"
   },
   "elements": [
     {
       "from": [
-        2,
-        2,
-        10
+        5,
+        0,
+        9.5
       ],
       "to": [
-        14,
         11,
-        12
+        0.8,
+        13
       ],
       "faces": {
         "north": {
-          "texture": "#screen",
-          "uv": [
-            1,
-            1,
-            15,
-            12
-          ]
+          "texture": "#dark"
         },
         "south": {
-          "texture": "#case"
+          "texture": "#dark"
         },
         "east": {
-          "texture": "#case"
+          "texture": "#dark"
         },
         "west": {
-          "texture": "#case"
+          "texture": "#dark"
         },
         "up": {
-          "texture": "#case"
+          "texture": "#dark"
         },
         "down": {
-          "texture": "#case"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        3,
-        12
-      ],
-      "to": [
-        12,
-        9,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#case"
-        },
-        "south": {
-          "texture": "#case"
-        },
-        "east": {
-          "texture": "#case"
-        },
-        "west": {
-          "texture": "#case"
-        },
-        "up": {
-          "texture": "#case"
-        },
-        "down": {
-          "texture": "#case"
+          "texture": "#dark"
         }
       }
     },
     {
       "from": [
         7,
-        0,
-        11
+        0.8,
+        10.5
       ],
       "to": [
         9,
-        2,
+        3,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        1.5,
+        3,
+        9
+      ],
+      "to": [
+        14.5,
+        12.5,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bezel"
+        },
+        "south": {
+          "texture": "#case"
+        },
+        "east": {
+          "texture": "#case"
+        },
+        "west": {
+          "texture": "#case"
+        },
+        "up": {
+          "texture": "#case"
+        },
+        "down": {
+          "texture": "#case"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        11
+      ],
+      "to": [
+        13,
+        11.5,
         13
       ],
       "faces": {
@@ -111,14 +142,14 @@
     },
     {
       "from": [
+        4.5,
         5,
-        0,
-        10
+        13
       ],
       "to": [
-        11,
-        0.5,
-        14
+        11.5,
+        10.5,
+        14.5
       ],
       "faces": {
         "north": {
@@ -143,39 +174,247 @@
     },
     {
       "from": [
-        3,
-        0,
-        3
+        2.3,
+        4.3,
+        8.8
       ],
       "to": [
-        13,
-        1,
-        7
+        13.7,
+        12,
+        9
       ],
       "faces": {
+        "north": {
+          "texture": "#screen",
+          "uv": [
+            0,
+            2.5,
+            16,
+            13.5
+          ],
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#bezel_edge"
+        },
+        "east": {
+          "texture": "#bezel_edge"
+        },
+        "west": {
+          "texture": "#bezel_edge"
+        },
+        "up": {
+          "texture": "#bezel_edge"
+        },
+        "down": {
+          "texture": "#bezel_edge"
+        }
+      }
+    },
+    {
+      "from": [
+        12.6,
+        3.4,
+        8.85
+      ],
+      "to": [
+        13.3,
+        3.9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#led",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        },
+        "south": {
+          "texture": "#bezel_edge"
+        },
+        "east": {
+          "texture": "#bezel_edge"
+        },
+        "west": {
+          "texture": "#bezel_edge"
+        },
+        "up": {
+          "texture": "#bezel_edge"
+        },
+        "down": {
+          "texture": "#bezel_edge"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        0,
+        2.5
+      ],
+      "to": [
+        12,
+        0.6,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        2.4,
+        0.6,
+        2.9
+      ],
+      "to": [
+        11.6,
+        1.0,
+        6.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
         "up": {
           "texture": "#keys",
           "uv": [
             0,
             0,
-            10,
-            4
+            16,
+            10
           ]
         },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        12.8,
+        0,
+        3.6
+      ],
+      "to": [
+        14.2,
+        0.7,
+        5.6
+      ],
+      "faces": {
         "north": {
-          "texture": "#case"
+          "texture": "#mouse"
         },
         "south": {
-          "texture": "#case"
+          "texture": "#mouse"
         },
         "east": {
-          "texture": "#case"
+          "texture": "#mouse"
         },
         "west": {
-          "texture": "#case"
+          "texture": "#mouse"
+        },
+        "up": {
+          "texture": "#mouse"
         },
         "down": {
-          "texture": "#case"
+          "texture": "#mouse"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0.05,
+        6.5
+      ],
+      "to": [
+        7.4,
+        0.25,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        13.3,
+        0.05,
+        5.6
+      ],
+      "to": [
+        13.7,
+        0.25,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
         }
       }
     }

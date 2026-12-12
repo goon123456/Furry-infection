@@ -345,6 +345,24 @@ Gear:
 * **Vent Fan** (iron ingots, iron bars and redstone): faces the way you look when you place it and blows gas up to 8
   blocks in that direction. Gas passes through it. A redstone signal switches it off.
 
+### Computer and machine screens
+
+![The security consoles in evacuate, lockdown and normal mode; the lab computer and security monitors; the generators; the breaker boxes and generators at night](docs/computers.png)
+
+The Lab Computer, Security Monitor, Security Console, generators and breaker boxes have detailed 3D models with
+animated screens and lamps that glow in the dark:
+
+* **Lab Computer**: a scrolling log with a blinking cursor, plus a keyboard and mouse.
+* **Security Monitor**: a CRT showing a flickering camera feed. It goes dark without power.
+* **Security Console**: the big middle screen shows the status list in normal mode, a flashing red padlock during a
+  lockdown and marching amber arrows during an evacuation. The two angled side screens show a camera feed and a
+  power graph. Every screen goes dark without power.
+* **Generator**: its gauges swing and its lamp blinks green while it runs. When it's wrecked the needles drop and the
+  lamp flashes red.
+* **Backup Generator**: its battery display drains cell by cell while it carries the load.
+* **Breaker Box**: its lamp is green when live, red when the switch is on but there's no power, and dark when the
+  switch is off.
+
 ## Facility power
 
 ![The lab at night with the power on, then in a blackout with the emergency lights on; the console, generator and backup generator; a generator wrecked by a goo wolf; a camera feed with no power; the power room by day](docs/power.png)
@@ -478,7 +496,7 @@ python3 tools/gen_assets.py
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
-loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py` and the power blocks and console from `tools/gen_power.py` (run those two after `gen_facility.py`). You can also open the generated files in Blockbench and edit them there.
+loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py`, the emergency light and linker from `tools/gen_power.py`, and the computers and power machines (lab computer, security monitor, security console, generators, breaker box) from `tools/gen_computers.py` (run those three after `gen_facility.py`, in that order). You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.

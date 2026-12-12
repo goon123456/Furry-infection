@@ -18,7 +18,7 @@ public class ComputerBlock extends FurnitureBlock {
     public static final int LOG_ENTRIES = 14;
 
     public ComputerBlock(Properties properties) {
-        super(Shapes.or(Block.box(2, 0, 9, 14, 11, 14), Block.box(3, 0, 2, 13, 1, 7)), properties);
+        super(Shapes.or(Block.box(1.5, 0, 9, 14.5, 12.5, 14.5), Block.box(2, 0, 2.5, 14.5, 1, 6.5)), properties);
     }
 
     @Override

@@ -1,93 +1,273 @@
 {
   "variants": {
-    "facing=north,offline=true,clearance=1": {
+    "facing=north,offline=true,clearance=1,mode=normal": {
       "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=north,offline=true,clearance=2": {
+    "facing=north,offline=true,clearance=2,mode=normal": {
       "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=north,offline=true,clearance=3": {
+    "facing=north,offline=true,clearance=3,mode=normal": {
       "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=north,offline=false,clearance=1": {
-      "model": "latexoutbreak:block/security_console"
+    "facing=north,offline=true,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=north,offline=false,clearance=2": {
-      "model": "latexoutbreak:block/security_console"
+    "facing=north,offline=true,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=north,offline=false,clearance=3": {
-      "model": "latexoutbreak:block/security_console"
+    "facing=north,offline=true,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off"
     },
-    "facing=east,offline=true,clearance=1": {
+    "facing=north,offline=true,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off"
+    },
+    "facing=north,offline=true,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off"
+    },
+    "facing=north,offline=true,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off"
+    },
+    "facing=north,offline=false,clearance=1,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal"
+    },
+    "facing=north,offline=false,clearance=2,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal"
+    },
+    "facing=north,offline=false,clearance=3,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal"
+    },
+    "facing=north,offline=false,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown"
+    },
+    "facing=north,offline=false,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown"
+    },
+    "facing=north,offline=false,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown"
+    },
+    "facing=north,offline=false,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate"
+    },
+    "facing=north,offline=false,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate"
+    },
+    "facing=north,offline=false,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate"
+    },
+    "facing=east,offline=true,clearance=1,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=east,offline=true,clearance=2": {
+    "facing=east,offline=true,clearance=2,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=east,offline=true,clearance=3": {
+    "facing=east,offline=true,clearance=3,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=east,offline=false,clearance=1": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=east,offline=true,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=east,offline=false,clearance=2": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=east,offline=true,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=east,offline=false,clearance=3": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=east,offline=true,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 90
     },
-    "facing=south,offline=true,clearance=1": {
+    "facing=east,offline=true,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 90
+    },
+    "facing=east,offline=true,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 90
+    },
+    "facing=east,offline=true,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=1,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=2,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=3,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 90
+    },
+    "facing=east,offline=false,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 90
+    },
+    "facing=south,offline=true,clearance=1,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=south,offline=true,clearance=2": {
+    "facing=south,offline=true,clearance=2,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=south,offline=true,clearance=3": {
+    "facing=south,offline=true,clearance=3,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=south,offline=false,clearance=1": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=south,offline=true,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=south,offline=false,clearance=2": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=south,offline=true,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=south,offline=false,clearance=3": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=south,offline=true,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 180
     },
-    "facing=west,offline=true,clearance=1": {
+    "facing=south,offline=true,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 180
+    },
+    "facing=south,offline=true,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 180
+    },
+    "facing=south,offline=true,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=1,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=2,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=3,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 180
+    },
+    "facing=south,offline=false,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 180
+    },
+    "facing=west,offline=true,clearance=1,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 270
     },
-    "facing=west,offline=true,clearance=2": {
+    "facing=west,offline=true,clearance=2,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 270
     },
-    "facing=west,offline=true,clearance=3": {
+    "facing=west,offline=true,clearance=3,mode=normal": {
       "model": "latexoutbreak:block/security_console_off",
       "y": 270
     },
-    "facing=west,offline=false,clearance=1": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=west,offline=true,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 270
     },
-    "facing=west,offline=false,clearance=2": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=west,offline=true,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
       "y": 270
     },
-    "facing=west,offline=false,clearance=3": {
-      "model": "latexoutbreak:block/security_console",
+    "facing=west,offline=true,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 270
+    },
+    "facing=west,offline=true,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 270
+    },
+    "facing=west,offline=true,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 270
+    },
+    "facing=west,offline=true,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_off",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=1,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=2,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=3,mode=normal": {
+      "model": "latexoutbreak:block/security_console_normal",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=1,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=2,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=3,mode=lockdown": {
+      "model": "latexoutbreak:block/security_console_lockdown",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=1,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=2,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
+      "y": 270
+    },
+    "facing=west,offline=false,clearance=3,mode=evacuate": {
+      "model": "latexoutbreak:block/security_console_evacuate",
       "y": 270
     }
   }

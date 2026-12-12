@@ -335,32 +335,6 @@ def desk_top():
     return c
 
 
-def screen():
-    c = Canvas(seed=29)
-    c.rect(0, 0, 16, 16, GRAPHITE)
-    c.rect(1, 1, 14, 10, (10, 30, 34))
-    rng = random.Random(3)
-    for row in range(2, 10, 2):
-        n = rng.randint(4, 12)
-        for i in range(2, 2 + n):
-            c.px(i, row, (90, 230, 160) if rng.random() > 0.2 else (40, 120, 90))
-    c.rect(10, 2, 4, 3, (30, 90, 100))
-    c.px(12, 3, TEAL_GLOW)
-    c.rect(1, 12, 14, 1, STEEL_LO)
-    c.px(13, 13, (90, 230, 160))
-    return c
-
-
-def keyboard():
-    c = Canvas(seed=30)
-    c.rect(0, 0, 16, 16, GRAPHITE)
-    for j in range(1, 16, 3):
-        for i in range(1, 16, 2):
-            c.px(i, j, (120, 126, 136))
-            c.px(i, j + 1, (90, 96, 106))
-    return c
-
-
 def locker_front():
     c = Canvas(seed=31)
     base = (98, 120, 140)
@@ -1154,29 +1128,7 @@ def furniture():
     loot_self("lab_desk")
     shaped("lab_desk", ["SSS", "I I"], {"S": "smooth_stone_slab", "I": "iron_ingot"}, t("lab_desk"), 2)
 
-    # computer
-    screen().save("block/computer_screen")
-    keyboard().save("block/keyboard")
-    model("lab_computer", {
-        "parent": "minecraft:block/block",
-        "textures": {"screen": t("block/computer_screen"), "case": t("block/lab_steel"), "keys": t("block/keyboard"),
-                     "particle": t("block/lab_steel")},
-        "elements": [
-            el([2, 2, 10], [14, 11, 12], {"north": {"texture": "#screen", "uv": [1, 1, 15, 12]}, "south": {"texture": "#case"},
-                                          "east": {"texture": "#case"}, "west": {"texture": "#case"},
-                                          "up": {"texture": "#case"}, "down": {"texture": "#case"}}),
-            el([4, 3, 12], [12, 9, 14], all_faces("#case")),
-            el([7, 0, 11], [9, 2, 13], all_faces("#case")),
-            el([5, 0, 10], [11, 0.5, 14], all_faces("#case")),
-            el([3, 0, 3], [13, 1, 7], {"up": {"texture": "#keys", "uv": [0, 0, 10, 4]}, "north": {"texture": "#case"},
-                                       "south": {"texture": "#case"}, "east": {"texture": "#case"}, "west": {"texture": "#case"},
-                                       "down": {"texture": "#case"}}),
-        ],
-    })
-    horizontal_states("lab_computer")
-    block_item("lab_computer")
-    loot_self("lab_computer")
-    shapeless("lab_computer", ["glass_pane", "redstone", "iron_ingot", "iron_ingot"], t("lab_computer"), 1, "building")
+    # computer: tools/gen_computers.py
 
     # locker
     locker_front().save("block/locker_front")

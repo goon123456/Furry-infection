@@ -20,7 +20,7 @@ public class MonitorBlock extends FurnitureBlock implements com.latexoutbreak.po
     public static Consumer<BlockPos> watch = p -> { };
 
     public MonitorBlock(Properties properties) {
-        super(Shapes.or(Block.box(1, 0, 4, 15, 2, 14), Block.box(1, 2, 6, 15, 13, 12)), properties);
+        super(Shapes.or(Block.box(2, 0, 5, 14, 2.5, 13), Block.box(1, 2.5, 4.75, 15, 13.5, 8), Block.box(2.5, 3.5, 8, 13.5, 12.5, 13.5)), properties);
         registerDefaultState(defaultBlockState().setValue(OFFLINE, false));
     }
 

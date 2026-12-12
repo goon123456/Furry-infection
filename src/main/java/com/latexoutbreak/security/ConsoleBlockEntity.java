@@ -36,7 +36,12 @@ import java.util.Set;
 
 /** The console's links and its mode. A lockdown or evacuation is re-applied every second, so it survives reloads. */
 public class ConsoleBlockEntity extends BlockEntity implements LinkHub {
-    public enum Mode { NORMAL, LOCKDOWN, EVACUATE }
+    public enum Mode implements net.minecraft.util.StringRepresentable {
+        NORMAL, LOCKDOWN, EVACUATE;
+
+        @Override
+        public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
+    }
 
     public static final int MAX_LINKS = 64;
     private static final int GREEN = 0x5ce08a, RED = 0xff5a50, AMBER = 0xffb02e, GREY = 0x9aa2ad;
@@ -68,6 +73,8 @@ public class ConsoleBlockEntity extends BlockEntity implements LinkHub {
         Mode old = mode;
         mode = next;
         setChanged();
+        BlockState here = level.getBlockState(worldPosition);
+        if (here.hasProperty(ConsoleBlock.MODE)) level.setBlock(worldPosition, here.setValue(ConsoleBlock.MODE, next), Block.UPDATE_CLIENTS);
         switch (next) {
             case LOCKDOWN -> {
                 Lockdown.lockLinked(level, worldPosition, linked);

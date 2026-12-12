@@ -112,22 +112,6 @@ def lens_tex():
     return c
 
 
-def monitor_tex():
-    c = Canvas(seed=430)
-    c.rect(0, 0, 16, 16, SCREEN)
-    rng = random.Random(5)
-    # a grainy camera feed: a corridor in perspective
-    for j in range(16):
-        for i in range(16):
-            v = 0.5 + 0.5 * math.sin(j * 0.9) * 0.15 + rng.uniform(-0.08, 0.08)
-            c.px(i, j, shade((40, 96, 74), v + (0.3 if abs(i - 7.5) < (j - 4) * 0.6 and j > 6 else 0)))
-    for j in range(0, 16, 2):
-        c.rect(0, j, 16, 1, shade((30, 70, 56), 0.8))
-    c.rect(1, 1, 5, 1, SCREEN_HI)
-    c.rect(13, 1, 2, 1, RED)
-    return c
-
-
 def alarm_tex(on):
     c = Canvas(seed=440 + on)
     base = (255, 70, 60) if on else (120, 30, 30)
@@ -415,20 +399,7 @@ def security_blocks():
                   el([6, 8.5, 3.5], [10, 11.5, 4], faces("#lens", north={"texture": "#lens", "uv": [2, 2, 14, 14]}))], None)
     states("security_camera", {f"facing={d}": rot({"model": t("block/security_camera")}, r) for d, r in HORIZONTAL.items()})
     icon("security_camera", draw_camera)
-    # monitor
-    write("monitor_screen", monitor_tex())
-    dead = Canvas(seed=431)
-    dead.noisy(0, 0, 16, 16, (14, 16, 20), 3)
-    write("monitor_screen_off", dead)
-    for suffix in ("", "_off"):
-        device_model(f"security_monitor{suffix}", {"case": t("block/security_device"), "screen": t(f"block/monitor_screen{suffix}"),
-                                                   "particle": t("block/security_device")},
-                     [el([3, 0, 6], [13, 1, 13], faces("#case")), el([7, 1, 9], [9, 3, 11], faces("#case")),
-                      el([1, 3, 7], [15, 14, 11], faces("#case", north={"texture": "#screen", "uv": [0, 0, 16, 16]}))])
-    # without power (facility power, gen_power.py) the screen goes dark
-    states("security_monitor", {f"facing={d},offline={o}": rot({"model": t(f"block/security_monitor{'_off' if o == 'true' else ''}")}, r)
-                                for d, r in HORIZONTAL.items() for o in ("true", "false")})
-    item_model("security_monitor", {"parent": t("block/security_monitor")})
+    # monitor: tools/gen_computers.py
     # lockdown alarm (drawn hanging from a ceiling)
     write("alarm_dome", alarm_tex(0))
     write("alarm_dome_on", alarm_tex(1))

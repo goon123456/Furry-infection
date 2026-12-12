@@ -1,32 +1,97 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
-    "front": "latexoutbreak:block/generator_front_idle",
-    "side": "latexoutbreak:block/generator_side",
-    "top": "latexoutbreak:block/generator_top",
-    "steel": "latexoutbreak:block/lab_steel",
-    "particle": "latexoutbreak:block/generator_side"
+    "front": "latexoutbreak:block/gen_front",
+    "side": "latexoutbreak:block/gen_side",
+    "top": "latexoutbreak:block/gen_top",
+    "grille": "latexoutbreak:block/gen_grille",
+    "steel": "latexoutbreak:block/machine_steel",
+    "exhaust": "latexoutbreak:block/exhaust",
+    "cap": "latexoutbreak:block/fuel_cap",
+    "panel": "latexoutbreak:block/gen_panel_idle",
+    "dark": "latexoutbreak:block/rubber",
+    "bezel_edge": "latexoutbreak:block/rubber",
+    "particle": "latexoutbreak:block/gen_side"
   },
   "elements": [
     {
       "from": [
         0,
         0,
-        0
+        1
       ],
       "to": [
         16,
-        13,
-        16
+        1.5,
+        3.5
       ],
       "faces": {
         "north": {
-          "texture": "#front",
-          "uv": [
-            0,
-            3,
-            16,
-            16
-          ]
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        12.5
+      ],
+      "to": [
+        16,
+        1.5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel"
+        },
+        "south": {
+          "texture": "#steel"
+        },
+        "east": {
+          "texture": "#steel"
+        },
+        "west": {
+          "texture": "#steel"
+        },
+        "up": {
+          "texture": "#steel"
+        },
+        "down": {
+          "texture": "#steel"
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        1.5,
+        1.5
+      ],
+      "to": [
+        15,
+        11,
+        14.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#front"
         },
         "south": {
           "texture": "#side"
@@ -41,21 +106,218 @@
           "texture": "#top"
         },
         "down": {
-          "texture": "#top",
-          "cullface": "down"
+          "texture": "#side"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        4,
+        0.5
+      ],
+      "to": [
+        9,
+        10,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            0,
+            0,
+            14,
+            12
+          ]
+        },
+        "south": {
+          "texture": "#bezel_edge"
+        },
+        "east": {
+          "texture": "#bezel_edge"
+        },
+        "west": {
+          "texture": "#bezel_edge"
+        },
+        "up": {
+          "texture": "#bezel_edge"
+        },
+        "down": {
+          "texture": "#bezel_edge"
         }
       }
     },
     {
       "from": [
         10,
-        13,
+        2.5,
+        1
+      ],
+      "to": [
+        14,
+        10.5,
+        1.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#grille"
+        },
+        "south": {
+          "texture": "#dark"
+        },
+        "east": {
+          "texture": "#dark"
+        },
+        "west": {
+          "texture": "#dark"
+        },
+        "up": {
+          "texture": "#dark"
+        },
+        "down": {
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        11,
         10
       ],
       "to": [
+        5,
+        12,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cap"
+        },
+        "south": {
+          "texture": "#cap"
+        },
+        "east": {
+          "texture": "#cap"
+        },
+        "west": {
+          "texture": "#cap"
+        },
+        "up": {
+          "texture": "#cap"
+        },
+        "down": {
+          "texture": "#cap"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        11,
+        9
+      ],
+      "to": [
+        14,
         13,
-        16,
         13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#exhaust"
+        },
+        "south": {
+          "texture": "#exhaust"
+        },
+        "east": {
+          "texture": "#exhaust"
+        },
+        "west": {
+          "texture": "#exhaust"
+        },
+        "up": {
+          "texture": "#exhaust"
+        },
+        "down": {
+          "texture": "#exhaust"
+        }
+      }
+    },
+    {
+      "from": [
+        11.25,
+        13,
+        10.25
+      ],
+      "to": [
+        12.75,
+        16,
+        11.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#exhaust"
+        },
+        "south": {
+          "texture": "#exhaust"
+        },
+        "east": {
+          "texture": "#exhaust"
+        },
+        "west": {
+          "texture": "#exhaust"
+        },
+        "up": {
+          "texture": "#exhaust"
+        },
+        "down": {
+          "texture": "#exhaust"
+        }
+      }
+    },
+    {
+      "from": [
+        10.9,
+        15.5,
+        9.9
+      ],
+      "to": [
+        13.1,
+        16,
+        12.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#exhaust"
+        },
+        "south": {
+          "texture": "#exhaust"
+        },
+        "east": {
+          "texture": "#exhaust"
+        },
+        "west": {
+          "texture": "#exhaust"
+        },
+        "up": {
+          "texture": "#exhaust"
+        },
+        "down": {
+          "texture": "#exhaust"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        11,
+        6
+      ],
+      "to": [
+        9,
+        12.5,
+        7
       ],
       "faces": {
         "north": {
@@ -80,13 +342,13 @@
     },
     {
       "from": [
+        15,
         3,
-        13,
-        9
+        4
       ],
       "to": [
-        6,
-        14,
+        15.6,
+        4,
         12
       ],
       "faces": {
@@ -110,6 +372,5 @@
         }
       }
     }
-  ],
-  "parent": "minecraft:block/block"
+  ]
 }
