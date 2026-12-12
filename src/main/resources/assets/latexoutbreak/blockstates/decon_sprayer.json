@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "facing=down,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer"
+    },
+    "facing=down,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer"
+    },
+    "facing=up,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 180
+    },
+    "facing=up,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 180
+    },
+    "facing=north,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 270
+    },
+    "facing=north,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 270
+    },
+    "facing=south,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90
+    },
+    "facing=south,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90
+    },
+    "facing=west,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,powered=true": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,powered=false": {
+      "model": "latexoutbreak:block/decon_sprayer",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

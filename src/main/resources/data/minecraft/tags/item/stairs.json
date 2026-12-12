@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "latexoutbreak:lab_tile_stairs",
+    "latexoutbreak:metal_panel_stairs"
+  ]
+}

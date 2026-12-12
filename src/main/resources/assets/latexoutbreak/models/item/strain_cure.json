@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexoutbreak:item/strain_cure_bottle",
+    "layer1": "latexoutbreak:item/strain_cure_liquid"
+  }
+}

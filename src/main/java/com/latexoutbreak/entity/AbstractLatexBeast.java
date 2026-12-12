@@ -24,6 +24,15 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.AABB;
 
 /** Base class for the land beasts: melee hunters that wander, chase and infect. */
 public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
@@ -34,8 +43,78 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     /** Ticks until this juvenile is an adult; 0 for adults. */
     private int growTicks;
 
+    /** True while squashed down to crawl through vents. */
+    private static final EntityDataAccessor<Boolean> SQUEEZING = SynchedEntityData.defineId(AbstractLatexBeast.class, EntityDataSerializers.BOOLEAN);
+    private int squeezeHold;
+
     protected AbstractLatexBeast(EntityType<? extends Monster> type, Level world) {
         super(type, world);
+        // Vents report this path type; to everything else it's impassable.
+        setPathfindingMalus(PathType.UNPASSABLE_RAIL, 0f);
+    }
+
+    // ---- squeezing through vents --------------------------------------------------------------
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(SQUEEZING, false);
+    }
+
+    public boolean isSqueezing() { return entityData.get(SQUEEZING); }
+
+    private void setSqueezing(boolean squeezing) {
+        entityData.set(SQUEEZING, squeezing);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        if (SQUEEZING.equals(key)) refreshDimensions();
+        super.onSyncedDataUpdated(key);
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions full = super.getDefaultDimensions(pose);
+        if (!isSqueezing()) return full;
+        float height = full.height() * getScale();
+        return height <= 0.8f ? full : full.scale(1f, 0.8f / height);
+    }
+
+    /** A vent block at foot or head level within {@code reach} blocks (0 = touching this creature). */
+    private boolean ventNearby(double reach) {
+        AABB box = getBoundingBox().inflate(reach + 0.05, 0, reach + 0.05);
+        BlockPos min = BlockPos.containing(box.minX, box.minY + 0.05, box.minZ);
+        BlockPos max = BlockPos.containing(box.maxX, box.minY + 1.0, box.maxZ);
+        for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
+            if (level().getBlockState(pos).getBlock() instanceof com.latexoutbreak.facility.VentBlock) return true;
+        }
+        return false;
+    }
+
+    private boolean fitsStanding() {
+        AABB standing = super.getDefaultDimensions(getPose()).scale(getScale()).makeBoundingBox(position()).deflate(1.0E-4);
+        return level().noCollision(this, standing);
+    }
+
+    /**
+     * Creatures squeeze down when they're in a vent, or when their prey is out of reach and there's a vent close by;
+     * a squeezed creature's paths can then go through vent tunnels. They stand back up once they're out.
+     */
+    private void updateSqueeze() {
+        if (isSqueezing()) {
+            if (squeezeHold > 0) squeezeHold -= 10;
+            else if (!ventNearby(0.6) && fitsStanding()) setSqueezing(false);
+            return;
+        }
+        LivingEntity target = getTarget();
+        Path path = getNavigation().getPath();
+        boolean blocked = target != null && distanceToSqr(target) > 4 && (path == null || !path.canReach() || getNavigation().isDone());
+        if (ventNearby(0) || (blocked && ventNearby(3))) {
+            setSqueezing(true);
+            squeezeHold = 40;
+            getNavigation().recomputePath();
+        }
     }
 
     // ---- juveniles ----------------------------------------------------------------------------
@@ -84,12 +163,14 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
         if (growTicks > 0) tag.putInt("GrowTicks", growTicks);
+        if (isSqueezing()) tag.putBoolean("Squeezing", true);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         growTicks = tag.getInt("GrowTicks");
+        setSqueezing(tag.getBoolean("Squeezing"));
     }
 
     @Override
@@ -146,6 +227,7 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     public void aiStep() {
         super.aiStep();
         LatexBeast.maybeDripGoo(this, this);
+        if (!level().isClientSide && tickCount % 10 == 0) updateSqueeze();
         if (!level().isClientSide && growTicks > 0 && --growTicks == 0) {
             growTicks = 1;
             growUp();

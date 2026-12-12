@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexoutbreak:block/hazard_sign"
+    },
+    "facing=east": {
+      "model": "latexoutbreak:block/hazard_sign",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexoutbreak:block/hazard_sign",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexoutbreak:block/hazard_sign",
+      "y": 270
+    }
+  }
+}

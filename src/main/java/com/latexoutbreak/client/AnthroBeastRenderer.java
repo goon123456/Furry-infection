@@ -60,6 +60,10 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
         } else if (spring >= 0) {
             sy = spring < 0.6f ? Mth.lerp(spring / 0.6f, flat, 1.18f) : Mth.lerp((spring - 0.6f) / 0.4f, 1.18f, 1f);
             sxz = spring < 0.6f ? Mth.lerp(spring / 0.6f, wide, 0.88f) : Mth.lerp((spring - 0.6f) / 0.4f, 0.88f, 1f);
+        } else if (entity instanceof com.latexoutbreak.entity.AbstractLatexBeast beast && beast.isSqueezing()) {
+            // Squeezed down to fit through a vent.
+            sy = 0.42f;
+            sxz = 1.15f;
         } else if (entity instanceof com.latexoutbreak.entity.LatexBeast beast && beast.isDisguised()) {
             // An ambusher lying in wait, squashed flat into a puddle of goo; it quivers now and then.
             float q = Mth.sin((entity.tickCount + partial) * 0.2f) * 0.01f;

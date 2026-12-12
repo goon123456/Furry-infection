@@ -61,8 +61,11 @@ public interface LatexBeast {
     static <T extends PathfinderMob & LatexBeast> void setUpTargets(T mob, GoalSelector targetSelector) {
         targetSelector.removeAllGoals(goal -> true);
         targetSelector.addGoal(1, new HurtByTargetGoal(mob));
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, 10, true, false, t -> isEnemy(mob, t)));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, AbstractVillager.class, 10, true, false, null));
+        // Hunters remember prey that ducks out of sight for 10 seconds, long enough to find a way round (or a vent).
+        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, 10, true, false, t -> isEnemy(mob, t))
+                .setUnseenMemoryTicks(200));
+        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, AbstractVillager.class, 10, true, false, null)
+                .setUnseenMemoryTicks(200));
         targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, IronGolem.class, 10, true, false, null));
         targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(mob, Mob.class, 20, true, false,
                 t -> t instanceof LatexBeast && isEnemy(mob, t)));

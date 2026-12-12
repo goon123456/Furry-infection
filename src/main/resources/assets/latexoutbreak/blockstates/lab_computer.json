@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexoutbreak:block/lab_computer"
+    },
+    "facing=east": {
+      "model": "latexoutbreak:block/lab_computer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexoutbreak:block/lab_computer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexoutbreak:block/lab_computer",
+      "y": 270
+    }
+  }
+}

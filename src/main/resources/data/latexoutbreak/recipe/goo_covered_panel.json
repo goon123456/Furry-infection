@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "latexoutbreak:metal_panel"
+    },
+    {
+      "item": "latexoutbreak:dark_goo"
+    }
+  ],
+  "result": {
+    "id": "latexoutbreak:goo_covered_panel",
+    "count": 1
+  }
+}

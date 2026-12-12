@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexoutbreak:block/lab_locker"
+    },
+    "facing=east": {
+      "model": "latexoutbreak:block/lab_locker",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexoutbreak:block/lab_locker",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexoutbreak:block/lab_locker",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "latexoutbreak:antiserum"
+    },
+    {
+      "type": "neoforge:components",
+      "items": "latexoutbreak:serum_vial",
+      "components": {
+        "latexoutbreak:strain": "white"
+      }
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    }
+  ],
+  "result": {
+    "id": "latexoutbreak:strain_cure",
+    "count": 1,
+    "components": {
+      "latexoutbreak:strain": "white"
+    }
+  }
+}

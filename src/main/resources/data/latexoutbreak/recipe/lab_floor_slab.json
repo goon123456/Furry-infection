@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "latexoutbreak:lab_floor"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:lab_floor_slab",
+    "count": 6
+  }
+}

@@ -150,7 +150,7 @@ public class SyringeItem extends Item implements GeoItem {
                 return true;
             }
             if (Infection.isTransformed(victim) || victim.isCreative()) return false;
-            Infection.infect(victim, strain, FIGHTING_INFECTION);
+            Infection.infect(victim, strain, FIGHTING_INFECTION, Infection.Source.INJECTION);
             return true;
         }
         if (target instanceof Villager villager) return Infection.convert(villager, strain) != null;

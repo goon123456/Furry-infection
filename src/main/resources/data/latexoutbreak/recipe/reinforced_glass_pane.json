@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "latexoutbreak:reinforced_glass"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:reinforced_glass_pane",
+    "count": 16
+  }
+}

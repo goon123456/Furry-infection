@@ -18,6 +18,14 @@ public final class CentrifugeRecipes {
                 ModItems.GOO_INK_SAC.get(), Strain.SQUID, ModItems.DEER_ANTLER.get(), Strain.DEER);
     }
 
+    /** The strain a research sample belongs to: a creature drop or a serum vial. NONE for anything else. */
+    public static Strain sampleStrain(ItemStack stack) {
+        if (stack.isEmpty()) return Strain.NONE;
+        if (stack.is(LabRegistry.SERUM_VIAL.get())) return SerumVialItem.strain(stack);
+        Strain strain = samples().get(stack.getItem());
+        return strain == null ? Strain.NONE : strain;
+    }
+
     /** The result of spinning one of this item, or EMPTY if the centrifuge can't use it. */
     public static ItemStack result(ItemStack input) {
         if (input.isEmpty()) return ItemStack.EMPTY;

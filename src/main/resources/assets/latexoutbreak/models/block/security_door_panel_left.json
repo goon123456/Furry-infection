@@ -1,0 +1,128 @@
+{
+  "textures": {
+    "bottom": "latexoutbreak:block/security_door_bottom",
+    "top": "latexoutbreak:block/security_door_top",
+    "edge": "latexoutbreak:block/door_frame",
+    "particle": "latexoutbreak:block/security_door_bottom"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        8,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#bottom",
+          "uv": [
+            0,
+            0,
+            8,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#bottom",
+          "uv": [
+            8,
+            0,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            0,
+            9,
+            16
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            7,
+            8,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        16,
+        7
+      ],
+      "to": [
+        8,
+        31,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#top",
+          "uv": [
+            0,
+            1,
+            8,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#top",
+          "uv": [
+            8,
+            1,
+            0,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            1,
+            9,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            7,
+            1,
+            9,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            7,
+            8,
+            9
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab_top",
+  "textures": {
+    "bottom": "latexoutbreak:block/metal_panel",
+    "top": "latexoutbreak:block/metal_panel",
+    "side": "latexoutbreak:block/metal_panel"
+  }
+}

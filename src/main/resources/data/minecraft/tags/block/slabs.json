@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "latexoutbreak:lab_tile_slab",
+    "latexoutbreak:lab_floor_slab",
+    "latexoutbreak:metal_panel_slab"
+  ]
+}

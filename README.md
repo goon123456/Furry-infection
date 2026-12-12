@@ -177,6 +177,48 @@ All sounds have subtitles.
   Spin it in a **Centrifuge** to get **Antiserum**, which cures any infection below 100% and gives **3 minutes of immunity**.
 * **Purified Antiserum Base** (shaped): Antiserum in the middle, a Golden Apple on each side, a Diamond above and below.
   The centrifuge turns it into **Purified Antiserum**, which turns a transformed player back into a human.
+* **Strain Cures**, the **Immunity Serum** and the **Hazmat Suit** are unlocked by research (next section).
+
+## Research
+
+Study what you fight. Build a **Research Table** (glass bottle, spyglass, glass bottle / 3 smooth stone slabs /
+iron ingot, gap, iron ingot) and use a creature drop or a Serum Vial on it to study that strain. Use the table with an
+empty hand to read your research notes. Research is per player, survives death, and can't be done with goo-covered
+paws (transformed players can't study).
+
+| Unlock | Needs | Recipe | What it does |
+|---|---|---|---|
+| **Strain Cure** (one per strain) | 3 samples of that strain | Antiserum + that strain's Serum Vial + Glowstone Dust | Cures that strain, **even a full transformation**. On a hybrid it removes only that strain and leaves the other. Cheaper than Purified Antiserum, but it does nothing against other strains. |
+| **Immunity Serum** | 3 strains studied | Antiserum + Amethyst Shard + Honey Bottle + Golden Carrot | 20 minutes of immunity to new infection. It doesn't cure an infection you already have. |
+| **Hazmat Suit** | 5 strains studied | Hazmat Fabric (leather + slime ball + yellow dye → 2) in the usual armor shapes; the hood needs a glass pane, the boots leather | Each piece blocks 22.5% of the goo from hits, spit and puddles. The full suit blocks 90% and makes you immune to puddles. Blocked goo wears the suit down. Syringes still go straight through. |
+
+Until you've done the research, those recipes give no result in a crafting grid. Unlocked recipes are added to your
+recipe book. Creative players can craft everything.
+
+## Lab building blocks
+
+![A lab built from the new blocks](docs/facility.png)
+![Hazmat suit and research items, a sliding door half open, the decontamination sprayer burning a goo wolf, and a wolf squeezing through a vent](docs/facility_details.png)
+
+* **Walls and floors:** Lab Tiles (+ stairs, slab, a cracked version from smelting), Lab Floor (+ slab), Metal Panel
+  (+ stairs, slab), Metal Grate (see-through floor), Caution Block, Reinforced Glass and panes, and goo-covered tiles
+  and panels that are sticky to walk on and drip from underneath.
+* **Lab Lights** in white, cyan, red and amber: flat light panels for ceilings, walls and floors (full brightness).
+  A redstone signal switches them off.
+* **Lab Door**: a two-block-tall door whose panels slide apart into the walls. Opens by hand or with redstone.
+* **Security Door**: the same, but only a **Keycard** (paper + gold nugget + redstone) or redstone opens it, and it
+  closes again by itself after 3 seconds.
+* Creatures can't open either kind of door.
+* **Decontamination Sprayer**: mount it on a ceiling (or a wall). It sprays anyone who steps into the 3 blocks in front
+  of it. Humans are **decontaminated** for a minute: their infection stops growing and puddles can't infect them. Goo
+  creatures are burned and slowed, and transformed players are slowed. Two doors with sprayers between them make an
+  airlock. A redstone signal switches it off.
+* **Vents**: solid for people, but goo creatures and transformed players squeeze through them (and can still stand on
+  top). Transformed players sneak into a vent to drop into a crawl. A creature that can't reach its prey squeezes into a
+  nearby vent and crawls through vent tunnels after it. Creatures now remember prey that ducks out of sight for 10
+  seconds, so hiding behind a wall with a vent in it won't save you.
+* **Furniture and props:** Lab Desk, Lab Computer (use it to read a random entry from the facility's logs), Locker (holds
+  27 stacks; stack two for a full-height locker), Lab Shelf, Goo Hazard Sign and a glowing Exit Sign.
 
 ## The lab
 
@@ -220,12 +262,30 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
 /latex infect <players> <strain> <amount>             (op)
 /latex transform <players> <strain> [second strain]   (op; a second strain makes a hybrid)
 /latex cure <players>                                 (op)
+/latex research [player]                              show research notes
+/latex research grant <players>                       (op) research every strain
+/latex research reset <players>                       (op) forget all research
 
 # strains: dark, white, shark, fox, tiger, dragon, bat, snake, squid, deer
 
 /gamerule doLatexInfection false   # turn the infection off completely
 /gamerule doGooSpread false        # stop goo puddles and crystals spreading, growing and hatching
 ```
+
+## Config
+
+`config/latexoutbreak-common.toml` holds the balance knobs. Changes take effect without restarting the world:
+
+| Setting | Default | |
+|---|---|---|
+| `infectionMultiplier` | 1.0 | Scales infection from hits, spit, puddles and transformed players (not syringes) |
+| `growthSeconds` | 5 | Seconds per 1% of infection growth (5 ≈ 8 minutes from first hit to full transformation) |
+| `cureImmunitySeconds` | 180 | Immunity after antiserum or a strain cure |
+| `villagerConversion` | true | Villagers killed by creatures turn into creatures |
+| `spawnRate` | 1.0 | Fraction of natural creature spawns allowed (spawn eggs, spawners and nests aren't affected) |
+| `healthMultiplier` / `damageMultiplier` | 1.0 | Creature health and attack damage |
+| `samplesPerStrain` | 3 | Samples needed to research a strain |
+| `immunitySerumStrains` / `hazmatStrains` | 3 / 5 | Strains needed for those unlocks |
 
 ## Building
 
@@ -254,7 +314,8 @@ python3 tools/gen_assets.py
 ```
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
-the same way. You can also open the generated files in Blockbench and edit them there.
+the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
+loot tables and recipes) come from `tools/gen_facility.py`. You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.

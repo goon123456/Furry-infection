@@ -69,6 +69,8 @@ public final class ModItems {
                     .displayItems((ctx, entries) -> {
                         GROUP_ITEMS.forEach(i -> entries.accept(i.get()));
                         com.latexoutbreak.lab.LabRegistry.addToTab(entries);
+                        com.latexoutbreak.research.ResearchRegistry.addToTab(entries);
+                        com.latexoutbreak.facility.FacilityRegistry.addToTab(entries);
                     })
                     .build());
 

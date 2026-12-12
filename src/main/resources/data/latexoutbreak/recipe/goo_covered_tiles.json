@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    {
+      "item": "latexoutbreak:lab_tiles"
+    },
+    {
+      "item": "latexoutbreak:dark_goo"
+    }
+  ],
+  "result": {
+    "id": "latexoutbreak:goo_covered_tiles",
+    "count": 1
+  }
+}

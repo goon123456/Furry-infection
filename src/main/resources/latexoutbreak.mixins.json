@@ -3,7 +3,7 @@
   "minVersion": "0.8",
   "package": "com.latexoutbreak.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["PlayerEntityMixin"],
+  "mixins": ["PlayerEntityMixin", "CraftingMenuMixin"],
   "client": ["client.PlayerEntityRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

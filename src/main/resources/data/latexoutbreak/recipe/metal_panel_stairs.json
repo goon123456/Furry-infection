@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "latexoutbreak:metal_panel"
+    }
+  },
+  "result": {
+    "id": "latexoutbreak:metal_panel_stairs",
+    "count": 4
+  }
+}

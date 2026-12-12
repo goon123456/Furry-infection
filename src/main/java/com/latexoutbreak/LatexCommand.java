@@ -3,6 +3,7 @@ package com.latexoutbreak;
 import com.latexoutbreak.infection.Infection;
 import com.latexoutbreak.infection.InfectionData;
 import com.latexoutbreak.infection.Strain;
+import com.latexoutbreak.research.Research;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -21,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
  * /latex infect &lt;players&gt; &lt;strain&gt; &lt;amount&gt;
  * /latex transform &lt;players&gt; &lt;strain&gt;
  * /latex cure &lt;players&gt;
+ * /latex research [player] | grant &lt;players&gt; | reset &lt;players&gt;
  */
 public final class LatexCommand {
     private static final SimpleCommandExceptionType BAD_STRAIN =
@@ -44,7 +46,7 @@ public final class LatexCommand {
                                                         InfectionData d = Infection.get(p);
                                                         if (d.transformed()) continue;
                                                         Infection.set(p, d.withImmunity(0).withStrain(strain));
-                                                        Infection.infect(p, strain, amount);
+                                                        Infection.infect(p, strain, amount, Infection.Source.INJECTION);
                                                     }
                                                     ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.infect", players.size()), true);
                                                     return players.size();
@@ -63,6 +65,26 @@ public final class LatexCommand {
                                                     if (hybrid == Strain.NONE) throw BAD_STRAIN.create();
                                                     return transform(ctx, hybrid);
                                                 })))))
+                .then(Commands.literal("research")
+                        .executes(ctx -> research(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> research(ctx.getSource(), EntityArgument.getPlayer(ctx, "player"))))
+                        .then(Commands.literal("grant").requires(s -> s.hasPermission(2))
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(ctx -> {
+                                            Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+                                            for (ServerPlayer p : players) Research.learnAll(p);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.research.grant", players.size()), true);
+                                            return players.size();
+                                        })))
+                        .then(Commands.literal("reset").requires(s -> s.hasPermission(2))
+                                .then(Commands.argument("players", EntityArgument.players())
+                                        .executes(ctx -> {
+                                            Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+                                            for (ServerPlayer p : players) Research.forget(p);
+                                            ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.research.reset", players.size()), true);
+                                            return players.size();
+                                        }))))
                 .then(Commands.literal("cure").requires(s -> s.hasPermission(2))
                         .then(Commands.argument("players", EntityArgument.players())
                                 .executes(ctx -> {
@@ -93,6 +115,12 @@ public final class LatexCommand {
         for (ServerPlayer p : players) Infection.transform(p, strain, hybrid);
         ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.transform", players.size()), true);
         return players.size();
+    }
+
+    private static int research(CommandSourceStack source, ServerPlayer player) {
+        source.sendSuccess(() -> player.getDisplayName().copy().append(":"), false);
+        for (Component line : Research.report(player)) source.sendSuccess(() -> line, false);
+        return Research.known(player);
     }
 
     private static int status(CommandSourceStack source, ServerPlayer player) {

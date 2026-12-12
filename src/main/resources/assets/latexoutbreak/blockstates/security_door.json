@@ -1,0 +1,116 @@
+{
+  "variants": {
+    "facing=north,half=lower,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=north,half=lower,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=north,half=lower,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=north,half=lower,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=north,half=upper,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=north,half=upper,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=north,half=upper,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=north,half=upper,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=east,half=lower,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=east,half=lower,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=south,half=lower,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=south,half=lower,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=south,half=lower,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=south,half=lower,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower"
+    },
+    "facing=south,half=upper,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=south,half=upper,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=south,half=upper,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=south,half=upper,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper"
+    },
+    "facing=west,half=lower,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=west,half=lower,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=west,half=lower,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=west,half=lower,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_lower",
+      "y": 90
+    },
+    "facing=west,half=upper,open=true,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=west,half=upper,open=true,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=west,half=upper,open=false,powered=true": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    },
+    "facing=west,half=upper,open=false,powered=false": {
+      "model": "latexoutbreak:block/security_door_frame_upper",
+      "y": 90
+    }
+  }
+}

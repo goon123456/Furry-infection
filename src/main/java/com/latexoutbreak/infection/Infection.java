@@ -50,10 +50,15 @@ public final class Infection {
     public static final Supplier<AttachmentType<InfectionData>> DATA = ATTACHMENTS.register("infection",
             () -> AttachmentType.builder(() -> InfectionData.CLEAN).serialize(InfectionData.CODEC).copyOnDeath().build());
 
-    /** Infection grows by 1% every this many ticks (100 ticks = 5 s, so a fresh hit takes ~8 minutes). */
-    private static final int GROWTH_INTERVAL = 100;
-    /** Immunity granted by antiserum: 3 minutes. */
-    public static final int CURE_IMMUNITY = 20 * 60 * 3;
+    /** Infection grows by 1% every this many ticks (config: 5 s by default, so a fresh hit takes ~8 minutes). */
+    private static int growthInterval() {
+        return 20 * com.latexoutbreak.LatexConfig.GROWTH_SECONDS.get();
+    }
+
+    /** Immunity granted by antiserum and strain cures (config: 3 minutes by default). */
+    public static int cureImmunity() {
+        return 20 * com.latexoutbreak.LatexConfig.CURE_IMMUNITY_SECONDS.get();
+    }
 
     private static final List<Holder<MobEffect>> STAGE_EFFECTS = List.of(
             MobEffects.HUNGER, MobEffects.MOVEMENT_SLOWDOWN, MobEffects.WEAKNESS, MobEffects.CONFUSION);
@@ -75,12 +80,26 @@ public final class Infection {
         sync(player);
     }
 
-    /** Adds infection from a strain. Does nothing to creative players, transformed players or immune players. */
+    /** How the goo got in. Contact can be blocked by a hazmat suit and is scaled by the config; injections can't. */
+    public enum Source { HIT, PUDDLE, INJECTION }
+
+    /** Goo from a hit (creature, spit or transformed player). */
     public static void infect(ServerPlayer player, Strain strain, int amount) {
+        infect(player, strain, amount, Source.HIT);
+    }
+
+    /** Adds infection from a strain. Does nothing to creative players, transformed players or immune players. */
+    public static void infect(ServerPlayer player, Strain strain, int amount, Source source) {
         if (!player.serverLevel().getGameRules().getBoolean(LatexOutbreak.DO_LATEX_INFECTION)) return;
         if (player.isCreative() || player.isSpectator()) return;
         InfectionData data = get(player);
         if (data.transformed() || data.immunity() > 0) return;
+        if (source != Source.INJECTION) {
+            if (source == Source.PUDDLE && player.hasEffect(com.latexoutbreak.facility.FacilityRegistry.DECONTAMINATED)) return;
+            amount = com.latexoutbreak.LatexConfig.scaleInfection(amount);
+            amount = com.latexoutbreak.research.Hazmat.reduce(player, amount, source == Source.PUDDLE);
+            if (amount <= 0) return;
+        }
 
         if (data.progress() == 0 || data.strain() == Strain.NONE) {
             player.displayClientMessage(Component.translatable("message.latexoutbreak.infected." + strain.id()).withStyle(strain.color()), false);
@@ -154,7 +173,7 @@ public final class Infection {
         InfectionData data = get(player);
         if (data.transformed()) removePerks(player, data);
         for (Holder<MobEffect> e : STAGE_EFFECTS) player.removeEffect(e);
-        set(player, InfectionData.CLEAN.withImmunity(CURE_IMMUNITY));
+        set(player, InfectionData.CLEAN.withImmunity(cureImmunity()));
         player.serverLevel().playSound(null, player.blockPosition(), ModSounds.CURE.get(), SoundSource.PLAYERS, 1f, 1f);
     }
 
@@ -188,7 +207,8 @@ public final class Infection {
                 applyPerks(player, data.strain());
                 if (data.isHybrid()) applyPerks(player, data.hybrid());
             } else if (data.progress() > 0 && !player.isCreative() && !player.isSpectator()) {
-                if (ticks % GROWTH_INTERVAL == 0) {
+                boolean decon = player.hasEffect(com.latexoutbreak.facility.FacilityRegistry.DECONTAMINATED);
+                if (!decon && ticks % growthInterval() == 0) {
                     updated = updated.withProgress(data.progress() + 1);
                     stageMessages(player, data.progress(), updated.progress());
                 }
@@ -437,6 +457,7 @@ public final class Infection {
         bus.addListener((LivingDeathEvent e) -> {
             if (!(e.getEntity() instanceof Villager villager)) return;
             if (!villager.level().getGameRules().getBoolean(LatexOutbreak.DO_LATEX_INFECTION)) return;
+            if (!com.latexoutbreak.LatexConfig.VILLAGER_CONVERSION.get()) return;
             Strain strain = strainOf(e.getSource().getEntity());
             if (strain == Strain.NONE) return;
             if (convert(villager, strain) != null) e.setCanceled(true);

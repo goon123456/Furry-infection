@@ -9,7 +9,9 @@ import com.latexoutbreak.network.InfectionSyncPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -40,7 +42,8 @@ public class LatexOutbreak {
     /** Set by the client entrypoint: starts animations the server asks for. */
     public static Consumer<com.latexoutbreak.network.BeastActionPayload> clientActionHandler = p -> { };
 
-    public LatexOutbreak(IEventBus modBus) {
+    public LatexOutbreak(IEventBus modBus, ModContainer container) {
+        container.registerConfig(ModConfig.Type.COMMON, LatexConfig.SPEC);
         ModSounds.init(modBus);
         ModBlocks.init(modBus);
         ModItems.init(modBus);
@@ -50,6 +53,10 @@ public class LatexOutbreak {
         com.latexoutbreak.entity.Rivalry.init();
         com.latexoutbreak.worldgen.ModFeatures.init(modBus);
         com.latexoutbreak.lab.LabRegistry.init(modBus);
+        com.latexoutbreak.research.ResearchRegistry.init(modBus);
+        com.latexoutbreak.facility.FacilityRegistry.init(modBus);
+        com.latexoutbreak.facility.VentCrawl.init();
+        Balance.init();
         modBus.addListener(LatexOutbreak::registerPayloads);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
         LOGGER.info("Latex Outbreak loaded. Watch out for puddles.");

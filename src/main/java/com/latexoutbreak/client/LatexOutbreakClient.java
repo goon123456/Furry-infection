@@ -36,6 +36,7 @@ public class LatexOutbreakClient {
         SoundClient.init(modBus);
         com.latexoutbreak.client.anim.AnimClient.init(modBus);
         com.latexoutbreak.client.lab.LabClient.init(modBus);
+        com.latexoutbreak.client.facility.FacilityClient.init(modBus);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
