@@ -37,6 +37,8 @@ public class LatexOutbreak {
 
     /** Set by the client entrypoint; the dedicated server ignores infection sync packets. */
     public static Consumer<InfectionSyncPayload> clientSyncHandler = p -> { };
+    /** Set by the client entrypoint: starts animations the server asks for. */
+    public static Consumer<com.latexoutbreak.network.BeastActionPayload> clientActionHandler = p -> { };
 
     public LatexOutbreak(IEventBus modBus) {
         ModSounds.init(modBus);
@@ -54,9 +56,15 @@ public class LatexOutbreak {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("2");
+        PayloadRegistrar registrar = event.registrar("3");
         registrar.playToClient(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> clientSyncHandler.accept(payload)));
+        registrar.playToClient(com.latexoutbreak.network.BeastActionPayload.ID, com.latexoutbreak.network.BeastActionPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> clientActionHandler.accept(payload)));
+        registrar.playToServer(com.latexoutbreak.network.EmotePayload.ID, com.latexoutbreak.network.EmotePayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) com.latexoutbreak.anim.BeastActions.emote(player, payload.action());
+                }));
         registrar.playToServer(CallPayload.ID, CallPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) Infection.call(player);

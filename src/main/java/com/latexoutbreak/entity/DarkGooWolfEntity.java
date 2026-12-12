@@ -117,6 +117,7 @@ public class DarkGooWolfEntity extends AbstractLatexBeast {
         if (target != null && target != lastHowledAt && target.isAlive()) {
             lastHowledAt = target;
             playSound(ModSounds.voice(strain()).call(), 2.0f, 0.8f);
+            com.latexoutbreak.anim.BeastActions.play(this, com.latexoutbreak.anim.BeastAction.HOWL);
             for (DarkGooWolfEntity w : pack()) if (w.getTarget() == null) w.setTarget(target);
         } else if (target == null) {
             lastHowledAt = null;

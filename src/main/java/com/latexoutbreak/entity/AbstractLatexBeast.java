@@ -76,6 +76,7 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
                     30, 0.4, 0.6, 0.4, 0.05);
             world.sendParticles(ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.5), getZ(), 6, 0.4, 0.6, 0.4, 0.0);
             playSound(ModSounds.TRANSFORM.get(), 0.8f, 1.3f);
+            com.latexoutbreak.anim.BeastActions.play(this, com.latexoutbreak.anim.BeastAction.GROW);
         }
     }
 

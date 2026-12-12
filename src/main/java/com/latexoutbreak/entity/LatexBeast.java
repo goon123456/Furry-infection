@@ -27,6 +27,14 @@ public interface LatexBeast {
     /** How much infection one hit adds, before randomness. */
     default int infectionPerHit() { return 10; }
 
+    /** True while this beast is creeping low after prey (the stalker's crouch). */
+    default boolean isStalking() { return false; }
+
+    /** Beasts that can crouch and stalk. */
+    interface Stalker {
+        void setStalking(boolean stalking);
+    }
+
     /** True while this beast is disguised (the ambusher lying flat as a harmless-looking puddle). */
     default boolean isDisguised() { return false; }
 

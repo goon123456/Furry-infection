@@ -124,6 +124,7 @@ public final class Infection {
         for (Holder<MobEffect> e : STAGE_EFFECTS) player.removeEffect(e);
 
         ServerLevel world = player.serverLevel();
+        com.latexoutbreak.anim.BeastActions.play(player, com.latexoutbreak.anim.BeastAction.TRANSFORM);
         world.playSound(null, player.blockPosition(), ModSounds.TRANSFORM.get(), SoundSource.PLAYERS, 1.2f, 1f);
         world.sendParticles(particleFor(strain), player.getX(), player.getY(0.5), player.getZ(), 60, 0.4, 0.8, 0.4, 0.05);
 
@@ -371,6 +372,7 @@ public final class Infection {
         player.serverLevel().playSound(null, player.getX(), player.getY(), player.getZ(),
                 ModSounds.voice(strain).call(), SoundSource.PLAYERS, 2.0f, 0.95f + player.getRandom().nextFloat() * 0.1f);
         player.serverLevel().sendParticles(particleFor(strain), player.getX(), player.getEyeY(), player.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
+        com.latexoutbreak.anim.BeastActions.play(player, com.latexoutbreak.anim.BeastAction.HOWL);
     }
 
     /** Turns a mob (a villager, or a beast of another strain) into a beast of the given strain. */
@@ -390,7 +392,10 @@ public final class Infection {
         var bus = NeoForge.EVENT_BUS;
 
         bus.addListener((ServerTickEvent.Post e) -> tick(e.getServer()));
-        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> LAST_CALL.remove(e.getEntity().getUUID()));
+        bus.addListener((PlayerEvent.PlayerLoggedOutEvent e) -> {
+            LAST_CALL.remove(e.getEntity().getUUID());
+            com.latexoutbreak.anim.BeastActions.forget(e.getEntity().getUUID());
+        });
         bus.addListener((PlayerEvent.PlayerLoggedInEvent e) -> {
             if (e.getEntity() instanceof ServerPlayer p) sync(p);
         });

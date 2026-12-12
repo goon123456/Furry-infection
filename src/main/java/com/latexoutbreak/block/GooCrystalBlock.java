@@ -88,6 +88,7 @@ public class GooCrystalBlock extends AmethystClusterBlock {
         }
         Mob mob = Infection.beastFor(strain).spawn(world, spawnAt, MobSpawnType.MOB_SUMMONED);
         if (mob instanceof AbstractLatexBeast beast) beast.setJuvenile(AbstractLatexBeast.GROW_UP_TICKS);
+        if (mob != null) com.latexoutbreak.anim.BeastActions.play(mob, com.latexoutbreak.anim.BeastAction.HATCH);
         world.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1f, 0.6f);
         world.playSound(null, pos, ModSounds.TRANSFORM.get(), SoundSource.HOSTILE, 0.8f, 1.5f);
         Vec3 c = Vec3.atCenterOf(pos);

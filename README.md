@@ -128,6 +128,36 @@ Transformed players also sound like their creature: goo footsteps, and the creat
 Press **V** (Beast Call, can be rebound under Controls) to howl, yowl, hiss or roar. Players up to about 48 blocks
 away can hear it. There is a 3-second cooldown.
 
+## Animations
+
+Creatures and transformed players are animated in code on the existing models, so resource packs that retexture
+them keep working.
+
+![Combat swings and flinch](docs/anim_combat.png)
+
+- **Idle:** creatures breathe, tilt their heads, sniff and look around, each on its own rhythm. Ears flatten and
+  tails lift when they are angry or hurt.
+- **Moving:** creatures lean into a run and paddle when swimming. White Goo Cats crouch low while stalking.
+- **Combat:** creatures raise their claws when they have a target. Each strain has its own attack: alternating claw
+  swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids), and a bite or tail whip
+  (dragons). A hit makes them flinch.
+- **Actions:** alpha howls, tiger and stalker lunges, snakes melting into a puddle and springing out, the absorb pulse
+  in goo wars, hatchlings squeezing out of crystals, juveniles stretching as they grow up, and the dragon rearing
+  before it spits.
+- **Death:** creatures melt into a flat puddle instead of toppling over.
+
+![Melt, spring and death melt](docs/anim_melt.png)
+
+### Player transformation and emotes
+
+At 100% infection the change happens over three seconds: legs first, then the body and arms, then the head. Ears, tail,
+wings and the other features grow in at the end.
+
+Once transformed, press **B** (Beast Emotes, can be rebound) for the emote wheel: Howl, Sit, Stretch, Wag, Sniff and
+Shake off. Other players see them. Sitting lasts until you move.
+
+![Transformation and emotes](docs/anim_player.png)
+
 ## Sounds
 
 Every sound is custom made for the mod:

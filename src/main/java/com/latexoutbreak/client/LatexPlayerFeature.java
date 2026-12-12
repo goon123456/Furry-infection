@@ -1,5 +1,7 @@
 package com.latexoutbreak.client;
 
+import com.latexoutbreak.anim.BeastAction;
+import com.latexoutbreak.client.anim.ClientBeastActions;
 import com.latexoutbreak.client.model.AnthroBeastModel;
 import com.latexoutbreak.client.model.BeastModels;
 import com.latexoutbreak.infection.Strain;
@@ -50,14 +52,69 @@ public class LatexPlayerFeature extends RenderLayer<AbstractClientPlayer, Player
         AnthroBeastModel<AbstractClientPlayer> model = pose(strain, player, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
         Strain hybrid = hybridStrain(player);
-        if (hybrid == null) {
+        AnthroBeastModel<AbstractClientPlayer> second = hybrid == null ? null
+                : pose(hybrid, player, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
+
+        matrices.pushPose();
+        if (model.riding && !player.isPassenger()) matrices.translate(0, 0.6, 0); // sit emote: down onto the ground
+        matrices.translate(0, 1.501, 0); // squash around the feet
+        AnthroBeastRenderer.squash(player, matrices, tickDelta);
+        matrices.translate(0, -1.501, 0);
+        float transform = ClientBeastActions.progress(player, BeastAction.TRANSFORM, tickDelta);
+        if (transform >= 0) {
+            reveal(model, transform);
+            if (second != null) reveal(second, transform);
+        }
+        drawForm(model, second, strain, hybrid, matrices, vertexConsumers, light, overlay);
+        if (transform >= 0) {
+            unreveal(model);
+            if (second != null) unreveal(second);
+        }
+        matrices.popPose();
+    }
+
+    // ---- transformation sequence --------------------------------------------------------------
+
+    /** When each body part has turned to goo during the transformation (0..1). */
+    public static final float LEGS_AT = 0.2f, BODY_AT = 0.45f, HEAD_AT = 0.7f;
+
+    /**
+     * Shows only the parts the goo has reached so far: legs, then torso and arms, then the head. Ears, tails,
+     * wings and the like grow in from nothing at the end. The human model shows the rest (see the renderer mixin).
+     */
+    private static void reveal(AnthroBeastModel<AbstractClientPlayer> m, float p) {
+        m.rightLeg.visible = m.leftLeg.visible = p >= LEGS_AT;
+        m.body.visible = m.rightArm.visible = m.leftArm.visible = p >= BODY_AT;
+        m.head.visible = p >= HEAD_AT;
+        float grow = Math.max(0.01f, Math.min(1, (p - HEAD_AT) / (1 - HEAD_AT)));
+        grow = grow * grow * (3 - 2 * grow);
+        for (ModelPart part : m.features()) part.xScale = part.yScale = part.zScale = grow;
+        for (ModelPart part : m.lowerBody()) {
+            if (m.legless()) continue; // a snake's tail is its legs: it arrives with them
+            part.xScale = part.yScale = part.zScale = grow;
+        }
+    }
+
+    private static void unreveal(AnthroBeastModel<AbstractClientPlayer> m) {
+        m.rightLeg.visible = m.leftLeg.visible = m.body.visible = m.rightArm.visible = m.leftArm.visible = m.head.visible = true;
+        for (ModelPart part : m.features()) part.xScale = part.yScale = part.zScale = 1;
+        for (ModelPart part : m.lowerBody()) part.xScale = part.yScale = part.zScale = 1;
+    }
+
+    /** For the renderer mixin: how far through the transformation sequence a player is, or -1. */
+    public static float transformProgress(AbstractClientPlayer player) {
+        return ClientBeastActions.progress(player, BeastAction.TRANSFORM, 0);
+    }
+
+    private void drawForm(AnthroBeastModel<AbstractClientPlayer> model, AnthroBeastModel<AbstractClientPlayer> second, Strain strain,
+                          Strain hybrid, PoseStack matrices, MultiBufferSource vertexConsumers, int light, int overlay) {
+        if (second == null) {
             draw(model, strain, matrices, vertexConsumers, light, overlay);
             return;
         }
 
         // A hybrid: the dominant strain's head, body and limbs wearing the second strain's ears, horns, fins,
         // wings and tail, each in its own colors. A legless form keeps its serpent tail or tentacles either way.
-        AnthroBeastModel<AbstractClientPlayer> second = pose(hybrid, player, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
         boolean swapTail = !model.legless() && !second.legless();
         List<ModelPart> hiddenInFirst = new ArrayList<>(model.features());
         if (swapTail) hiddenInFirst.addAll(model.lowerBody());

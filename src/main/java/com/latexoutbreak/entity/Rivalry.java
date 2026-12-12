@@ -69,6 +69,7 @@ public final class Rivalry {
         winner.setHealth(winner.getMaxHealth());
         winner.setTarget(null);
         effects(world, winner, loser, loserStrain);
+        com.latexoutbreak.anim.BeastActions.play(winner, com.latexoutbreak.anim.BeastAction.ABSORB);
         world.playSound(null, winner.blockPosition(), ModSounds.voice(winnerStrain).call(), SoundSource.HOSTILE, 1.4f, 0.9f);
 
         // What's left of the loser melts into a puddle.

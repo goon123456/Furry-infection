@@ -1,6 +1,8 @@
 package com.latexoutbreak.client;
 
 import com.latexoutbreak.LatexOutbreak;
+import com.latexoutbreak.anim.BeastAction;
+import com.latexoutbreak.client.anim.ClientBeastActions;
 import com.latexoutbreak.client.model.AnthroBeastModel;
 import com.latexoutbreak.client.model.BeastModels;
 import com.latexoutbreak.infection.Strain;
@@ -38,13 +40,64 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
     public ResourceLocation getTextureLocation(T entity) { return texture; }
 
     @Override
-    protected void scale(T entity, PoseStack matrices, float amount) {
+    protected void scale(T entity, PoseStack matrices, float partial) {
         if (scale != 1.0f) matrices.scale(scale, scale, scale);
-        // An ambusher lying in wait is squashed flat into a puddle of goo.
-        if (entity instanceof com.latexoutbreak.entity.LatexBeast beast && beast.isDisguised()) matrices.scale(1.5f, 0.06f, 1.5f);
+        squash(entity, matrices, partial);
         // Sitting pets drop down so their outstretched legs rest on the ground.
         if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) matrices.translate(0, 0.6, 0);
     }
+
+    /** Whole-body squash and stretch: melting into and bursting out of a puddle, pulsing, melting on death. */
+    public static void squash(net.minecraft.world.entity.LivingEntity entity, PoseStack matrices, float partial) {
+        float flat = 0.06f, wide = 1.5f;
+        float sy = 1, sxz = 1;
+        float melt = ClientBeastActions.progress(entity, BeastAction.MELT, partial);
+        float spring = ClientBeastActions.progress(entity, BeastAction.SPRING, partial);
+        if (melt >= 0) {
+            float t = melt * melt;
+            sy = Mth.lerp(t, 1, flat);
+            sxz = Mth.lerp(t, 1, wide);
+        } else if (spring >= 0) {
+            sy = spring < 0.6f ? Mth.lerp(spring / 0.6f, flat, 1.18f) : Mth.lerp((spring - 0.6f) / 0.4f, 1.18f, 1f);
+            sxz = spring < 0.6f ? Mth.lerp(spring / 0.6f, wide, 0.88f) : Mth.lerp((spring - 0.6f) / 0.4f, 0.88f, 1f);
+        } else if (entity instanceof com.latexoutbreak.entity.LatexBeast beast && beast.isDisguised()) {
+            // An ambusher lying in wait, squashed flat into a puddle of goo; it quivers now and then.
+            float q = Mth.sin((entity.tickCount + partial) * 0.2f) * 0.01f;
+            sy = flat + q;
+            sxz = wide - q;
+        }
+
+        float absorb = ClientBeastActions.progress(entity, BeastAction.ABSORB, partial);
+        if (absorb >= 0) {
+            float pulse = Mth.sin(absorb * Mth.PI * 6) * 0.07f * Mth.sin(absorb * Mth.PI);
+            sy *= 1 + pulse;
+            sxz *= 1 + pulse;
+        }
+        float grow = ClientBeastActions.progress(entity, BeastAction.GROW, partial);
+        if (grow >= 0) {
+            float pulse = Mth.sin(grow * Mth.PI * 5) * 0.06f * Mth.sin(grow * Mth.PI);
+            sy *= 1 - pulse;
+            sxz *= 1 + pulse;
+        }
+        float hatch = ClientBeastActions.progress(entity, BeastAction.HATCH, partial);
+        if (hatch >= 0) {
+            float t = Math.min(1, hatch * 1.4f);
+            sy *= Mth.lerp(t, 0.5f, 1);
+            sxz *= Mth.lerp(t, 1.25f, 1);
+        }
+        if (entity.deathTime > 0) {
+            // Death: the body sags and spreads into a puddle instead of tipping over.
+            float d = Math.min(1, (entity.deathTime + partial - 1) / 18f);
+            d = d * d;
+            sy *= 1 - 0.9f * d;
+            sxz *= 1 + 0.6f * d;
+        }
+        if (sy != 1 || sxz != 1) matrices.scale(sxz, sy, sxz);
+    }
+
+    /** Creatures melt when they die rather than toppling over (see {@link #squash}). */
+    @Override
+    protected float getFlipDegrees(T entity) { return 0; }
 
     @Override
     protected void setupRotations(T entity, PoseStack matrices, float animationProgress, float bodyYaw, float tickDelta, float scale) {

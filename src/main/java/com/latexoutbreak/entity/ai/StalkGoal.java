@@ -50,9 +50,15 @@ public class StalkGoal<T extends PathfinderMob & LatexBeast> extends Goal {
     @Override public boolean requiresUpdateEveryTick() { return true; }
 
     @Override
+    public void start() {
+        if (mob instanceof LatexBeast.Stalker s) s.setStalking(true);
+    }
+
+    @Override
     public void stop() {
         mob.getNavigation().stop();
         watched = false;
+        if (mob instanceof LatexBeast.Stalker s) s.setStalking(false);
     }
 
     /** For the renderer and sounds: is the stalker currently frozen under someone's gaze? */
@@ -75,6 +81,7 @@ public class StalkGoal<T extends PathfinderMob & LatexBeast> extends Goal {
             mob.setDeltaMovement(dir.x * strength, 0.42, dir.z * strength);
             mob.playSound(ModSounds.voice(mob.strain()).call(), 0.9f, 1.25f);
             lungeCooldown = 50;
+            com.latexoutbreak.anim.BeastActions.play(mob, com.latexoutbreak.anim.BeastAction.LUNGE);
             return;
         }
         if (--repath <= 0) {

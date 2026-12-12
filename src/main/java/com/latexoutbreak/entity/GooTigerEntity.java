@@ -60,6 +60,7 @@ public class GooTigerEntity extends AbstractLatexBeast {
             tiger.getLookControl().setLookAt(target);
             tiger.playSound(com.latexoutbreak.ModSounds.voice(com.latexoutbreak.infection.Strain.TIGER).call(), 1.2f, 1.15f);
             cooldown = 80;
+            com.latexoutbreak.anim.BeastActions.play(tiger, com.latexoutbreak.anim.BeastAction.LUNGE);
         }
     }
 }

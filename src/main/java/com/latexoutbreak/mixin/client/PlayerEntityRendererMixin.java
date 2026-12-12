@@ -23,7 +23,26 @@ public abstract class PlayerEntityRendererMixin {
     @Inject(method = "setModelProperties", at = @At("TAIL"))
     private void latexoutbreak$hideHuman(AbstractClientPlayer player, CallbackInfo ci) {
         if (LatexPlayerFeature.beastStrain(player) == null) return;
-        ((PlayerRenderer) (Object) this).getModel().setAllVisible(false);
+        PlayerModel<AbstractClientPlayer> human = ((PlayerRenderer) (Object) this).getModel();
+        float p = LatexPlayerFeature.transformProgress(player);
+        if (p < 0) {
+            human.setAllVisible(false);
+            return;
+        }
+        // Mid-transformation: the parts the goo hasn't reached yet are still human.
+        boolean legs = p < LatexPlayerFeature.LEGS_AT, body = p < LatexPlayerFeature.BODY_AT, head = p < LatexPlayerFeature.HEAD_AT;
+        human.rightLeg.visible &= legs;
+        human.leftLeg.visible &= legs;
+        human.rightPants.visible &= legs;
+        human.leftPants.visible &= legs;
+        human.body.visible &= body;
+        human.jacket.visible &= body;
+        human.rightArm.visible &= body;
+        human.leftArm.visible &= body;
+        human.rightSleeve.visible &= body;
+        human.leftSleeve.visible &= body;
+        human.head.visible &= head;
+        human.hat.visible &= head;
     }
 
     /** First person: draw the beast's arm instead of the (hidden) human one. */

@@ -1,9 +1,9 @@
 package com.latexoutbreak.client.model;
 
+import com.latexoutbreak.client.anim.BeastAnimator;
 import com.latexoutbreak.infection.Strain;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.client.model.AnimationUtils;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
@@ -63,6 +63,15 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         for (int i = 0; body.hasChild("tentacle_" + i); i++) lowerBody.add(body.getChild("tentacle_" + i));
     }
 
+    public Strain strain() { return strain; }
+    public List<ModelPart> tail() { return tail; }
+    public List<ModelPart> tentacles() { return tentacles; }
+    public List<ModelPart> hair() { return hair; }
+    public ModelPart rightEar() { return rightEar; }
+    public ModelPart leftEar() { return leftEar; }
+    public ModelPart rightWing() { return rightWing; }
+    public ModelPart leftWing() { return leftWing; }
+
     /** True for forms whose tail or tentacles replace their legs (snakes, squids). */
     public boolean legless() { return strain == Strain.SNAKE || strain == Strain.SQUID; }
 
@@ -93,12 +102,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     @Override
     public void setupAnim(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) riding = true;
+        if (BeastAnimator.sitting(entity, limbDistance)) riding = true;
         super.setupAnim(entity, limbAngle, limbDistance, age, headYaw, headPitch);
-
-        // Hunting mobs reach forward with their claws, like they're about to grab you.
-        if (entity instanceof Mob mob && !(entity instanceof Player) && mob.isAggressive()) {
-            AnimationUtils.swingWeaponDown(leftArm, rightArm, mob, attackTime, age);
-        }
 
         if (digitigrade && !riding) {
             // Thighs tilt forward, shins back: the bent "animal leg" stance.
@@ -112,6 +117,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         animateEars(age);
         animateWings(entity, age);
         animateTentacles(limbAngle, limbDistance, age);
+        BeastAnimator.animate(this, entity, limbAngle, limbDistance, age);
     }
 
     private void animateTail(float limbAngle, float limbDistance, float age) {

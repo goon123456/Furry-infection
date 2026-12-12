@@ -41,6 +41,7 @@ public class GooDragonEntity extends AbstractLatexBeast implements RangedAttackM
         spit.shoot(dx, dy + flat * 0.12, dz, 1.3f, 4.0f);
         this.playSound(com.latexoutbreak.ModSounds.SPIT.get(), 1.0f, 0.9f + this.getRandom().nextFloat() * 0.2f);
         this.level().addFreshEntity(spit);
+        com.latexoutbreak.anim.BeastActions.play(this, com.latexoutbreak.anim.BeastAction.SPIT);
     }
 
     @Override

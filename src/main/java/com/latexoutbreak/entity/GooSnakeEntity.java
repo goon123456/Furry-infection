@@ -50,6 +50,7 @@ public class GooSnakeEntity extends AbstractLatexBeast {
     @Override public boolean isDisguised() { return isHidden(); }
 
     public void setHidden(boolean hidden) {
+        if (hidden != isHidden()) com.latexoutbreak.anim.BeastActions.play(this, hidden ? com.latexoutbreak.anim.BeastAction.MELT : com.latexoutbreak.anim.BeastAction.SPRING);
         entityData.set(HIDDEN, hidden);
         if (hidden) {
             getNavigation().stop();
