@@ -1,54 +1,54 @@
 package com.latexoutbreak.entity;
 
 import com.latexoutbreak.infection.Strain;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.RangedAttackMob;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.ProjectileAttackGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.RangedAttackMob;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** A winged goo dragon. Glides instead of falling and spits infectious goo from range. */
 public class GooDragonEntity extends AbstractLatexBeast implements RangedAttackMob {
-    public GooDragonEntity(EntityType<? extends HostileEntity> type, World world) { super(type, world); }
+    public GooDragonEntity(EntityType<? extends Monster> type, Level world) { super(type, world); }
 
-    public static DefaultAttributeContainer.Builder createAttributes() { return beastAttributes(30, 5, 0.26); }
+    public static AttributeSupplier.Builder createAttributes() { return beastAttributes(30, 5, 0.26); }
 
     @Override public Strain strain() { return Strain.DRAGON; }
 
     @Override
     protected void initAttackGoals() {
-        this.goalSelector.add(2, new ProjectileAttackGoal(this, 1.0, 30, 50, 14.0f) {
+        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 30, 50, 14.0f) {
             @Override
-            public boolean canStart() {
+            public boolean canUse() {
                 LivingEntity t = GooDragonEntity.this.getTarget();
-                return super.canStart() && t != null && GooDragonEntity.this.squaredDistanceTo(t) > 9;
+                return super.canUse() && t != null && GooDragonEntity.this.distanceToSqr(t) > 9;
             }
         });
-        this.goalSelector.add(3, new MeleeAttackGoal(this, 1.1, false));
+        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
     }
 
     @Override
-    public void shootAt(LivingEntity target, float pullProgress) {
-        GooSpitEntity spit = new GooSpitEntity(this.getWorld(), this);
+    public void performRangedAttack(LivingEntity target, float pullProgress) {
+        GooSpitEntity spit = new GooSpitEntity(this.level(), this);
         double dx = target.getX() - this.getX();
-        double dy = target.getBodyY(0.33) - spit.getY();
+        double dy = target.getY(0.33) - spit.getY();
         double dz = target.getZ() - this.getZ();
         double flat = Math.sqrt(dx * dx + dz * dz);
-        spit.setVelocity(dx, dy + flat * 0.12, dz, 1.3f, 4.0f);
-        this.playSound(com.latexoutbreak.ModSounds.SPIT, 1.0f, 0.9f + this.getRandom().nextFloat() * 0.2f);
-        this.getWorld().spawnEntity(spit);
+        spit.shoot(dx, dy + flat * 0.12, dz, 1.3f, 4.0f);
+        this.playSound(com.latexoutbreak.ModSounds.SPIT.get(), 1.0f, 0.9f + this.getRandom().nextFloat() * 0.2f);
+        this.level().addFreshEntity(spit);
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
-        Vec3d v = this.getVelocity();
-        if (!this.isOnGround() && !this.isTouchingWater() && v.y < -0.1) {  // glide
-            this.setVelocity(v.x, v.y * 0.6, v.z);
+    public void aiStep() {
+        super.aiStep();
+        Vec3 v = this.getDeltaMovement();
+        if (!this.onGround() && !this.isInWater() && v.y < -0.1) {  // glide
+            this.setDeltaMovement(v.x, v.y * 0.6, v.z);
             this.fallDistance = 0;
         }
     }

@@ -4,5 +4,6 @@
   "package": "com.latexoutbreak.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["PlayerEntityMixin"],
+  "client": ["client.PlayerEntityRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

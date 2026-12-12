@@ -3,50 +3,50 @@ package com.latexoutbreak.entity;
 import com.latexoutbreak.infection.Infection;
 import com.latexoutbreak.infection.Strain;
 import com.latexoutbreak.item.ModItems;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /** A glob of goo spat by dragons. Infects whoever it hits. */
-public class GooSpitEntity extends ThrownItemEntity {
-    public GooSpitEntity(EntityType<? extends GooSpitEntity> type, World world) {
+public class GooSpitEntity extends ThrowableItemProjectile {
+    public GooSpitEntity(EntityType<? extends GooSpitEntity> type, Level world) {
         super(type, world);
     }
 
-    public GooSpitEntity(World world, LivingEntity owner) {
-        super(ModEntities.GOO_SPIT, owner, world);
+    public GooSpitEntity(Level world, LivingEntity owner) {
+        super(ModEntities.GOO_SPIT.get(), owner, world);
     }
 
     @Override
-    protected Item getDefaultItem() { return ModItems.GOO_SPIT; }
+    protected Item getDefaultItem() { return ModItems.GOO_SPIT.get(); }
 
     @Override
-    protected boolean canHit(Entity entity) {
-        return super.canHit(entity) && !(entity instanceof LatexBeast);
+    protected boolean canHitEntity(Entity entity) {
+        return super.canHitEntity(entity) && !(entity instanceof LatexBeast);
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult hit) {
-        super.onEntityHit(hit);
+    protected void onHitEntity(EntityHitResult hit) {
+        super.onHitEntity(hit);
         Entity target = hit.getEntity();
         LivingEntity owner = getOwner() instanceof LivingEntity l ? l : null;
-        target.damage(getDamageSources().mobProjectile(this, owner), 4.0f);
-        if (target instanceof ServerPlayerEntity player) Infection.infect(player, Strain.DRAGON, 8);
+        target.hurt(damageSources().mobProjectile(this, owner), 4.0f);
+        if (target instanceof ServerPlayer player) Infection.infect(player, Strain.DRAGON, 8);
     }
 
     @Override
-    protected void onCollision(HitResult hit) {
-        super.onCollision(hit);
-        if (getWorld() instanceof ServerWorld world) {
-            world.spawnParticles(ParticleTypes.ITEM_SLIME, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.05);
+    protected void onHit(HitResult hit) {
+        super.onHit(hit);
+        if (level() instanceof ServerLevel world) {
+            world.sendParticles(ParticleTypes.ITEM_SLIME, getX(), getY(), getZ(), 12, 0.2, 0.2, 0.2, 0.05);
             discard();
         }
     }

@@ -1,23 +1,22 @@
 package com.latexoutbreak.entity;
 
 import com.latexoutbreak.infection.Strain;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.ai.goal.Goal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
-
 import java.util.EnumSet;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 /** A big striped goo tiger that pounces on prey from a distance. */
 public class GooTigerEntity extends AbstractLatexBeast {
-    public GooTigerEntity(EntityType<? extends HostileEntity> type, World world) { super(type, world); }
+    public GooTigerEntity(EntityType<? extends Monster> type, Level world) { super(type, world); }
 
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return beastAttributes(36, 7, 0.28).add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.4);
+    public static AttributeSupplier.Builder createAttributes() {
+        return beastAttributes(36, 7, 0.28).add(Attributes.KNOCKBACK_RESISTANCE, 0.4);
     }
 
     @Override public Strain strain() { return Strain.TIGER; }
@@ -25,7 +24,7 @@ public class GooTigerEntity extends AbstractLatexBeast {
 
     @Override
     protected void initAttackGoals() {
-        this.goalSelector.add(1, new PounceGoal(this));
+        this.goalSelector.addGoal(1, new PounceGoal(this));
         super.initAttackGoals();
     }
 
@@ -37,28 +36,28 @@ public class GooTigerEntity extends AbstractLatexBeast {
 
         PounceGoal(GooTigerEntity tiger) {
             this.tiger = tiger;
-            setControls(EnumSet.of(Control.JUMP, Control.MOVE));
+            setFlags(EnumSet.of(Flag.JUMP, Flag.MOVE));
         }
 
         @Override
-        public boolean canStart() {
+        public boolean canUse() {
             if (cooldown > 0) { cooldown--; return false; }
             LivingEntity target = tiger.getTarget();
-            if (target == null || !tiger.isOnGround() || !tiger.canSee(target)) return false;
-            double d = tiger.squaredDistanceTo(target);
+            if (target == null || !tiger.onGround() || !tiger.hasLineOfSight(target)) return false;
+            double d = tiger.distanceToSqr(target);
             return d > 16 && d < 100 && tiger.getRandom().nextInt(8) == 0;
         }
 
-        @Override public boolean shouldContinue() { return !tiger.isOnGround(); }
+        @Override public boolean canContinueToUse() { return !tiger.onGround(); }
 
         @Override
         public void start() {
             LivingEntity target = tiger.getTarget();
             if (target == null) return;
-            Vec3d dir = new Vec3d(target.getX() - tiger.getX(), 0, target.getZ() - tiger.getZ()).normalize();
-            double strength = Math.min(1.6, Math.sqrt(tiger.squaredDistanceTo(target)) * 0.16);
-            tiger.setVelocity(dir.x * strength, 0.5, dir.z * strength);
-            tiger.getLookControl().lookAt(target);
+            Vec3 dir = new Vec3(target.getX() - tiger.getX(), 0, target.getZ() - tiger.getZ()).normalize();
+            double strength = Math.min(1.6, Math.sqrt(tiger.distanceToSqr(target)) * 0.16);
+            tiger.setDeltaMovement(dir.x * strength, 0.5, dir.z * strength);
+            tiger.getLookControl().setLookAt(target);
             tiger.playSound(com.latexoutbreak.ModSounds.voice(com.latexoutbreak.infection.Strain.TIGER).call(), 1.2f, 1.15f);
             cooldown = 80;
         }

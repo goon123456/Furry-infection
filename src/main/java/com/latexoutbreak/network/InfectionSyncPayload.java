@@ -1,21 +1,21 @@
 package com.latexoutbreak.network;
 
 import com.latexoutbreak.LatexOutbreak;
-import net.minecraft.network.RegistryByteBuf;
-import net.minecraft.network.codec.PacketCodec;
-import net.minecraft.network.codec.PacketCodecs;
-import net.minecraft.network.packet.CustomPayload;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /** Tells clients about a player's infection so they can draw the HUD and the beast look. */
-public record InfectionSyncPayload(int entityId, int strain, boolean transformed, int progress) implements CustomPayload {
-    public static final CustomPayload.Id<InfectionSyncPayload> ID = new CustomPayload.Id<>(LatexOutbreak.id("infection_sync"));
-    public static final PacketCodec<RegistryByteBuf, InfectionSyncPayload> CODEC = PacketCodec.tuple(
-            PacketCodecs.VAR_INT, InfectionSyncPayload::entityId,
-            PacketCodecs.VAR_INT, InfectionSyncPayload::strain,
-            PacketCodecs.BOOL, InfectionSyncPayload::transformed,
-            PacketCodecs.VAR_INT, InfectionSyncPayload::progress,
+public record InfectionSyncPayload(int entityId, int strain, boolean transformed, int progress) implements CustomPacketPayload {
+    public static final CustomPacketPayload.Type<InfectionSyncPayload> ID = new CustomPacketPayload.Type<>(LatexOutbreak.id("infection_sync"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, InfectionSyncPayload> CODEC = StreamCodec.composite(
+            ByteBufCodecs.VAR_INT, InfectionSyncPayload::entityId,
+            ByteBufCodecs.VAR_INT, InfectionSyncPayload::strain,
+            ByteBufCodecs.BOOL, InfectionSyncPayload::transformed,
+            ByteBufCodecs.VAR_INT, InfectionSyncPayload::progress,
             InfectionSyncPayload::new);
 
     @Override
-    public Id<? extends CustomPayload> getId() { return ID; }
+    public Type<? extends CustomPacketPayload> type() { return ID; }
 }

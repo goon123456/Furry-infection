@@ -1,25 +1,36 @@
 package com.latexoutbreak;
 
 import com.latexoutbreak.infection.Strain;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundEvent;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 /** Every Latex Outbreak sound. The files are built by tools/gen_sounds.py and listed in sounds.json. */
 public final class ModSounds {
-    public record Voice(SoundEvent ambient, SoundEvent hurt, SoundEvent death, SoundEvent call) { }
+    private static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(Registries.SOUND_EVENT, LatexOutbreak.MOD_ID);
+
+    public record Voice(Supplier<SoundEvent> ambientSound, Supplier<SoundEvent> hurtSound,
+                        Supplier<SoundEvent> deathSound, Supplier<SoundEvent> callSound) {
+        public SoundEvent ambient() { return ambientSound.get(); }
+        public SoundEvent hurt() { return hurtSound.get(); }
+        public SoundEvent death() { return deathSound.get(); }
+        public SoundEvent call() { return callSound.get(); }
+    }
 
     private static final Map<Strain, Voice> VOICES = new EnumMap<>(Strain.class);
 
-    public static final SoundEvent GOO_STEP = register("goo.step");
-    public static final SoundEvent HEARTBEAT = register("infection.heartbeat");
-    public static final SoundEvent CREEP = register("infection.creep");
-    public static final SoundEvent TRANSFORM = register("infection.transform");
-    public static final SoundEvent CURE = register("infection.cure");
-    public static final SoundEvent SPIT = register("dragon.spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOO_STEP = register("goo.step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HEARTBEAT = register("infection.heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CREEP = register("infection.creep");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TRANSFORM = register("infection.transform");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CURE = register("infection.cure");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPIT = register("dragon.spit");
 
     static {
         for (Strain s : Strain.values()) {
@@ -33,12 +44,13 @@ public final class ModSounds {
         return VOICES.getOrDefault(strain, VOICES.get(Strain.DARK));
     }
 
-    private static SoundEvent register(String name) {
-        var id = LatexOutbreak.id(name);
-        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+    private static DeferredHolder<SoundEvent, SoundEvent> register(String name) {
+        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(LatexOutbreak.id(name)));
     }
 
-    public static void init() { }
+    public static void init(IEventBus modBus) {
+        SOUNDS.register(modBus);
+    }
 
     private ModSounds() { }
 }

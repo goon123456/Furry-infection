@@ -6,41 +6,56 @@ import com.latexoutbreak.infection.Infection;
 import com.latexoutbreak.item.ModItems;
 import com.latexoutbreak.network.CallPayload;
 import com.latexoutbreak.network.InfectionSyncPayload;
-import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleFactory;
-import net.fabricmc.fabric.api.gamerule.v1.GameRuleRegistry;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.GameRules;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import java.util.function.Consumer;
+import net.minecraft.world.level.GameRules;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-public class LatexOutbreak implements ModInitializer {
+@Mod(LatexOutbreak.MOD_ID)
+public class LatexOutbreak {
     public static final String MOD_ID = "latexoutbreak";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     /** Turn the whole infection mechanic on or off. */
-    public static final GameRules.Key<GameRules.BooleanRule> DO_LATEX_INFECTION =
-            GameRuleRegistry.register("doLatexInfection", GameRules.Category.MOBS, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_LATEX_INFECTION =
+            GameRules.register("doLatexInfection", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
     /** Whether beasts drip goo puddles and puddles slowly spread. */
-    public static final GameRules.Key<GameRules.BooleanRule> DO_GOO_SPREAD =
-            GameRuleRegistry.register("doGooSpread", GameRules.Category.UPDATES, GameRuleFactory.createBooleanRule(true));
+    public static final GameRules.Key<GameRules.BooleanValue> DO_GOO_SPREAD =
+            GameRules.register("doGooSpread", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
 
-    public static Identifier id(String path) {
-        return Identifier.of(MOD_ID, path);
+    public static ResourceLocation id(String path) {
+        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
     }
 
-    @Override
-    public void onInitialize() {
-        ModSounds.init();
-        ModBlocks.init();
-        ModItems.init();
-        ModEntities.init();
-        PayloadTypeRegistry.playS2C().register(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC);
-        PayloadTypeRegistry.playC2S().register(CallPayload.ID, CallPayload.CODEC);
-        Infection.init();
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, env) -> LatexCommand.register(dispatcher));
+    /** Set by the client entrypoint; the dedicated server ignores infection sync packets. */
+    public static Consumer<InfectionSyncPayload> clientSyncHandler = p -> { };
+
+    public LatexOutbreak(IEventBus modBus) {
+        ModSounds.init(modBus);
+        ModBlocks.init(modBus);
+        ModItems.init(modBus);
+        ModEntities.init(modBus);
+        Infection.init(modBus);
+        modBus.addListener(LatexOutbreak::registerPayloads);
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
         LOGGER.info("Latex Outbreak loaded. Watch out for puddles.");
+    }
+
+    private static void registerPayloads(RegisterPayloadHandlersEvent event) {
+        PayloadRegistrar registrar = event.registrar("1");
+        registrar.playToClient(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> clientSyncHandler.accept(payload)));
+        registrar.playToServer(CallPayload.ID, CallPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) Infection.call(player);
+                }));
     }
 }

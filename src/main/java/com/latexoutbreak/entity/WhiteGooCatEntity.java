@@ -1,16 +1,16 @@
 package com.latexoutbreak.entity;
 
 import com.latexoutbreak.infection.Strain;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
 
 /** A fast, agile cat made of white latex. Fragile but quick. */
 public class WhiteGooCatEntity extends AbstractLatexBeast {
-    public WhiteGooCatEntity(EntityType<? extends HostileEntity> type, World world) { super(type, world); }
+    public WhiteGooCatEntity(EntityType<? extends Monster> type, Level world) { super(type, world); }
 
-    public static DefaultAttributeContainer.Builder createAttributes() { return beastAttributes(16, 3, 0.34); }
+    public static AttributeSupplier.Builder createAttributes() { return beastAttributes(16, 3, 0.34); }
 
     @Override public Strain strain() { return Strain.WHITE; }
 }

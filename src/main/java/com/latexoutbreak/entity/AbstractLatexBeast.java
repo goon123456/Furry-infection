@@ -1,51 +1,50 @@
 package com.latexoutbreak.entity;
 
 import com.latexoutbreak.ModSounds;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Base class for the land beasts: melee hunters that wander, chase and infect. */
-public abstract class AbstractLatexBeast extends HostileEntity implements LatexBeast {
-    protected AbstractLatexBeast(EntityType<? extends HostileEntity> type, World world) {
+public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
+    protected AbstractLatexBeast(EntityType<? extends Monster> type, Level world) {
         super(type, world);
     }
 
-    public static DefaultAttributeContainer.Builder beastAttributes(double health, double damage, double speed) {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, health)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, damage)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, speed)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 35.0)
-                .add(EntityAttributes.GENERIC_ARMOR, 2.0);
+    public static AttributeSupplier.Builder beastAttributes(double health, double damage, double speed) {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, health)
+                .add(Attributes.ATTACK_DAMAGE, damage)
+                .add(Attributes.MOVEMENT_SPEED, speed)
+                .add(Attributes.FOLLOW_RANGE, 35.0)
+                .add(Attributes.ARMOR, 2.0);
     }
 
     @Override
-    protected void initGoals() {
-        this.goalSelector.add(0, new SwimGoal(this));
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
         initAttackGoals();
-        this.goalSelector.add(7, new WanderAroundFarGoal(this, 0.9));
-        this.goalSelector.add(8, new LookAtEntityGoal(this, PlayerEntity.class, 8.0f));
-        this.goalSelector.add(8, new LookAroundGoal(this));
+        this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.9));
+        this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));
+        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         initTargets();
     }
 
     protected void initAttackGoals() {
-        this.goalSelector.add(2, new MeleeAttackGoal(this, 1.15, false));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, false));
     }
 
     protected void initTargets() {
@@ -56,8 +55,8 @@ public abstract class AbstractLatexBeast extends HostileEntity implements LatexB
     protected void afterHit(Entity target) { }
 
     @Override
-    public boolean tryAttack(Entity target) {
-        boolean hit = super.tryAttack(target);
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
         if (hit) {
             LatexBeast.onHit(this, this, target);
             afterHit(target);
@@ -66,8 +65,8 @@ public abstract class AbstractLatexBeast extends HostileEntity implements LatexB
     }
 
     @Override
-    public void tickMovement() {
-        super.tickMovement();
+    public void aiStep() {
+        super.aiStep();
         LatexBeast.maybeDripGoo(this, this);
     }
 
@@ -77,6 +76,6 @@ public abstract class AbstractLatexBeast extends HostileEntity implements LatexB
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(ModSounds.GOO_STEP, 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
+        this.playSound(ModSounds.GOO_STEP.get(), 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
     }
 }

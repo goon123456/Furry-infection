@@ -9,13 +9,12 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
-import net.minecraft.command.argument.EntityArgumentType;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-
 import java.util.Collection;
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * /latex status [player]
@@ -25,73 +24,73 @@ import java.util.Collection;
  */
 public final class LatexCommand {
     private static final SimpleCommandExceptionType BAD_STRAIN =
-            new SimpleCommandExceptionType(Text.translatable("commands.latexoutbreak.bad_strain"));
+            new SimpleCommandExceptionType(Component.translatable("commands.latexoutbreak.bad_strain"));
 
-    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
-        dispatcher.register(CommandManager.literal("latex")
-                .then(CommandManager.literal("status")
-                        .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrThrow()))
-                        .then(CommandManager.argument("player", EntityArgumentType.player())
-                                .executes(ctx -> status(ctx.getSource(), EntityArgumentType.getPlayer(ctx, "player")))))
-                .then(CommandManager.literal("infect").requires(s -> s.hasPermissionLevel(2))
-                        .then(CommandManager.argument("players", EntityArgumentType.players())
+    public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("latex")
+                .then(Commands.literal("status")
+                        .executes(ctx -> status(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                        .then(Commands.argument("player", EntityArgument.player())
+                                .executes(ctx -> status(ctx.getSource(), EntityArgument.getPlayer(ctx, "player")))))
+                .then(Commands.literal("infect").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
                                 .then(strainArg()
-                                        .then(CommandManager.argument("amount", IntegerArgumentType.integer(1, 100))
+                                        .then(Commands.argument("amount", IntegerArgumentType.integer(1, 100))
                                                 .executes(ctx -> {
                                                     Strain strain = strain(ctx);
                                                     int amount = IntegerArgumentType.getInteger(ctx, "amount");
-                                                    Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(ctx, "players");
-                                                    for (ServerPlayerEntity p : players) {
+                                                    Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+                                                    for (ServerPlayer p : players) {
                                                         InfectionData d = Infection.get(p);
                                                         if (d.transformed()) continue;
                                                         Infection.set(p, d.withImmunity(0).withStrain(strain));
                                                         Infection.infect(p, strain, amount);
                                                     }
-                                                    ctx.getSource().sendFeedback(() -> Text.translatable("commands.latexoutbreak.infect", players.size()), true);
+                                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.infect", players.size()), true);
                                                     return players.size();
                                                 })))))
-                .then(CommandManager.literal("transform").requires(s -> s.hasPermissionLevel(2))
-                        .then(CommandManager.argument("players", EntityArgumentType.players())
+                .then(Commands.literal("transform").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
                                 .then(strainArg().executes(ctx -> {
                                     Strain strain = strain(ctx);
-                                    Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(ctx, "players");
-                                    for (ServerPlayerEntity p : players) Infection.transform(p, strain);
-                                    ctx.getSource().sendFeedback(() -> Text.translatable("commands.latexoutbreak.transform", players.size()), true);
+                                    Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+                                    for (ServerPlayer p : players) Infection.transform(p, strain);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.transform", players.size()), true);
                                     return players.size();
                                 }))))
-                .then(CommandManager.literal("cure").requires(s -> s.hasPermissionLevel(2))
-                        .then(CommandManager.argument("players", EntityArgumentType.players())
+                .then(Commands.literal("cure").requires(s -> s.hasPermission(2))
+                        .then(Commands.argument("players", EntityArgument.players())
                                 .executes(ctx -> {
-                                    Collection<ServerPlayerEntity> players = EntityArgumentType.getPlayers(ctx, "players");
-                                    for (ServerPlayerEntity p : players) Infection.cure(p);
-                                    ctx.getSource().sendFeedback(() -> Text.translatable("commands.latexoutbreak.cure", players.size()), true);
+                                    Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "players");
+                                    for (ServerPlayer p : players) Infection.cure(p);
+                                    ctx.getSource().sendSuccess(() -> Component.translatable("commands.latexoutbreak.cure", players.size()), true);
                                     return players.size();
                                 }))));
     }
 
-    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<ServerCommandSource, String> strainArg() {
-        return CommandManager.argument("strain", StringArgumentType.word())
+    private static com.mojang.brigadier.builder.RequiredArgumentBuilder<CommandSourceStack, String> strainArg() {
+        return Commands.argument("strain", StringArgumentType.word())
                 .suggests((ctx, builder) -> {
                     for (Strain s : Strain.values()) if (s != Strain.NONE) builder.suggest(s.id());
                     return builder.buildFuture();
                 });
     }
 
-    private static Strain strain(CommandContext<ServerCommandSource> ctx) throws CommandSyntaxException {
+    private static Strain strain(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Strain s = Strain.byId(StringArgumentType.getString(ctx, "strain"));
         if (s == Strain.NONE) throw BAD_STRAIN.create();
         return s;
     }
 
-    private static int status(ServerCommandSource source, ServerPlayerEntity player) {
+    private static int status(CommandSourceStack source, ServerPlayer player) {
         InfectionData d = Infection.get(player);
-        Text msg;
-        if (d.transformed()) msg = Text.translatable("commands.latexoutbreak.status.transformed", player.getDisplayName(),
-                Text.translatable("strain.latexoutbreak." + d.strain().id()));
-        else if (d.progress() > 0) msg = Text.translatable("commands.latexoutbreak.status.infected", player.getDisplayName(),
-                d.progress(), Text.translatable("strain.latexoutbreak." + d.strain().id()));
-        else msg = Text.translatable("commands.latexoutbreak.status.clean", player.getDisplayName(), d.immunity() / 20);
-        source.sendFeedback(() -> msg, false);
+        Component msg;
+        if (d.transformed()) msg = Component.translatable("commands.latexoutbreak.status.transformed", player.getDisplayName(),
+                Component.translatable("strain.latexoutbreak." + d.strain().id()));
+        else if (d.progress() > 0) msg = Component.translatable("commands.latexoutbreak.status.infected", player.getDisplayName(),
+                d.progress(), Component.translatable("strain.latexoutbreak." + d.strain().id()));
+        else msg = Component.translatable("commands.latexoutbreak.status.clean", player.getDisplayName(), d.immunity() / 20);
+        source.sendSuccess(() -> msg, false);
         return d.progress();
     }
 

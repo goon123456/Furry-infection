@@ -1,0 +1,16 @@
+{
+  "type": "neoforge:add_spawns",
+  "biomes": {
+    "type": "neoforge:or",
+    "values": [
+      "#minecraft:is_forest",
+      "#minecraft:is_taiga"
+    ]
+  },
+  "spawners": {
+    "type": "latexoutbreak:dark_goo_wolf",
+    "weight": 50,
+    "minCount": 1,
+    "maxCount": 3
+  }
+}

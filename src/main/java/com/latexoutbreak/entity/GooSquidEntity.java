@@ -1,99 +1,95 @@
 package com.latexoutbreak.entity;
 
 import com.latexoutbreak.ModSounds;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-
 import com.latexoutbreak.infection.Strain;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnReason;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.mob.DrownedEntity;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.registry.tag.FluidTags;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.random.Random;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.LocalDifficulty;
-import net.minecraft.world.ServerWorldAccess;
-import net.minecraft.world.World;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** A tentacled goo squid from the deep ocean. Its bite and its ink blind you. */
-public class GooSquidEntity extends DrownedEntity implements LatexBeast {
-    public GooSquidEntity(EntityType<? extends DrownedEntity> type, World world) {
+public class GooSquidEntity extends Drowned implements LatexBeast {
+    public GooSquidEntity(EntityType<? extends Drowned> type, Level world) {
         super(type, world);
     }
 
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return ZombieEntity.createZombieAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 22.0)
-                .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 3.0)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.26)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 40.0)
-                .add(EntityAttributes.ZOMBIE_SPAWN_REINFORCEMENTS, 0.0);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Zombie.createAttributes()
+                .add(Attributes.MAX_HEALTH, 22.0)
+                .add(Attributes.ATTACK_DAMAGE, 3.0)
+                .add(Attributes.MOVEMENT_SPEED, 0.26)
+                .add(Attributes.FOLLOW_RANGE, 40.0)
+                .add(Attributes.SPAWN_REINFORCEMENTS_CHANCE, 0.0);
     }
 
-    public static boolean canSquidSpawn(EntityType<GooSquidEntity> type, ServerWorldAccess world, SpawnReason reason, BlockPos pos, Random random) {
+    public static boolean canSquidSpawn(EntityType<GooSquidEntity> type, ServerLevelAccessor world, MobSpawnType reason, BlockPos pos, RandomSource random) {
         if (world.getDifficulty() == Difficulty.PEACEFUL) return false;
-        if (!world.getFluidState(pos).isIn(FluidTags.WATER)) return false;
-        return reason == SpawnReason.SPAWNER || HostileEntity.isSpawnDark(world, pos, random);
+        if (!world.getFluidState(pos).is(FluidTags.WATER)) return false;
+        return reason == MobSpawnType.SPAWNER || Monster.isDarkEnoughToSpawn(world, pos, random);
     }
 
     @Override public Strain strain() { return Strain.SQUID; }
     @Override public int infectionPerHit() { return 9; }
 
     @Override
-    protected void initCustomGoals() {
-        super.initCustomGoals(); // keeps the drowned swimming AI
+    protected void addBehaviourGoals() {
+        super.addBehaviourGoals(); // keeps the drowned swimming AI
         LatexBeast.setUpTargets(this, this.targetSelector);
     }
 
     @Override
-    public boolean tryAttack(Entity target) {
-        boolean hit = super.tryAttack(target);
+    public boolean doHurtTarget(Entity target) {
+        boolean hit = super.doHurtTarget(target);
         if (hit) {
             LatexBeast.onHit(this, this, target);
-            if (target instanceof LivingEntity living) living.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0), this);
+            if (target instanceof LivingEntity living) living.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0), this);
         }
         return hit;
     }
 
     /** Squirts a cloud of ink when hurt, blinding whoever hit it. */
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        boolean hurt = super.damage(source, amount);
-        if (hurt && this.getWorld() instanceof ServerWorld world) {
-            world.spawnParticles(ParticleTypes.SQUID_INK, getX(), getBodyY(0.5), getZ(), 40, 0.5, 0.5, 0.5, 0.05);
-            if (source.getAttacker() instanceof LivingEntity attacker && attacker.squaredDistanceTo(this) < 36) {
-                attacker.addStatusEffect(new StatusEffectInstance(StatusEffects.BLINDNESS, 60, 0), this);
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && this.level() instanceof ServerLevel world) {
+            world.sendParticles(ParticleTypes.SQUID_INK, getX(), getY(0.5), getZ(), 40, 0.5, 0.5, 0.5, 0.05);
+            if (source.getEntity() instanceof LivingEntity attacker && attacker.distanceToSqr(this) < 36) {
+                attacker.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 60, 0), this);
             }
         }
         return hurt;
     }
 
-    @Override protected boolean burnsInDaylight() { return false; }
-    @Override protected void initEquipment(Random random, LocalDifficulty difficulty) { }
-    @Override protected void applyAttributeModifiers(float chanceMultiplier) { }
+    @Override protected boolean isSunSensitive() { return false; }
+    @Override protected void populateDefaultEquipmentSlots(RandomSource random, DifficultyInstance difficulty) { }
+    @Override protected void handleAttributes(float chanceMultiplier) { }
 
     @Override protected SoundEvent getAmbientSound() { return ModSounds.voice(strain()).ambient(); }
-    @Override protected SoundEvent getSwimSound() { return ModSounds.GOO_STEP; }
+    @Override protected SoundEvent getSwimSound() { return ModSounds.GOO_STEP.get(); }
     @Override protected SoundEvent getHurtSound(DamageSource source) { return ModSounds.voice(strain()).hurt(); }
     @Override protected SoundEvent getDeathSound() { return ModSounds.voice(strain()).death(); }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(ModSounds.GOO_STEP, 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
+        this.playSound(ModSounds.GOO_STEP.get(), 0.35f, 0.9f + this.random.nextFloat() * 0.2f);
     }
 }

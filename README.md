@@ -1,6 +1,6 @@
 # Latex Outbreak
 
-A Fabric mod for **Minecraft 1.21.1**. Latex creatures roam the world. If one bites you, the infection
+A NeoForge mod for **Minecraft 1.21.1**. Latex creatures roam the world. If one bites you, the infection
 spreads until you turn into a goo beast yourself, unless you find a cure first.
 
 ![Creatures, part 1](docs/creatures_1.png)
@@ -105,10 +105,13 @@ You need Java 21.
 ./gradlew build
 ```
 
-The mod jar ends up in `build/libs/latex-outbreak-<version>.jar`. Put it in your `mods` folder together
-with [Fabric API](https://modrinth.com/mod/fabric-api) and Fabric Loader 0.16+.
+The mod jar ends up in `build/libs/latex-outbreak-<version>.jar`. Put it in the `mods` folder of a
+[NeoForge](https://neoforged.net/) 21.1 install (Minecraft 1.21.1). It has no other dependencies.
 
-To test in a development client: `./gradlew runClient`.
+To test in a development client: `./gradlew runClient` (or `./gradlew runServer` for a dedicated server).
+
+Creature spawn biomes are data-driven: they live in `data/latexoutbreak/neoforge/biome_modifier/`, so a datapack can
+change or turn off any of them.
 
 ## Changing the models and textures
 

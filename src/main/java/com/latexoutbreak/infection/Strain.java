@@ -1,31 +1,31 @@
 package com.latexoutbreak.infection;
 
-import net.minecraft.util.Formatting;
+import net.minecraft.ChatFormatting;
 
 /** The different latex strains. Each beast spreads its own strain. */
 public enum Strain {
-    NONE("none", Formatting.GRAY),
-    DARK("dark", Formatting.DARK_PURPLE),
-    WHITE("white", Formatting.WHITE),
-    SHARK("shark", Formatting.AQUA),
-    FOX("fox", Formatting.GOLD),
-    TIGER("tiger", Formatting.YELLOW),
-    DRAGON("dragon", Formatting.GREEN),
-    BAT("bat", Formatting.DARK_RED),
-    SNAKE("snake", Formatting.DARK_GREEN),
-    SQUID("squid", Formatting.LIGHT_PURPLE),
-    DEER("deer", Formatting.DARK_AQUA);
+    NONE("none", ChatFormatting.GRAY),
+    DARK("dark", ChatFormatting.DARK_PURPLE),
+    WHITE("white", ChatFormatting.WHITE),
+    SHARK("shark", ChatFormatting.AQUA),
+    FOX("fox", ChatFormatting.GOLD),
+    TIGER("tiger", ChatFormatting.YELLOW),
+    DRAGON("dragon", ChatFormatting.GREEN),
+    BAT("bat", ChatFormatting.DARK_RED),
+    SNAKE("snake", ChatFormatting.DARK_GREEN),
+    SQUID("squid", ChatFormatting.LIGHT_PURPLE),
+    DEER("deer", ChatFormatting.DARK_AQUA);
 
     private final String id;
-    private final Formatting color;
+    private final ChatFormatting color;
 
-    Strain(String id, Formatting color) {
+    Strain(String id, ChatFormatting color) {
         this.id = id;
         this.color = color;
     }
 
     public String id() { return id; }
-    public Formatting color() { return color; }
+    public ChatFormatting color() { return color; }
 
     public static Strain byId(String id) {
         for (Strain s : values()) if (s.id.equals(id)) return s;

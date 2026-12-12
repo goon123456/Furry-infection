@@ -3,72 +3,80 @@ package com.latexoutbreak.item;
 import com.latexoutbreak.LatexOutbreak;
 import com.latexoutbreak.block.ModBlocks;
 import com.latexoutbreak.entity.ModEntities;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.mob.MobEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.SpawnEggItem;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Rarity;
-
+import net.minecraft.core.registries.Registries;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.function.Supplier;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Rarity;
 import java.util.ArrayList;
 import java.util.List;
 
 public final class ModItems {
-    private static final List<Item> GROUP_ITEMS = new ArrayList<>();
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(LatexOutbreak.MOD_ID);
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, LatexOutbreak.MOD_ID);
+    private static final List<DeferredItem<? extends Item>> GROUP_ITEMS = new ArrayList<>();
 
     // Infection samples (one per strain), used to brew antiserum
-    public static final Item DARK_GOO = register("dark_goo", new GooItem(ModBlocks.DARK_GOO_PUDDLE, new Item.Settings()));
-    public static final Item WHITE_GOO = register("white_goo", new GooItem(ModBlocks.WHITE_GOO_PUDDLE, new Item.Settings()));
-    public static final Item SHARK_TOOTH = register("shark_tooth", new Item(new Item.Settings()));
-    public static final Item FOX_TAIL_TUFT = register("fox_tail_tuft", new Item(new Item.Settings()));
-    public static final Item TIGER_CLAW = register("tiger_claw", new Item(new Item.Settings()));
-    public static final Item DRAGON_SCALE = register("dragon_scale", new Item(new Item.Settings()));
-    public static final Item BAT_WING_MEMBRANE = register("bat_wing_membrane", new Item(new Item.Settings()));
-    public static final Item SNAKE_FANG = register("snake_fang", new Item(new Item.Settings()));
-    public static final Item GOO_INK_SAC = register("goo_ink_sac", new Item(new Item.Settings()));
-    public static final Item DEER_ANTLER = register("deer_antler", new Item(new Item.Settings()));
+    public static final DeferredItem<Item> DARK_GOO = register("dark_goo", () -> new GooItem(ModBlocks.DARK_GOO_PUDDLE.get(), new Item.Properties()));
+    public static final DeferredItem<Item> WHITE_GOO = register("white_goo", () -> new GooItem(ModBlocks.WHITE_GOO_PUDDLE.get(), new Item.Properties()));
+    public static final DeferredItem<Item> SHARK_TOOTH = register("shark_tooth", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> FOX_TAIL_TUFT = register("fox_tail_tuft", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> TIGER_CLAW = register("tiger_claw", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> DRAGON_SCALE = register("dragon_scale", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> BAT_WING_MEMBRANE = register("bat_wing_membrane", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> SNAKE_FANG = register("snake_fang", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> GOO_INK_SAC = register("goo_ink_sac", () -> new Item(new Item.Properties()));
+    public static final DeferredItem<Item> DEER_ANTLER = register("deer_antler", () -> new Item(new Item.Properties()));
 
-    public static final Item ANTISERUM = register("antiserum", new AntiserumItem(false, new Item.Settings().maxCount(16)));
-    public static final Item PURIFIED_ANTISERUM = register("purified_antiserum",
-            new AntiserumItem(true, new Item.Settings().maxCount(16).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> ANTISERUM = register("antiserum", () -> new AntiserumItem(false, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> PURIFIED_ANTISERUM = register("purified_antiserum",
+            () -> new AntiserumItem(true, new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
 
     // Spawn eggs (colors match each creature's palette)
-    public static final Item DARK_GOO_WOLF_SPAWN_EGG = egg("dark_goo_wolf", ModEntities.DARK_GOO_WOLF, 0x1a1822, 0xc49cff);
-    public static final Item WHITE_GOO_CAT_SPAWN_EGG = egg("white_goo_cat", ModEntities.WHITE_GOO_CAT, 0xeae9f0, 0x6ee2ac);
-    public static final Item GOO_SHARK_SPAWN_EGG = egg("goo_shark", ModEntities.GOO_SHARK, 0x507090, 0xe4ecf2);
-    public static final Item GOO_FOX_SPAWN_EGG = egg("goo_fox", ModEntities.GOO_FOX, 0xe2762c, 0xf8e8d2);
-    public static final Item GOO_TIGER_SPAWN_EGG = egg("goo_tiger", ModEntities.GOO_TIGER, 0xec8e34, 0x1a1416);
-    public static final Item GOO_DRAGON_SPAWN_EGG = egg("goo_dragon", ModEntities.GOO_DRAGON, 0x368460, 0xe2d296);
-    public static final Item GOO_BAT_SPAWN_EGG = egg("goo_bat", ModEntities.GOO_BAT, 0x5c4a56, 0x784656);
-    public static final Item GOO_SNAKE_SPAWN_EGG = egg("goo_snake", ModEntities.GOO_SNAKE, 0x549c40, 0xe6d878);
-    public static final Item GOO_SQUID_SPAWN_EGG = egg("goo_squid", ModEntities.GOO_SQUID, 0xcc5c96, 0x5aecec);
-    public static final Item GOO_DEER_SPAWN_EGG = egg("goo_deer", ModEntities.GOO_DEER, 0xac7848, 0xf4e8d2);
+    public static final DeferredItem<Item> DARK_GOO_WOLF_SPAWN_EGG = egg("dark_goo_wolf", ModEntities.DARK_GOO_WOLF, 0x1a1822, 0xc49cff);
+    public static final DeferredItem<Item> WHITE_GOO_CAT_SPAWN_EGG = egg("white_goo_cat", ModEntities.WHITE_GOO_CAT, 0xeae9f0, 0x6ee2ac);
+    public static final DeferredItem<Item> GOO_SHARK_SPAWN_EGG = egg("goo_shark", ModEntities.GOO_SHARK, 0x507090, 0xe4ecf2);
+    public static final DeferredItem<Item> GOO_FOX_SPAWN_EGG = egg("goo_fox", ModEntities.GOO_FOX, 0xe2762c, 0xf8e8d2);
+    public static final DeferredItem<Item> GOO_TIGER_SPAWN_EGG = egg("goo_tiger", ModEntities.GOO_TIGER, 0xec8e34, 0x1a1416);
+    public static final DeferredItem<Item> GOO_DRAGON_SPAWN_EGG = egg("goo_dragon", ModEntities.GOO_DRAGON, 0x368460, 0xe2d296);
+    public static final DeferredItem<Item> GOO_BAT_SPAWN_EGG = egg("goo_bat", ModEntities.GOO_BAT, 0x5c4a56, 0x784656);
+    public static final DeferredItem<Item> GOO_SNAKE_SPAWN_EGG = egg("goo_snake", ModEntities.GOO_SNAKE, 0x549c40, 0xe6d878);
+    public static final DeferredItem<Item> GOO_SQUID_SPAWN_EGG = egg("goo_squid", ModEntities.GOO_SQUID, 0xcc5c96, 0x5aecec);
+    public static final DeferredItem<Item> GOO_DEER_SPAWN_EGG = egg("goo_deer", ModEntities.GOO_DEER, 0xac7848, 0xf4e8d2);
 
     /** What dragons spit. Not obtainable; it only exists so the projectile has something to look like. */
-    public static final Item GOO_SPIT = Registry.register(Registries.ITEM, LatexOutbreak.id("goo_spit"), new Item(new Item.Settings()));
+    public static final DeferredItem<Item> GOO_SPIT = ITEMS.registerSimpleItem("goo_spit");
 
-    public static final ItemGroup GROUP = Registry.register(Registries.ITEM_GROUP, LatexOutbreak.id("main"),
-            FabricItemGroup.builder()
-                    .icon(() -> new ItemStack(DARK_GOO))
-                    .displayName(Text.translatable("itemGroup.latexoutbreak.main"))
-                    .entries((ctx, entries) -> GROUP_ITEMS.forEach(entries::add))
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> GROUP = TABS.register("main", () ->
+            CreativeModeTab.builder()
+                    .icon(() -> new ItemStack(DARK_GOO.get()))
+                    .title(Component.translatable("itemGroup.latexoutbreak.main"))
+                    .displayItems((ctx, entries) -> GROUP_ITEMS.forEach(i -> entries.accept(i.get())))
                     .build());
 
-    private static Item register(String name, Item item) {
-        GROUP_ITEMS.add(item);
-        return Registry.register(Registries.ITEM, LatexOutbreak.id(name), item);
+    private static DeferredItem<Item> register(String name, Supplier<Item> item) {
+        DeferredItem<Item> holder = ITEMS.register(name, item);
+        GROUP_ITEMS.add(holder);
+        return holder;
     }
 
-    private static Item egg(String mob, EntityType<? extends MobEntity> type, int primary, int secondary) {
-        return register(mob + "_spawn_egg", new SpawnEggItem(type, primary, secondary, new Item.Settings()));
+    private static DeferredItem<Item> egg(String mob, Supplier<? extends EntityType<? extends Mob>> type, int primary, int secondary) {
+        return register(mob + "_spawn_egg", () -> new DeferredSpawnEggItem(type, primary, secondary, new Item.Properties()));
     }
 
-    public static void init() { }
+    public static void init(IEventBus modBus) {
+        ITEMS.register(modBus);
+        TABS.register(modBus);
+    }
 
     private ModItems() { }
 }
