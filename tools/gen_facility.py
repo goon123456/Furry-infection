@@ -620,53 +620,181 @@ def door_icon(security):
     return c
 
 
-def armor_layers():
-    """Paints the Hazmat Suit onto the vanilla humanoid armor UV layouts (64x32).
+def hazmat_suit():
+    """Paints the Hazmat Suit's 128x64 texture for its 3D model (client/model/HazmatSuitModel.java).
 
-    Layer 1 (outer model): head = hood, body + arms = suit top, legs = boots. Layer 2 (inner model): legs + waist.
+    Every box below matches one addBox there: (u, v, width, height, depth). Each box unwraps the vanilla way into
+    top, bottom, right, front, left and back faces.
     """
     Y, L, H = YELLOW_SUIT, YELLOW_SUIT_LO, YELLOW_SUIT_HI
+    RUBBER = (34, 36, 40)
+    RUBBER_HI = (70, 74, 82)
+    GLOVE = (44, 78, 54)
+    GLOVE_HI = (76, 118, 84)
+    GLASS = (34, 70, 84)
+    GLASS_HI = (150, 220, 236)
+    REFLECT = (200, 204, 210)
+    TANK = (92, 128, 160)
+    c = Canvas(128, 64, seed=50)
 
-    def regions(u, v, w, h, d):
-        """top, bottom, right, front, left, back"""
-        return [(u + d, v, w, d), (u + d + w, v, d and w, d), (u, v + d, d, h), (u + d, v + d, w, h),
-                (u + d + w, v + d, d, h), (u + 2 * d + w, v + d, w, h)]
+    def faces(u, v, w, h, d):
+        return {"top": (u + d, v, w, d), "bottom": (u + d + w, v, w, d), "right": (u, v + d, d, h),
+                "front": (u + d, v + d, w, h), "left": (u + d + w, v + d, d, h), "back": (u + 2 * d + w, v + d, w, h)}
 
-    def suit(c, u, v, w, h, d, base=Y):
-        for k, (x, y, rw, rh) in enumerate(regions(u, v, w, h, d)):
-            c.noisy(x, y, rw, rh, base, 4)
-            if k >= 2:
-                c.rect(x, y, rw, 1, H)
+    def fill(box, base, amp=4, shade_sides=True):
+        f = faces(*box)
+        for name, (x, y, w, h) in f.items():
+            k = {"top": 1.08, "bottom": 0.8}.get(name, 1.0)
+            c.noisy(x, y, w, h, shade(base, k), amp)
+            if shade_sides and name not in ("top", "bottom") and h > 2:
+                c.rect(x, y, w, 1, shade(base, 1.15))
+                c.rect(x, y + h - 1, w, 1, shade(base, 0.82))
+        return f
 
-    l1 = Canvas(64, 32, seed=50)
-    suit(l1, 0, 0, 8, 8, 8)                     # hood
-    l1.rect(9, 10, 6, 4, (40, 60, 70))          # visor on the front face (front = 8..16, 8..16)
-    l1.rect(9, 10, 2, 1, (130, 190, 210))
-    l1.rect(10, 15, 4, 1, GRAPHITE)             # filter
-    suit(l1, 16, 16, 8, 12, 4)                  # suit top
-    l1.rect(23, 20, 2, 12, L)                   # zip down the front (front = 20..28, 20..32)
-    l1.rect(23, 21, 1, 10, (200, 200, 206))
-    l1.rect(21, 22, 2, 2, (40, 40, 44))
-    l1.px(21, 22, HAZARD)
-    suit(l1, 40, 16, 4, 12, 4)                  # sleeves
-    l1.rect(40, 30, 16, 2, GRAPHITE)            # gloves
-    l1.rect(48, 16, 4, 4, GRAPHITE)
-    # boots: only the bottom of the leg box, the rest stays transparent
-    for (x, y, rw, rh) in regions(0, 16, 4, 12, 4)[2:]:
-        l1.rect(x, y + rh - 5, rw, 5, GRAPHITE)
-        l1.rect(x, y + rh - 1, rw, 1, BLACK)
-        l1.rect(x, y + rh - 6, rw, 1, Y)
-    l1.rect(8, 16, 4, 4, BLACK)                 # sole
-    l1.save("models/armor/hazmat_layer_1")
+    def band(f, y, color, hi=None, names=("right", "front", "left", "back")):
+        for n in names:
+            x, y0, w, h = f[n]
+            if 0 <= y < h:
+                c.rect(x, y0 + y, w, 1, color)
+                if hi and y + 1 < h:
+                    c.rect(x, y0 + y + 1, w, 1, hi)
 
-    l2 = Canvas(64, 32, seed=51)
-    suit(l2, 0, 16, 4, 12, 4)                   # trouser legs
-    for (x, y, rw, rh) in regions(0, 16, 4, 12, 4)[2:]:
-        l2.rect(x, y + 5, rw, 1, L)
-    suit(l2, 16, 16, 8, 12, 4)                  # waist
-    for (x, y, rw, rh) in regions(16, 16, 8, 12, 4)[2:]:
-        l2.rect(x, y + 3, rw, 1, GRAPHITE)
-    l2.save("models/armor/hazmat_layer_2")
+    # ---- hood ----
+    hood = fill((0, 0, 8, 8, 8), Y)
+    x, y, w, h = hood["front"]
+    c.rect(x, y + 1, w, 5, GRAPHITE)             # visor gasket, mostly behind the visor box
+    c.rect(x + 2, y + 6, 4, 2, RUBBER)            # filter mount
+    for n in ("right", "left"):
+        x, y, w, h = hood[n]
+        c.rect(x + 3, y, 1, h, L)                 # seams
+        c.rect(x + 1, y + 2, 3, 3, RUBBER)        # ear-side air port
+        c.px(x + 2, y + 3, RUBBER_HI)
+    x, y, w, h = hood["back"]
+    c.rect(x + 3, y, 2, h, L)
+    # hazard triangle (black outline, goo drop inside) on the back of the hood
+    for dx, dy in ((3, 1), (4, 1), (2, 2), (5, 2), (2, 3), (5, 3), (1, 4), (6, 4)):
+        c.px(x + dx, y + dy, BLACK)
+    c.rect(x + 1, y + 5, 6, 1, BLACK)
+    c.rect(x + 3, y + 2, 2, 3, HAZARD)
+    c.rect(x + 2, y + 4, 4, 1, HAZARD)
+    c.px(x + 3, y + 3, GOO)
+    c.rect(x + 3, y + 4, 2, 1, GOO)
+    x, y, w, h = hood["top"]
+    c.rect(x + 1, y + 1, 6, 6, L)
+    c.rect(x + 2, y + 2, 4, 4, Y)
+    # visor and its side panes: dark glass with a sweep of reflection
+    for box in ((32, 0, 6, 4, 1), (48, 0, 2, 4, 1)):
+        f = fill(box, GRAPHITE, 3, False)
+        x, y, w, h = f["front"]
+        c.rect(x, y, w, h, GLASS)
+        for k in range(min(w, h)):
+            c.px(x + k, y + k, GLASS_HI)
+            if k + 1 < w:
+                c.px(x + k + 1, y + k, mix(GLASS, GLASS_HI, 0.5))
+        c.px(x + w - 1, y + h - 1, mix(GLASS, (0, 0, 0), 0.4))
+    # breathing filter
+    f = fill((32, 8, 4, 3, 2), GRAPHITE)
+    x, y, w, h = f["front"]
+    for j in range(h):
+        c.rect(x, y + j, w, 1, RUBBER if j % 2 else GRAPHITE)
+    f = fill((48, 8, 3, 2, 1), (150, 156, 166), 3, False)
+    x, y, w, h = f["front"]
+    c.px(x + 1, y, (60, 64, 72))
+    c.px(x, y + 1, (60, 64, 72))
+    c.px(x + 2, y + 1, (60, 64, 72))
+    f = fill((96, 0, 6, 1, 6), GRAPHITE, 3, False)
+    x, y, w, h = f["top"]
+    for j in range(1, h - 1):
+        c.rect(x + 1, y + j, w - 2, 1, RUBBER if j % 2 else RUBBER_HI)
+
+    # ---- suit top ----
+    jacket = fill((0, 16, 8, 12, 4), Y)
+    band(jacket, 7, REFLECT, (240, 242, 246))
+    x, y, w, h = jacket["front"]
+    c.rect(x + 3, y + 1, 2, h - 1, L)             # zip flap
+    for j in range(1, h, 2):
+        c.px(x + 4, y + j, (200, 200, 206))
+    c.rect(x + 1, y, 1, h, GRAPHITE)              # harness straps
+    c.rect(x + 6, y, 1, h, GRAPHITE)
+    c.rect(x + 1, y + 10, 6, 1, GRAPHITE)         # waist strap
+    c.px(x + 4, y + 10, (190, 194, 200))          # buckle
+    c.rect(x + 5, y + 2, 1, 2, TEAL)              # lab badge
+    c.px(x + 5, y + 2, TEAL_GLOW)
+    x, y, w, h = jacket["back"]
+    c.rect(x + 1, y, 1, h, GRAPHITE)
+    c.rect(x + 6, y, 1, h, GRAPHITE)
+    c.rect(x + 1, y + 2, 6, 1, GRAPHITE)
+    c.rect(x + 1, y + 10, 6, 1, GRAPHITE)
+    for n in ("right", "left"):
+        x, y, w, h = jacket[n]
+        c.rect(x + 2, y, 1, h, L)
+    fill((24, 16, 8, 2, 4), RUBBER, 3, False)
+    band(faces(24, 16, 8, 2, 4), 0, RUBBER_HI)
+    # twin air tanks: rounded with a shine down the middle and a hazard band near the top
+    f = fill((64, 0, 3, 9, 3), TANK, 3, False)
+    for n in ("right", "front", "left", "back"):
+        x, y, w, h = f[n]
+        c.rect(x, y, 1, h, shade(TANK, 0.78))
+        c.rect(x + w - 1, y, 1, h, shade(TANK, 0.85))
+        c.rect(x + 1, y, 1, h, shade(TANK, 1.25))
+        c.rect(x, y + 1, w, 1, HAZARD)
+        c.rect(x, y + 2, w, 1, BLACK)
+        c.rect(x, y + h - 1, w, 1, shade(TANK, 0.6))
+    c.px(65, 4, (230, 240, 250))
+    f = fill((64, 12, 2, 2, 2), (170, 176, 186), 3, False)
+    c.rect(*f["top"][:2], 2, 2, RED)
+    # hoses: ribbed black rubber
+    for box in ((80, 0, 1, 1, 5), (80, 8, 3, 1, 1)):
+        f = fill(box, RUBBER, 2, False)
+        for n, (x, y, w, h) in f.items():
+            for i in range(w):
+                for j in range(h):
+                    if (i + j) % 2:
+                        c.px(x + i, y + j, RUBBER_HI)
+    sleeve = fill((0, 32, 4, 12, 4), Y)
+    band(sleeve, 3, REFLECT, (240, 242, 246))
+    x, y, w, h = sleeve["right"]
+    c.rect(x + 2, y, 1, h, L)
+    fill((32, 32, 4, 1, 4), GRAPHITE, 3, False)
+    glove = fill((16, 32, 4, 4, 4), GLOVE, 5)
+    band(glove, 0, GLOVE_HI)
+    for n in ("front", "back"):
+        x, y, w, h = glove[n]
+        c.rect(x, y + 2, w, 1, shade(GLOVE, 0.75))   # finger creases
+
+    # ---- trousers ----
+    belt = fill((48, 32, 8, 3, 4), GRAPHITE, 3)
+    band(belt, 1, RUBBER)
+    x, y, w, h = belt["front"]
+    c.rect(x + 3, y, 2, 3, (190, 194, 200))
+    c.px(x + 3, y + 1, GRAPHITE)
+    legs = fill((0, 48, 4, 12, 4), Y)
+    band(legs, 8, REFLECT, (240, 242, 246))
+    band(legs, 0, L)
+    for n in ("right", "left"):
+        x, y, w, h = legs[n]
+        c.rect(x + 2, y, 1, h, L)
+    knee = fill((16, 48, 4, 3, 1), GRAPHITE, 3)
+    x, y, w, h = knee["front"]
+    c.rect(x + 1, y + 1, 2, 1, RUBBER_HI)
+
+    # ---- boots ----
+    boot = fill((32, 48, 4, 5, 4), RUBBER, 4)
+    band(boot, 0, Y)
+    band(boot, 1, RUBBER_HI)
+    band(boot, 4, (20, 20, 24))
+    fill((72, 48, 4, 2, 1), RUBBER, 3, False)
+    c.rect(73, 49, 4, 1, (130, 136, 146))
+    sole = fill((48, 48, 5, 1, 5), (22, 22, 26), 3, False)
+    x, y, w, h = sole["bottom"]
+    for j in range(h):
+        if j % 2 == 0:
+            c.rect(x, y + j, w, 1, (48, 48, 54))
+    c.save("models/armor/hazmat_suit")
+    for old in ("hazmat_layer_1", "hazmat_layer_2"):
+        path = os.path.join(ASSETS, "textures", "models", "armor", old + ".png")
+        if os.path.exists(path):
+            os.remove(path)
 
 
 # ---- JSON helpers ----------------------------------------------------------------------------------
@@ -1163,7 +1291,7 @@ def research():
     for piece in ("helmet", "chestplate", "leggings", "boots"):
         hazmat_icon(piece).save(f"item/hazmat_{piece}")
         flat_item(f"hazmat_{piece}", f"hazmat_{piece}")
-    armor_layers()
+    hazmat_suit()
 
     # strain cures: antiserum + that strain's serum vial + glowstone
     for s in STRAINS:
@@ -1184,6 +1312,9 @@ def tags():
                "metal_panel", "metal_panel_stairs", "metal_panel_slab", "metal_grate", "caution_block",
                "goo_covered_tiles", "goo_covered_panel", "lab_door", "security_door", "decon_sprayer", "vent",
                "lab_desk", "lab_computer", "lab_locker", "lab_shelf", "research_table",
+               # big doors from gen_doors.py
+               "large_lab_door", "large_security_door", "bulkhead_door", "secure_bulkhead_door",
+               "blast_door", "secure_blast_door", "shutter_door", "secure_shutter_door",
                # lab equipment from gen_lab.py and the goo crystals
                "cryo_chamber", "centrifuge", "dark_goo_crystal", "white_goo_crystal"]
     write_json("tags/block/mineable/pickaxe.json", {"replace": False, "values": [t(n) for n in pickaxe]}, os.path.join(RES, "data", "minecraft"))

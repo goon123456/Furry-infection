@@ -208,7 +208,8 @@ recipe book. Creative players can craft everything.
 * **Lab Door**: a two-block-tall door whose panels slide apart into the walls. Opens by hand or with redstone.
 * **Security Door**: the same, but only a **Keycard** (paper + gold nugget + redstone) or redstone opens it, and it
   closes again by itself after 3 seconds.
-* Creatures can't open either kind of door.
+* Creatures can't open any kind of door.
+* **Big doors** (below).
 * **Decontamination Sprayer**: mount it on a ceiling (or a wall). It sprays anyone who steps into the 3 blocks in front
   of it. Humans are **decontaminated** for a minute: their infection stops growing and puddles can't infect them. Goo
   creatures are burned and slowed, and transformed players are slowed. Two doors with sprayers between them make an
@@ -219,6 +220,32 @@ recipe book. Creative players can craft everything.
   seconds, so hiding behind a wall with a vent in it won't save you.
 * **Furniture and props:** Lab Desk, Lab Computer (use it to read a random entry from the facility's logs), Locker (holds
   27 stacks; stack two for a full-height locker), Lab Shelf, Goo Hazard Sign and a glowing Exit Sign.
+
+### Big doors
+
+![The four big doors closed and opening: double lab door, bulkhead, blast door and shutter](docs/big_doors.png)
+
+Place a big door from its bottom-left corner: it fills the blocks up and to your right. Breaking any block of it
+removes the whole door. Every big door opens by hand or with redstone, and has a **secure** version that only a
+**Keycard** or redstone opens and that closes again by itself (secure versions: the door + redstone + iron ingot).
+You can only walk through once a door is most of the way open, and it turns solid again as soon as it starts to close.
+
+| Door | Size | Animation | Recipe |
+|---|---|---|---|
+| **Large Lab Door** | 2 x 2 | Two wide panels slide apart into the walls; the light over the door turns from red to green | 2 Lab Doors + iron ingot |
+| **Bulkhead Door** | 2 x 2 | The locking wheel spins, four bolts pull back, steam bursts out of the seal and the round hatch swings open on its hinge | Iron blocks, Metal Panels and an iron door |
+| **Blast Door** | 3 x 3 | Warning beacons spin and an alarm wails, then the slab grinds up into the ceiling (build a ceiling over it to hide it) | Obsidian, iron blocks and a redstone block |
+| **Shutter Door** | 2–4 wide, 3 tall | Rolls up slat by slat into its housing. It shrinks to fit: place it in a gap 2, 3 or 4 blocks wide | Iron ingots and chains |
+
+The bulkhead is **airtight** while it's shut: goo puddles can't spread into the blocks around it. The blast door
+shrugs off explosions.
+
+![The Hazmat Suit's 3D model on armor stands and on a player](docs/hazmat_suit.png)
+
+The **Hazmat Suit** has its own 3D model: a bulky hood with a wrap-around visor, a breathing filter and a top vent;
+a jacket with a sealed collar, harness straps, reflective bands and twin air tanks with a hose up to the hood; cuffs and
+thick rubber gloves; trousers with knee pads; and chunky rubber boots. Each piece shows up on its own, so a half-worn
+suit looks right too.
 
 ## The lab
 
@@ -315,7 +342,7 @@ python3 tools/gen_assets.py
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
-loot tables and recipes) come from `tools/gen_facility.py`. You can also open the generated files in Blockbench and edit them there.
+loot tables and recipes) come from `tools/gen_facility.py`, and the big doors from `tools/gen_doors.py`. You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.
@@ -331,4 +358,5 @@ processed sounds ship with the mod. The script's header lists which samples it e
 python3 tools/gen_sounds.py /path/to/samples
 ```
 
-You need numpy and ffmpeg (with libvorbis).
+You need numpy and ffmpeg (with libvorbis). The big door sounds need no samples: `python3 tools/gen_door_sounds.py`
+synthesizes them.

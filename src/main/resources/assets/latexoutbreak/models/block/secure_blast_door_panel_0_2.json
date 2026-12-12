@@ -1,0 +1,59 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/secure_blast_door",
+    "side": "latexoutbreak:block/blast_door_edge",
+    "particle": "latexoutbreak:block/secure_blast_door"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        13,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            1.0,
+            1.0,
+            5.333333333333333,
+            5.333333333333333
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            5.333333333333333,
+            1.0,
+            1.0,
+            5.333333333333333
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            6,
+            13
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            13,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

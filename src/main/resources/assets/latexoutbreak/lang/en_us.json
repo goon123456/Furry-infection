@@ -263,5 +263,21 @@
   "lab_log.latexoutbreak.10": "The cryo pods hold. The cryo pods hold. The cryo pods hold. (Repeat until you believe it.)",
   "lab_log.latexoutbreak.11": "Strain-specific cures work three times faster than the general antiserum. Study every sample you can.",
   "lab_log.latexoutbreak.12": "Power failure in sector C. When the lights came back, the floor was shinier than we left it.",
-  "lab_log.latexoutbreak.13": "Final entry. The doors are sealed. If you're reading this, you got further than we did."
+  "lab_log.latexoutbreak.13": "Final entry. The doors are sealed. If you're reading this, you got further than we did.",
+  "block.latexoutbreak.large_lab_door": "Large Lab Door",
+  "block.latexoutbreak.large_security_door": "Large Security Door",
+  "block.latexoutbreak.bulkhead_door": "Bulkhead Door",
+  "block.latexoutbreak.secure_bulkhead_door": "Secure Bulkhead Door",
+  "block.latexoutbreak.blast_door": "Blast Door",
+  "block.latexoutbreak.secure_blast_door": "Secure Blast Door",
+  "block.latexoutbreak.shutter_door": "Shutter Door",
+  "block.latexoutbreak.secure_shutter_door": "Secure Shutter Door",
+  "subtitles.latexoutbreak.door.slide": "Door slides",
+  "subtitles.latexoutbreak.door.wheel": "Locking wheel turns",
+  "subtitles.latexoutbreak.door.bolts": "Bolts clank",
+  "subtitles.latexoutbreak.door.hiss": "Seal hisses",
+  "subtitles.latexoutbreak.door.thud": "Heavy door slams",
+  "subtitles.latexoutbreak.door.alarm": "Door alarm wails",
+  "subtitles.latexoutbreak.door.grind": "Blast door grinds",
+  "subtitles.latexoutbreak.door.rattle": "Shutter rattles"
 }

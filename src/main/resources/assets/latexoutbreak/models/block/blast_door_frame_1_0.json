@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "frame": "latexoutbreak:block/blast_door_frame",
+    "edge": "latexoutbreak:block/blast_door_edge",
+    "particle": "latexoutbreak:block/blast_door"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        0.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

@@ -1,0 +1,77 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/large_security_door",
+    "side": "latexoutbreak:block/big_door_edge",
+    "particle": "latexoutbreak:block/large_security_door"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        30,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0.5,
+            1.0,
+            8.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            8.0,
+            1.0,
+            0.5,
+            16.0
+          ]
+        },
+        "east": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            2,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            15,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#side",
+          "uv": [
+            0,
+            0,
+            15,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

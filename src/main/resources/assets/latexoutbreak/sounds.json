@@ -379,5 +379,62 @@
       "latexoutbreak:spit2"
     ],
     "subtitle": "subtitles.latexoutbreak.dragon.spit"
+  },
+  "door.slide": {
+    "sounds": [
+      "latexoutbreak:door/slide"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.slide"
+  },
+  "door.wheel": {
+    "sounds": [
+      "latexoutbreak:door/wheel"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.wheel"
+  },
+  "door.bolts": {
+    "sounds": [
+      "latexoutbreak:door/bolts"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.bolts"
+  },
+  "door.hiss": {
+    "sounds": [
+      "latexoutbreak:door/hiss"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.hiss"
+  },
+  "door.thud": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:door/thud",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.thud"
+  },
+  "door.alarm": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:door/alarm",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.alarm"
+  },
+  "door.grind": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:door/grind",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.grind"
+  },
+  "door.rattle": {
+    "sounds": [
+      "latexoutbreak:door/rattle"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.rattle"
   }
 }

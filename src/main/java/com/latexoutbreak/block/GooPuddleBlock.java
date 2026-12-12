@@ -69,8 +69,16 @@ public class GooPuddleBlock extends Block {
             if (world.getBlockState(p).getBlock() instanceof GooPuddleBlock && ++nearby > 4) return;
         }
         BlockPos target = pos.offset(random.nextInt(3) - 1, random.nextInt(3) - 1, random.nextInt(3) - 1);
-        if (world.getBlockState(target).isAir() && canSurvive(state, world, target)) {
+        if (world.getBlockState(target).isAir() && canSurvive(state, world, target) && !nearSealedBulkhead(world, target)) {
             world.setBlockAndUpdate(target, state);
         }
+    }
+
+    /** Sealed bulkheads are airtight: goo can't creep into the blocks around one. */
+    private static boolean nearSealedBulkhead(ServerLevel world, BlockPos pos) {
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 1, 1))) {
+            if (com.latexoutbreak.facility.BigDoorBlock.sealed(world.getBlockState(p))) return true;
+        }
+        return false;
     }
 }

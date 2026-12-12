@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "edge": "latexoutbreak:block/shutter_edge",
+    "housing": "latexoutbreak:block/shutter_door_housing",
+    "particle": "latexoutbreak:block/shutter_door_housing"
+  },
+  "elements": [],
+  "parent": "minecraft:block/block"
+}

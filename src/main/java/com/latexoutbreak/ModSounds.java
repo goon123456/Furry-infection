@@ -31,6 +31,14 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TRANSFORM = register("infection.transform");
     public static final DeferredHolder<SoundEvent, SoundEvent> CURE = register("infection.cure");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPIT = register("dragon.spit");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_SLIDE = register("door.slide");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_WHEEL = register("door.wheel");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_BOLTS = register("door.bolts");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_HISS = register("door.hiss");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_THUD = register("door.thud");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_ALARM = register("door.alarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_GRIND = register("door.grind");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_RATTLE = register("door.rattle");
 
     static {
         for (Strain s : Strain.values()) {

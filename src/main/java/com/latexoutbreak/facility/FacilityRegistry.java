@@ -75,6 +75,14 @@ public final class FacilityRegistry {
     // ---- doors, airlocks and vents ------------------------------------------------------------
     public static final DeferredBlock<SlidingDoorBlock> LAB_DOOR = block("lab_door", () -> new SlidingDoorBlock(false, door()));
     public static final DeferredBlock<SlidingDoorBlock> SECURITY_DOOR = block("security_door", () -> new SlidingDoorBlock(true, door()));
+    public static final DeferredBlock<BigDoorBlock> LARGE_LAB_DOOR = bigDoor(BigDoorType.DOUBLE, false);
+    public static final DeferredBlock<BigDoorBlock> LARGE_SECURITY_DOOR = bigDoor(BigDoorType.DOUBLE, true);
+    public static final DeferredBlock<BigDoorBlock> BULKHEAD_DOOR = bigDoor(BigDoorType.BULKHEAD, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_BULKHEAD_DOOR = bigDoor(BigDoorType.BULKHEAD, true);
+    public static final DeferredBlock<BigDoorBlock> BLAST_DOOR = bigDoor(BigDoorType.BLAST, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_BLAST_DOOR = bigDoor(BigDoorType.BLAST, true);
+    public static final DeferredBlock<BigDoorBlock> SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, true);
     public static final DeferredItem<KeycardItem> KEYCARD = item("keycard", () -> new KeycardItem(new Item.Properties().stacksTo(1)));
     public static final DeferredBlock<DeconSprayerBlock> DECON_SPRAYER = block("decon_sprayer", () -> new DeconSprayerBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL).noOcclusion()
@@ -102,6 +110,10 @@ public final class FacilityRegistry {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlidingDoorBlockEntity>> SLIDING_DOOR_BE = BLOCK_ENTITIES.register("sliding_door",
             () -> BlockEntityType.Builder.of(SlidingDoorBlockEntity::new, LAB_DOOR.get(), SECURITY_DOOR.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BigDoorBlockEntity>> BIG_DOOR_BE = BLOCK_ENTITIES.register("big_door",
+            () -> BlockEntityType.Builder.of(BigDoorBlockEntity::new, LARGE_LAB_DOOR.get(), LARGE_SECURITY_DOOR.get(), BULKHEAD_DOOR.get(),
+                    SECURE_BULKHEAD_DOOR.get(), BLAST_DOOR.get(), SECURE_BLAST_DOOR.get(), SHUTTER_DOOR.get(), SECURE_SHUTTER_DOOR.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeconSprayerBlockEntity>> DECON_SPRAYER_BE = BLOCK_ENTITIES.register("decon_sprayer",
             () -> BlockEntityType.Builder.of(DeconSprayerBlockEntity::new, DECON_SPRAYER.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
@@ -120,6 +132,11 @@ public final class FacilityRegistry {
         DeferredItem<I> item = ITEMS.register(name, factory);
         TAB.add(item);
         return item;
+    }
+
+    private static DeferredBlock<BigDoorBlock> bigDoor(BigDoorType type, boolean secure) {
+        float resistance = type == BigDoorType.BLAST ? 1200f : type == BigDoorType.BULKHEAD ? 60f : 8f;
+        return block(type.id(secure), () -> new BigDoorBlock(type, secure, door().strength(type == BigDoorType.BLAST ? 25f : 6f, resistance)));
     }
 
     private static DeferredBlock<LabLightBlock> light(String color, MapColor map) {

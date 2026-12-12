@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "redstone",
+  "ingredients": [
+    {
+      "item": "latexoutbreak:lab_door"
+    },
+    {
+      "item": "latexoutbreak:lab_door"
+    },
+    {
+      "item": "minecraft:iron_ingot"
+    }
+  ],
+  "result": {
+    "id": "latexoutbreak:large_lab_door",
+    "count": 1
+  }
+}

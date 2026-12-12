@@ -1,0 +1,9 @@
+{
+  "textures": {
+    "frame": "latexoutbreak:block/blast_door_frame",
+    "edge": "latexoutbreak:block/blast_door_edge",
+    "particle": "latexoutbreak:block/blast_door"
+  },
+  "elements": [],
+  "parent": "minecraft:block/block"
+}

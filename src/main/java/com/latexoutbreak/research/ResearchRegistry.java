@@ -50,13 +50,13 @@ public final class ResearchRegistry {
             () -> new ImmunitySerumItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     public static final DeferredItem<Item> HAZMAT_FABRIC = ITEMS.registerSimpleItem("hazmat_fabric");
 
-    public static final DeferredItem<ArmorItem> HAZMAT_HELMET = armor("hazmat_helmet", ArmorItem.Type.HELMET);
-    public static final DeferredItem<ArmorItem> HAZMAT_CHESTPLATE = armor("hazmat_chestplate", ArmorItem.Type.CHESTPLATE);
-    public static final DeferredItem<ArmorItem> HAZMAT_LEGGINGS = armor("hazmat_leggings", ArmorItem.Type.LEGGINGS);
-    public static final DeferredItem<ArmorItem> HAZMAT_BOOTS = armor("hazmat_boots", ArmorItem.Type.BOOTS);
+    public static final DeferredItem<HazmatArmorItem> HAZMAT_HELMET = armor("hazmat_helmet", ArmorItem.Type.HELMET);
+    public static final DeferredItem<HazmatArmorItem> HAZMAT_CHESTPLATE = armor("hazmat_chestplate", ArmorItem.Type.CHESTPLATE);
+    public static final DeferredItem<HazmatArmorItem> HAZMAT_LEGGINGS = armor("hazmat_leggings", ArmorItem.Type.LEGGINGS);
+    public static final DeferredItem<HazmatArmorItem> HAZMAT_BOOTS = armor("hazmat_boots", ArmorItem.Type.BOOTS);
 
-    private static DeferredItem<ArmorItem> armor(String name, ArmorItem.Type type) {
-        return ITEMS.register(name, () -> new ArmorItem(HAZMAT_MATERIAL, type, new Item.Properties().durability(type.getDurability(14))));
+    private static DeferredItem<HazmatArmorItem> armor(String name, ArmorItem.Type type) {
+        return ITEMS.register(name, () -> new HazmatArmorItem(HAZMAT_MATERIAL, type, new Item.Properties().durability(type.getDurability(14))));
     }
 
     public static void addToTab(CreativeModeTab.Output out) {

@@ -1,0 +1,42 @@
+{
+  "textures": {
+    "edge": "latexoutbreak:block/shutter_edge",
+    "housing": "latexoutbreak:block/secure_shutter_door_housing",
+    "particle": "latexoutbreak:block/secure_shutter_door_housing"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        1.5,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#edge"
+        },
+        "south": {
+          "texture": "#edge"
+        },
+        "east": {
+          "texture": "#edge"
+        },
+        "west": {
+          "texture": "#edge"
+        },
+        "up": {
+          "texture": "#edge"
+        },
+        "down": {
+          "texture": "#edge"
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

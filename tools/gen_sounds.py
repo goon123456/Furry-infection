@@ -338,6 +338,11 @@ def sounds_json():
     events["infection.transform"] = dict(sounds=[ns + "transform"], subtitle="subtitles.latexoutbreak.infection.transform")
     events["infection.cure"] = dict(sounds=[ns + "cure"], subtitle="subtitles.latexoutbreak.infection.cure")
     events["dragon.spit"] = dict(sounds=[ns + "spit1", ns + "spit2"], subtitle="subtitles.latexoutbreak.dragon.spit")
+    # big doors (tools/gen_door_sounds.py)
+    for d in ("slide", "wheel", "bolts", "hiss", "thud", "alarm", "grind", "rattle"):
+        far = d in ("alarm", "grind", "thud")
+        events[f"door.{d}"] = dict(sounds=[{"name": ns + f"door/{d}", "attenuation_distance": 32} if far else ns + f"door/{d}"],
+                                   subtitle=f"subtitles.latexoutbreak.door.{d}")
     with open(os.path.join(ASSETS, "sounds.json"), "w") as fh:
         json.dump(events, fh, indent=2)
 
