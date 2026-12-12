@@ -44,6 +44,7 @@ public class LatexOutbreak {
         ModItems.init(modBus);
         ModEntities.init(modBus);
         Infection.init(modBus);
+        com.latexoutbreak.lab.LabRegistry.init(modBus);
         modBus.addListener(LatexOutbreak::registerPayloads);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
         LOGGER.info("Latex Outbreak loaded. Watch out for puddles.");

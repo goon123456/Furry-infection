@@ -33,6 +33,7 @@ public class LatexOutbreakClient {
         LatexOutbreak.clientSyncHandler = ClientInfectionState::accept;
         NeoForge.EVENT_BUS.addListener((ClientPlayerNetworkEvent.LoggingOut e) -> ClientInfectionState.clear());
         SoundClient.init(modBus);
+        com.latexoutbreak.client.lab.LabClient.init(modBus);
     }
 
     private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

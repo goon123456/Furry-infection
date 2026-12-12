@@ -1,0 +1,129 @@
+{
+ "format_version": "1.8.0",
+ "animations": {
+  "open": {
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.0": [
+       0,
+       0,
+       0
+      ],
+      "0.7": {
+       "vector": [
+        0,
+        -110,
+        0
+       ],
+       "easing": "easeOutBack"
+      }
+     }
+    }
+   },
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.7
+  },
+  "opened": {
+   "bones": {
+    "door": {
+     "rotation": [
+      0,
+      -110,
+      0
+     ]
+    }
+   },
+   "loop": true
+  },
+  "close": {
+   "bones": {
+    "door": {
+     "rotation": {
+      "0.0": [
+       0,
+       -110,
+       0
+      ],
+      "0.6": {
+       "vector": [
+        0,
+        0,
+        0
+       ],
+       "easing": "easeInQuad"
+      }
+     }
+    }
+   },
+   "loop": "hold_on_last_frame",
+   "animation_length": 0.6
+  },
+  "closed": {
+   "bones": {
+    "door": {
+     "rotation": [
+      0,
+      0,
+      0
+     ]
+    }
+   },
+   "loop": true
+  },
+  "hum": {
+   "bones": {
+    "panel": {
+     "scale": {
+      "0.0": [
+       1,
+       1,
+       1
+      ],
+      "1.0": [
+       1,
+       1.04,
+       1
+      ],
+      "2.0": [
+       1,
+       1,
+       1
+      ]
+     }
+    },
+    "tubes": {
+     "scale": {
+      "0.0": [
+       1,
+       1,
+       1
+      ],
+      "0.5": [
+       1.25,
+       1,
+       1.25
+      ],
+      "1.0": [
+       1,
+       1,
+       1
+      ],
+      "1.5": [
+       1.25,
+       1,
+       1.25
+      ],
+      "2.0": [
+       1,
+       1,
+       1
+      ]
+     }
+    }
+   },
+   "loop": true,
+   "animation_length": 2.0
+  }
+ }
+}

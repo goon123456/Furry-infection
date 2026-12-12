@@ -79,9 +79,37 @@ All sounds have subtitles.
 
 ## Cures
 
-* **Antiserum** (shapeless): Glass Bottle + Golden Carrot + Sugar + any creature drop (an infection sample). It cures any infection below 100% and gives **3 minutes of immunity**.
-* **Purified Antiserum** (shaped): Antiserum in the middle, a Golden Apple on each side, a Diamond above and below.
-  It turns a transformed player back into a human.
+* **Antiserum Base** (shapeless): Glass Bottle + Golden Carrot + Sugar + any creature drop (an infection sample).
+  Spin it in a **Centrifuge** to get **Antiserum**, which cures any infection below 100% and gives **3 minutes of immunity**.
+* **Purified Antiserum Base** (shaped): Antiserum in the middle, a Golden Apple on each side, a Diamond above and below.
+  The centrifuge turns it into **Purified Antiserum**, which turns a transformed player back into a human.
+
+## The lab
+
+![Lab equipment](docs/lab.png)
+
+All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
+
+* **Trap Darts** (iron nugget, poisonous potato, feather → 4) knock things out. Fire them from the **Dart Pistol**
+  (darts in your offhand or inventory) or from a **Dispenser**. A player goes down after 3 darts; a creature needs
+  2 to 5 depending on its health. Wait too long between hits and the count starts over.
+* **Knocked Out**: you can't move, attack, use items or break blocks. Creatures go limp.
+* **Cage**: use it on a knocked-out creature or player to lock them in. Put a **Lead** on the cage to drag it around.
+  Whoever is inside can't get out alone; someone else has to open it (empty hand, or hit it three times).
+* **Cryo Chamber** (2 blocks tall): open it, then right-click it while you're dragging a full cage, and the captive is
+  frozen inside. The cage and lead come back to you. Right-click again to open the door and release them. Use an
+  **empty Syringe** on an occupied chamber to draw serum of the captive's strain (every 30 seconds). A frozen player
+  is held in place until someone lets them out.
+* **Centrifuge**: right-click to load up to 4 items, empty hand to spin, empty hand again to take the results out
+  (sneak to take items out without spinning). It turns creature drops into **Serum Vials** of that strain and antiserum
+  bases into antiserum.
+* **Syringe**: fill it from a Serum Vial, Antiserum or Purified Antiserum held in your other hand. Use it on someone to
+  inject them, or sneak-use to inject yourself:
+  * strain serum on yourself, or on a knocked-out, caged or frozen player: instant transformation
+  * strain serum on a player who is still fighting: +40% infection
+  * strain serum on a villager or a beast of another strain: converts it
+  * antiserum works like drinking it
+* **Vials** (glass panes → 3 Empty Vials) and the **Vial Rack** (holds 6 vials, right-click to add, empty hand to take).
 
 ## Commands and game rules
 
@@ -106,7 +134,8 @@ You need Java 21.
 ```
 
 The mod jar ends up in `build/libs/latex-outbreak-<version>.jar`. Put it in the `mods` folder of a
-[NeoForge](https://neoforged.net/) 21.1 install (Minecraft 1.21.1). It has no other dependencies.
+[NeoForge](https://neoforged.net/) 21.1 install (Minecraft 1.21.1), together with
+[GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4.9.6 or newer for NeoForge 1.21.1.
 
 To test in a development client: `./gradlew runClient` (or `./gradlew runServer` for a dedicated server).
 
@@ -121,6 +150,9 @@ All creature shapes, colors and textures come from `tools/gen_assets.py`. It wri
 ```bash
 python3 tools/gen_assets.py
 ```
+
+The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
+the same way. You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.

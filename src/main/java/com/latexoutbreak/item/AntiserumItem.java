@@ -35,14 +35,7 @@ public class AntiserumItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level world, LivingEntity user) {
         if (user instanceof ServerPlayer player) {
             CriteriaTriggers.CONSUME_ITEM.trigger(player, stack);
-            InfectionData data = Infection.get(player);
-            if (data.transformed() && !purified) {
-                player.displayClientMessage(Component.translatable("message.latexoutbreak.antiserum_too_weak").withStyle(ChatFormatting.RED), true);
-            } else {
-                Infection.cure(player);
-                player.displayClientMessage(Component.translatable(data.transformed()
-                        ? "message.latexoutbreak.purified" : "message.latexoutbreak.cured").withStyle(ChatFormatting.GREEN), true);
-            }
+            apply(player, purified);
         }
         if (user instanceof Player player && !player.getAbilities().instabuild) {
             stack.shrink(1);
@@ -52,6 +45,19 @@ public class AntiserumItem extends Item {
             }
         }
         return stack;
+    }
+
+    /** Cures a player. Regular antiserum can't undo a full transformation. Returns whether it worked. */
+    public static boolean apply(ServerPlayer player, boolean purified) {
+        InfectionData data = Infection.get(player);
+        if (data.transformed() && !purified) {
+            player.displayClientMessage(Component.translatable("message.latexoutbreak.antiserum_too_weak").withStyle(ChatFormatting.RED), true);
+            return false;
+        }
+        Infection.cure(player);
+        player.displayClientMessage(Component.translatable(data.transformed()
+                ? "message.latexoutbreak.purified" : "message.latexoutbreak.cured").withStyle(ChatFormatting.GREEN), true);
+        return true;
     }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 32; }

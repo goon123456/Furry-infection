@@ -42,10 +42,14 @@ repositories {
     maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
 }
 
+dependencies {
+    implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+}
+
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
     var replaceProperties = [
             minecraft_version: minecraft_version, neo_version: neo_version,
-            mod_id: mod_id, mod_version: mod_version
+            mod_id: mod_id, mod_version: mod_version, geckolib_version: geckolib_version
     ]
     inputs.properties replaceProperties
     expand replaceProperties

@@ -60,7 +60,10 @@ public final class ModItems {
             CreativeModeTab.builder()
                     .icon(() -> new ItemStack(DARK_GOO.get()))
                     .title(Component.translatable("itemGroup.latexoutbreak.main"))
-                    .displayItems((ctx, entries) -> GROUP_ITEMS.forEach(i -> entries.accept(i.get())))
+                    .displayItems((ctx, entries) -> {
+                        GROUP_ITEMS.forEach(i -> entries.accept(i.get()));
+                        com.latexoutbreak.lab.LabRegistry.addToTab(entries);
+                    })
                     .build());
 
     private static DeferredItem<Item> register(String name, Supplier<Item> item) {

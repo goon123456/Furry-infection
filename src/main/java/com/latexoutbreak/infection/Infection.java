@@ -319,6 +319,18 @@ public final class Infection {
         player.serverLevel().sendParticles(particleFor(strain), player.getX(), player.getEyeY(), player.getZ(), 8, 0.3, 0.2, 0.3, 0.02);
     }
 
+    /** Turns a mob (a villager, or a beast of another strain) into a beast of the given strain. */
+    public static Mob convert(Mob mob, Strain strain) {
+        Mob beast = mob.convertTo(beastFor(strain), false);
+        if (beast == null) return null;
+        beast.setHealth(beast.getMaxHealth());
+        if (mob.level() instanceof ServerLevel world) {
+            world.playSound(null, beast.blockPosition(), ModSounds.TRANSFORM.get(), SoundSource.HOSTILE, 1f, 1.1f);
+            world.sendParticles(particleFor(strain), beast.getX(), beast.getY(0.5), beast.getZ(), 40, 0.3, 0.6, 0.3, 0.05);
+        }
+        return beast;
+    }
+
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
         var bus = NeoForge.EVENT_BUS;
@@ -368,14 +380,7 @@ public final class Infection {
             if (!villager.level().getGameRules().getBoolean(LatexOutbreak.DO_LATEX_INFECTION)) return;
             Strain strain = strainOf(e.getSource().getEntity());
             if (strain == Strain.NONE) return;
-            Mob beast = villager.convertTo(beastFor(strain), false);
-            if (beast == null) return;
-            beast.setHealth(beast.getMaxHealth());
-            if (villager.level() instanceof ServerLevel world) {
-                world.playSound(null, beast.blockPosition(), ModSounds.TRANSFORM.get(), SoundSource.HOSTILE, 1f, 1.1f);
-                world.sendParticles(particleFor(strain), beast.getX(), beast.getY(0.5), beast.getZ(), 40, 0.3, 0.6, 0.3, 0.05);
-            }
-            e.setCanceled(true);
+            if (convert(villager, strain) != null) e.setCanceled(true);
         });
     }
 
