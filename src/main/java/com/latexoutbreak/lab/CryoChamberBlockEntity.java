@@ -59,6 +59,7 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
     // client-side
     @Nullable private Boolean shownOpen;
     @Nullable private Entity renderMob;
+    private int openTicks = 99;
 
     public CryoChamberBlockEntity(BlockPos pos, BlockState state) {
         super(LabRegistry.CRYO_CHAMBER_BE.get(), pos, state);
@@ -68,12 +69,17 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
     public boolean isOccupied() { return mob != null || player != null; }
     public Direction facing() { return getBlockState().getValue(CryoChamberBlock.FACING); }
 
-    private Vec3 center() {
-        return Vec3.atBottomCenterOf(worldPosition).add(0, 3.0 / 16.0, 0);
+    /** Bottom centre of the 2x2 footprint, standing on the pod floor. */
+    public Vec3 center() {
+        Direction f = facing();
+        Vec3 off = Vec3.atLowerCornerOf(CryoChamberBlock.left(f).getNormal())
+                .add(Vec3.atLowerCornerOf(CryoChamberBlock.back(f).getNormal())).scale(0.5);
+        return Vec3.atBottomCenterOf(worldPosition).add(off).add(0, 4.0 / 16.0, 0);
     }
 
     private Vec3 inFront() {
-        return center().add(Vec3.atLowerCornerOf(facing().getNormal()).scale(1.1));
+        Vec3 c = center();
+        return new Vec3(c.x, worldPosition.getY(), c.z).add(Vec3.atLowerCornerOf(facing().getNormal()).scale(1.7));
     }
 
     // ---- interaction ---------------------------------------------------------------------------
@@ -197,14 +203,65 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     private void setOpen(boolean open) {
-        BlockState state = getBlockState().setValue(CryoChamberBlock.OPEN, open);
-        level.setBlock(worldPosition, state, Block.UPDATE_ALL);
-        BlockPos up = worldPosition.above();
-        if (level.getBlockState(up).is(state.getBlock())) {
-            level.setBlock(up, level.getBlockState(up).setValue(CryoChamberBlock.OPEN, open), Block.UPDATE_ALL);
+        Block block = getBlockState().getBlock();
+        for (BlockPos p : CryoChamberBlock.parts(worldPosition, facing())) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(block) && s.getValue(CryoChamberBlock.OPEN) != open) level.setBlock(p, s.setValue(CryoChamberBlock.OPEN, open), Block.UPDATE_ALL);
         }
-        level.playSound(null, worldPosition, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.8f);
-        level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.4f, open ? 1.4f : 1.0f);
+        Vec3 c = center();
+        level.playSound(null, c.x, c.y + 1, c.z, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 1f, 0.7f);
+        level.playSound(null, c.x, c.y + 1, c.z, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.5f, open ? 1.3f : 0.9f);
+        if (open) level.playSound(null, c.x, c.y + 2, c.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.7f, 0.5f);
+    }
+
+    /** A filled syringe used on the pod injects whoever is frozen inside. */
+    public void injectOccupant(Player user, ItemStack syringe) {
+        SyringeContents dose = SyringeItem.contents(syringe);
+        boolean worked = false;
+        if (player != null && level instanceof ServerLevel server) {
+            ServerPlayer p = server.getServer().getPlayerList().getPlayer(player);
+            if (p != null) {
+                worked = switch (dose.kind()) {
+                    case STRAIN -> { Infection.transform(p, dose.strain()); yield true; }
+                    case ANTISERUM, PURIFIED -> com.latexoutbreak.item.AntiserumItem.apply(p, dose.kind() == SyringeContents.Kind.PURIFIED);
+                    case EMPTY -> false;
+                };
+            }
+        } else if (mob != null && dose.kind() == SyringeContents.Kind.STRAIN) {
+            worked = convertMob(dose.strain());
+        }
+        if (!worked) {
+            user.displayClientMessage(Component.translatable("message.latexoutbreak.syringe_no_effect").withStyle(ChatFormatting.GRAY), true);
+            return;
+        }
+        SyringeItem.setContents(syringe, SyringeContents.EMPTY);
+        Vec3 c = center();
+        level.playSound(null, c.x, c.y + 1, c.z, SoundEvents.HONEY_DRINK, SoundSource.BLOCKS, 0.8f, 1.4f);
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(new net.minecraft.core.particles.DustParticleOptions(
+                    Vec3.fromRGB24(dose.kind() == SyringeContents.Kind.STRAIN ? dose.strain().liquidColor() : 0xb0e0ff).toVector3f(), 1.5f),
+                    c.x, c.y + 1.2, c.z, 30, 0.4, 0.7, 0.4, 0.0);
+        }
+        changed();
+    }
+
+    /** Turns the frozen villager (or a beast of another strain) into a beast of this strain, still frozen. */
+    private boolean convertMob(Strain strain) {
+        if (!(level instanceof ServerLevel server)) return false;
+        Entity old = EntityType.create(mob, server).orElse(null);
+        boolean convertible = old instanceof net.minecraft.world.entity.npc.AbstractVillager
+                || (old instanceof LatexBeast beast && beast.strain() != strain);
+        if (!convertible) return false;
+        Entity beast = Infection.beastFor(strain).create(server);
+        if (beast == null) return false;
+        beast.moveTo(old.getX(), old.getY(), old.getZ(), old.getYRot(), 0f);
+        if (old.hasCustomName()) beast.setCustomName(old.getCustomName());
+        if (beast instanceof net.minecraft.world.entity.Mob m) m.setPersistenceRequired();
+        CompoundTag tag = new CompoundTag();
+        if (!beast.save(tag)) return false;
+        mob = tag;
+        level.playSound(null, worldPosition, com.latexoutbreak.ModSounds.TRANSFORM.get(), SoundSource.BLOCKS, 1f, 1f);
+        return true;
     }
 
     // ---- ticking: keep a frozen player in place ----------------------------------------------
@@ -257,6 +314,7 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
     @Override
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean("Synced", true);   // never empty: an empty update is ignored, so an emptied pod would never clear
         if (mob != null) tag.put("Mob", mob);
         if (player != null) tag.putUUID("Player", player);
         return tag;
@@ -288,7 +346,29 @@ public class CryoChamberBlockEntity extends BlockEntity implements GeoBlockEntit
     }
 
     public AABB renderBox() {
-        return new AABB(worldPosition).expandTowards(0, 1, 0).inflate(0.5);
+        Vec3 c = center();
+        return new AABB(c.x - 1.5, worldPosition.getY(), c.z - 1.5, c.x + 1.5, worldPosition.getY() + 3.5, c.z + 1.5);
+    }
+
+    /** Cold mist drifting inside an occupied pod, and steam pouring out while it opens. */
+    public void clientTick() {
+        if (level == null) return;
+        var rng = level.random;
+        Vec3 c = center();
+        if (isOccupied() && rng.nextInt(4) == 0) {
+            level.addParticle(ParticleTypes.SNOWFLAKE, c.x + (rng.nextDouble() - 0.5) * 1.4, c.y + rng.nextDouble() * 2.3,
+                    c.z + (rng.nextDouble() - 0.5) * 1.4, 0, -0.01, 0);
+        }
+        if (isOpen() && openTicks < 24) {
+            openTicks++;
+            if (openTicks % 3 == 0) {
+                Vec3 n = Vec3.atLowerCornerOf(facing().getNormal());
+                level.addParticle(ParticleTypes.CLOUD, c.x + n.x * 1.1 + (rng.nextDouble() - 0.5) * 1.4, c.y + 0.2 + rng.nextDouble() * 1.8,
+                        c.z + n.z * 1.1 + (rng.nextDouble() - 0.5) * 1.4, n.x * 0.04, -0.005, n.z * 0.04);
+            }
+        } else if (!isOpen()) {
+            openTicks = 0;
+        }
     }
 
     // ---- animation -----------------------------------------------------------------------------

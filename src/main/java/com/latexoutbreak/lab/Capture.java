@@ -109,6 +109,9 @@ public final class Capture {
         int darts = (now - s.lastHit() > SEDATION_WINDOW ? 0 : s.darts()) + 1;
         int needed = dartsNeeded(target);
         level.playSound(null, target.blockPosition(), SoundEvents.PLAYER_HURT_SWEET_BERRY_BUSH, SoundSource.NEUTRAL, 0.8f, 1.6f);
+        if (target instanceof net.minecraft.world.entity.npc.AbstractVillager villager && shooter instanceof Player p) {
+            VillagerReactions.darted(villager, p);
+        }
         if (darts >= needed) {
             target.setData(SEDATION, new Sedation(0, now));
             knockOut(target, target instanceof Player ? PLAYER_KNOCKOUT_TICKS : MOB_KNOCKOUT_TICKS);
@@ -154,6 +157,7 @@ public final class Capture {
 
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
+        VillagerReactions.init();
         var bus = NeoForge.EVENT_BUS;
 
         // Keep the synced "knocked out" flag in step with the effect.

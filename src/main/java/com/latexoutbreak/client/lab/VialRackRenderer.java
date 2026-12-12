@@ -27,8 +27,8 @@ public class VialRackRenderer implements BlockEntityRenderer<VialRackBlockEntity
             poseStack.pushPose();
             poseStack.translate(0.5, 0, 0.5);
             poseStack.mulPose(Axis.YP.rotationDegrees(180f - facing.toYRot()));
-            poseStack.translate((col - 1) * 0.25, 0.3, row == 0 ? -0.09 : 0.09);
-            poseStack.scale(0.5f, 0.5f, 0.5f);
+            poseStack.translate((col - 1) * 0.25, 0.194, row == 0 ? -0.09 : 0.09);
+            poseStack.scale(0.75f, 0.75f, 0.75f);
             Minecraft.getInstance().getItemRenderer().renderStatic(stack, ItemDisplayContext.GROUND, light, overlay,
                     poseStack, buffers, rack.getLevel(), (int) rack.getBlockPos().asLong() + i);
             poseStack.popPose();

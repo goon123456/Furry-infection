@@ -94,12 +94,20 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
   (darts in your offhand or inventory) or from a **Dispenser**. A player goes down after 3 darts; a creature needs
   2 to 5 depending on its health. Wait too long between hits and the count starts over.
 * **Knocked Out**: you can't move, attack, use items or break blocks. Creatures go limp.
+* **Kidnapping villagers** works the same way as creatures: dart them, cage them, drag them to a pod. Villagers
+  aren't stupid, though: they run from anyone holding a Dart Pistol, remember who darted them, and every iron golem
+  nearby goes after the shooter.
 * **Cage**: use it on a knocked-out creature or player to lock them in. Put a **Lead** on the cage to drag it around.
   Whoever is inside can't get out alone; someone else has to open it (empty hand, or hit it three times).
-* **Cryo Chamber** (2 blocks tall): open it, then right-click it while you're dragging a full cage, and the captive is
-  frozen inside. The cage and lead come back to you. Right-click again to open the door and release them. Use an
-  **empty Syringe** on an occupied chamber to draw serum of the captive's strain (every 30 seconds). A frozen player
-  is held in place until someone lets them out.
+* **Cryo Chamber**: a big pod, 2 blocks wide, 2 deep and 3 tall (it needs that much free space to place). Right-click
+  to open it: the glass front slides up into the top in segments, venting steam. Right-click it while you're dragging
+  a full cage and the captive is frozen inside, standing in the middle of the pod. The cage and lead come back to you.
+  Right-click again to open it and let them out. With the pod occupied:
+  * an **empty Syringe** draws serum of the captive's strain (every 30 seconds)
+  * a **filled Syringe** injects whoever is inside: a frozen villager (or a beast of another strain) turns into that
+    creature right there in the pod, and a frozen player transforms (or is cured by antiserum)
+
+  A frozen player is held in place until someone lets them out.
 * **Centrifuge**: right-click to load up to 4 items, empty hand to spin, empty hand again to take the results out
   (sneak to take items out without spinning). It turns creature drops into **Serum Vials** of that strain and antiserum
   bases into antiserum.

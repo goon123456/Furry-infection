@@ -12,11 +12,11 @@
       ],
       "0.4": {
        "vector": [
-        -75,
+        -80,
         0,
         0
        ],
-       "easing": "easeOutQuad"
+       "easing": "easeOutBack"
       }
      }
     }
@@ -28,7 +28,7 @@
    "bones": {
     "lid": {
      "rotation": [
-      -75,
+      -80,
       0,
       0
      ]
@@ -41,7 +41,7 @@
     "lid": {
      "rotation": {
       "0.0": [
-       -75,
+       -80,
        0,
        0
       ],

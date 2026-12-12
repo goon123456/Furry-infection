@@ -1,8 +1,9 @@
 {
   "textures": {
     "glass": "latexoutbreak:item/vial_glass",
-    "cork": "latexoutbreak:item/vial_cork",
+    "cap": "latexoutbreak:item/vial_cap",
     "liquid": "latexoutbreak:item/vial_liquid",
+    "label": "latexoutbreak:item/vial_label",
     "particle": "latexoutbreak:item/vial_glass"
   },
   "elements": [
@@ -10,135 +11,95 @@
       "from": [
         7,
         1,
-        7
+        6.5
       ],
       "to": [
         9,
         10,
-        9
+        9.5
       ],
       "faces": {
         "north": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "south": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "east": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "west": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "up": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "down": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         }
       }
     },
     {
       "from": [
         6.5,
-        0,
-        6.5
+        1,
+        7
       ],
       "to": [
         9.5,
-        1,
-        9.5
+        10,
+        9
       ],
       "faces": {
         "north": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "south": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "east": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "west": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "up": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
         },
         "down": {
-          "texture": "#glass",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#glass"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        7
+      ],
+      "to": [
+        9,
+        1,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glass"
+        },
+        "south": {
+          "texture": "#glass"
+        },
+        "east": {
+          "texture": "#glass"
+        },
+        "west": {
+          "texture": "#glass"
+        },
+        "up": {
+          "texture": "#glass"
+        },
+        "down": {
+          "texture": "#glass"
         }
       }
     },
@@ -150,63 +111,59 @@
       ],
       "to": [
         9.25,
-        12,
+        11.5,
         9.25
       ],
       "faces": {
         "north": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
         },
         "south": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
         },
         "east": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
         },
         "west": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
         },
         "up": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
         },
         "down": {
-          "texture": "#cork",
-          "uv": [
-            0,
-            0,
-            4,
-            4
-          ]
+          "texture": "#cap"
+        }
+      }
+    },
+    {
+      "from": [
+        7.25,
+        11.5,
+        7.25
+      ],
+      "to": [
+        8.75,
+        12,
+        8.75
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cap"
+        },
+        "south": {
+          "texture": "#cap"
+        },
+        "east": {
+          "texture": "#cap"
+        },
+        "west": {
+          "texture": "#cap"
+        },
+        "up": {
+          "texture": "#cap"
+        },
+        "down": {
+          "texture": "#cap"
         }
       }
     }

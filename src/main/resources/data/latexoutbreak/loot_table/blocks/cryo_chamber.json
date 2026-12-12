@@ -17,7 +17,9 @@
           "condition": "minecraft:block_state_property",
           "block": "latexoutbreak:cryo_chamber",
           "properties": {
-            "half": "lower"
+            "part_x": "0",
+            "part_y": "0",
+            "part_z": "0"
           }
         }
       ]
