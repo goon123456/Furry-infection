@@ -29,6 +29,8 @@ public class AlarmBlockEntity extends BlockEntity {
     private static final int SENSE = 12;
     private static final int CALM = 200;
     private int quiet;
+    /** Held on by a security console in lockdown. */
+    private boolean forced;
     private int ticks;
     /** Red lights found when the alarm went off (rescanned every few seconds while it sounds). */
     private List<BlockPos> lights = List.of();
@@ -40,8 +42,16 @@ public class AlarmBlockEntity extends BlockEntity {
     public static void serverTick(Level level, BlockPos pos, BlockState state, AlarmBlockEntity alarm) {
         alarm.ticks++;
         boolean active = state.getValue(AlarmBlock.ACTIVE);
+        if (state.getValue(com.latexoutbreak.power.PowerConsumer.OFFLINE)) {
+            // no power, no siren
+            if (active) {
+                alarm.stop(level);
+                level.setBlock(pos, state.setValue(AlarmBlock.ACTIVE, false), Block.UPDATE_ALL);
+            }
+            return;
+        }
         if (alarm.ticks % 10 == 0) {
-            boolean intruder = !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(SENSE),
+            boolean intruder = alarm.forced || !level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(SENSE),
                     e -> e.isAlive() && (e instanceof LatexBeast || e instanceof Player p && !p.isSpectator() && Infection.isTransformed(p))).isEmpty();
             if (intruder) {
                 alarm.quiet = 0;
@@ -79,18 +89,25 @@ public class AlarmBlockEntity extends BlockEntity {
         }
     }
 
+    /** A security console holds the alarm on (or lets it go: it calms down at its next check if nobody's around). */
+    public void setForced(boolean forced) {
+        if (this.forced && !forced) quiet = CALM;
+        this.forced = forced;
+    }
+
     void stop(Level level) {
         Lockdown.stop(level, worldPosition);
         flash(level, true);
         // Lights go back to what redstone says.
         forRedLights(level, (p, s) -> {
-            boolean lit = !level.hasNeighborSignal(p);
+            boolean lit = !level.hasNeighborSignal(p) && com.latexoutbreak.power.Power.isPowered(level, p);
             if (s.getValue(LabLightBlock.LIT) != lit) level.setBlock(p, s.setValue(LabLightBlock.LIT, lit), Block.UPDATE_CLIENTS);
         });
     }
 
     private void flash(Level level, boolean on) {
         forRedLights(level, (p, s) -> {
+            if (!com.latexoutbreak.power.Power.isPowered(level, p)) return;
             if (s.getValue(LabLightBlock.LIT) != on) level.setBlock(p, s.setValue(LabLightBlock.LIT, on), Block.UPDATE_CLIENTS);
         });
     }

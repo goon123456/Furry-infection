@@ -32,6 +32,9 @@ public class LatexOutbreak {
     /** Whether beasts drip goo puddles and puddles slowly spread. */
     public static final GameRules.Key<GameRules.BooleanValue> DO_GOO_SPREAD =
             GameRules.register("doGooSpread", GameRules.Category.UPDATES, GameRules.BooleanValue.create(true));
+    /** Whether goo creatures sometimes wreck generators and trip breakers. */
+    public static final GameRules.Key<GameRules.BooleanValue> DO_GOO_SABOTAGE =
+            GameRules.register("doGooSabotage", GameRules.Category.MOBS, GameRules.BooleanValue.create(true));
 
     public static ResourceLocation id(String path) {
         return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
@@ -58,6 +61,7 @@ public class LatexOutbreak {
         com.latexoutbreak.facility.VentCrawl.init();
         com.latexoutbreak.security.SecurityRegistry.init(modBus);
         com.latexoutbreak.gas.GasRegistry.init(modBus);
+        com.latexoutbreak.power.PowerRegistry.init(modBus);
         Balance.init();
         modBus.addListener(LatexOutbreak::registerPayloads);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> LatexCommand.register(e.getDispatcher()));
@@ -65,7 +69,7 @@ public class LatexOutbreak {
     }
 
     private static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("4");
+        PayloadRegistrar registrar = event.registrar("5");
         registrar.playToClient(InfectionSyncPayload.ID, InfectionSyncPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> clientSyncHandler.accept(payload)));
         registrar.playToClient(com.latexoutbreak.network.BeastActionPayload.ID, com.latexoutbreak.network.BeastActionPayload.CODEC,
@@ -78,6 +82,12 @@ public class LatexOutbreak {
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) com.latexoutbreak.security.KeypadBlock.submit(player, payload.pos(), payload.code());
                 }));
+        registrar.playToServer(com.latexoutbreak.network.ConsoleActionPayload.ID, com.latexoutbreak.network.ConsoleActionPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) com.latexoutbreak.security.ConsoleBlock.handleAction(player, payload.pos(), payload.action());
+                }));
+        registrar.playToClient(com.latexoutbreak.network.ConsoleStatusPayload.ID, com.latexoutbreak.network.ConsoleStatusPayload.CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> com.latexoutbreak.network.ConsoleStatusPayload.handler.accept(payload)));
         registrar.playToServer(CallPayload.ID, CallPayload.CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) Infection.call(player);

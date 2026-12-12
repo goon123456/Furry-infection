@@ -42,6 +42,8 @@ public final class SecurityRegistry {
             () -> new MonitorBlock(device().lightLevel(s -> 5)));
     public static final DeferredBlock<AlarmBlock> LOCKDOWN_ALARM = block("lockdown_alarm",
             () -> new AlarmBlock(device().lightLevel(AlarmBlock::light)));
+    public static final DeferredBlock<ConsoleBlock> SECURITY_CONSOLE = block("security_console",
+            () -> new ConsoleBlock(device().lightLevel(s -> s.getValue(ConsoleBlock.OFFLINE) ? 0 : 6)));
 
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KeypadBlockEntity>> KEYPAD_BE = BLOCK_ENTITIES.register("keypad",
@@ -52,6 +54,10 @@ public final class SecurityRegistry {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlarmBlockEntity>> ALARM_BE = BLOCK_ENTITIES.register("lockdown_alarm",
             () -> BlockEntityType.Builder.of(AlarmBlockEntity::new, LOCKDOWN_ALARM.get()).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConsoleBlockEntity>> CONSOLE_BE = BLOCK_ENTITIES.register("security_console",
+            () -> BlockEntityType.Builder.of(ConsoleBlockEntity::new, SECURITY_CONSOLE.get()).build(null));
 
     private static BlockBehaviour.Properties device() {
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL).noOcclusion()

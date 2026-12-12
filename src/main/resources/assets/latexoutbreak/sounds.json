@@ -436,5 +436,53 @@
       "latexoutbreak:door/rattle"
     ],
     "subtitle": "subtitles.latexoutbreak.door.rattle"
+  },
+  "power.hum": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:power/hum",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.hum"
+  },
+  "power.start": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:power/start",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.start"
+  },
+  "power.down": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:power/down",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.down"
+  },
+  "power.up": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:power/up",
+        "attenuation_distance": 24
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.up"
+  },
+  "power.switch": {
+    "sounds": [
+      "latexoutbreak:power/switch"
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.switch"
+  },
+  "power.spark": {
+    "sounds": [
+      "latexoutbreak:power/spark"
+    ],
+    "subtitle": "subtitles.latexoutbreak.power.spark"
   }
 }

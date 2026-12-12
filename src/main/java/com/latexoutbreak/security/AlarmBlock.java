@@ -29,7 +29,7 @@ import java.util.Map;
  * red lab lights around it, gives out a redstone signal, and slams and locks every door within 16 blocks. Only a Red
  * keycard opens a locked door. It goes quiet 10 seconds after the last creature leaves.
  */
-public class AlarmBlock extends BaseEntityBlock {
+public class AlarmBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final MapCodec<AlarmBlock> CODEC = simpleCodec(AlarmBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty ACTIVE = BooleanProperty.create("active");
@@ -46,14 +46,14 @@ public class AlarmBlock extends BaseEntityBlock {
 
     public AlarmBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(ACTIVE, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.DOWN).setValue(ACTIVE, false).setValue(OFFLINE, false));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, ACTIVE);
+        builder.add(FACING, ACTIVE, OFFLINE);
     }
 
     @Override

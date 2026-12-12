@@ -417,11 +417,17 @@ def security_blocks():
     icon("security_camera", draw_camera)
     # monitor
     write("monitor_screen", monitor_tex())
-    device_model("security_monitor", {"case": t("block/security_device"), "screen": t("block/monitor_screen"),
-                                      "particle": t("block/security_device")},
-                 [el([3, 0, 6], [13, 1, 13], faces("#case")), el([7, 1, 9], [9, 3, 11], faces("#case")),
-                  el([1, 3, 7], [15, 14, 11], faces("#case", north={"texture": "#screen", "uv": [0, 0, 16, 16]}))])
-    states("security_monitor", {f"facing={d}": rot({"model": t("block/security_monitor")}, r) for d, r in HORIZONTAL.items()})
+    dead = Canvas(seed=431)
+    dead.noisy(0, 0, 16, 16, (14, 16, 20), 3)
+    write("monitor_screen_off", dead)
+    for suffix in ("", "_off"):
+        device_model(f"security_monitor{suffix}", {"case": t("block/security_device"), "screen": t(f"block/monitor_screen{suffix}"),
+                                                   "particle": t("block/security_device")},
+                     [el([3, 0, 6], [13, 1, 13], faces("#case")), el([7, 1, 9], [9, 3, 11], faces("#case")),
+                      el([1, 3, 7], [15, 14, 11], faces("#case", north={"texture": "#screen", "uv": [0, 0, 16, 16]}))])
+    # without power (facility power, gen_power.py) the screen goes dark
+    states("security_monitor", {f"facing={d},offline={o}": rot({"model": t(f"block/security_monitor{'_off' if o == 'true' else ''}")}, r)
+                                for d, r in HORIZONTAL.items() for o in ("true", "false")})
     item_model("security_monitor", {"parent": t("block/security_monitor")})
     # lockdown alarm (drawn hanging from a ceiling)
     write("alarm_dome", alarm_tex(0))

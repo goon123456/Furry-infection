@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Swipe a keycard with enough clearance and it sends a 2 second redstone pulse. Locks anything you wire it to. */
-public class CardReaderBlock extends WallDeviceBlock {
+public class CardReaderBlock extends WallDeviceBlock implements com.latexoutbreak.power.PowerConsumer {
     public CardReaderBlock(Properties properties) {
         super(Block.box(4, 2, 13, 12, 14, 16), properties, CardReaderBlock::new);
         registerDefaultState(defaultBlockState().setValue(SecureAccess.CLEARANCE, 1));
@@ -31,6 +31,10 @@ public class CardReaderBlock extends WallDeviceBlock {
                                               InteractionHand hand, BlockHitResult hit) {
         if (Clearance.level(stack) == 0) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
+        if (!com.latexoutbreak.power.Power.isPowered(level, pos)) {
+            com.latexoutbreak.power.Power.deny(level, pos, player);
+            return ItemInteractionResult.CONSUME;
+        }
         SecureAccess.Result r = SecureAccess.useCard(level, pos, state, player, stack,
                 c -> level.setBlock(pos, level.getBlockState(pos).setValue(SecureAccess.CLEARANCE, c), Block.UPDATE_ALL));
         if (r == SecureAccess.Result.OPEN && !state.getValue(POWERED)) pulse(level, pos, level.getBlockState(pos), 40);

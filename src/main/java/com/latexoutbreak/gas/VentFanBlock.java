@@ -27,7 +27,7 @@ import org.jetbrains.annotations.Nullable;
  * Vent Fan: blows goo gas the way it faces, up to 8 blocks, and lets gas pass through itself. Use it to clear a room
  * through the vents, or to flood one. A redstone signal switches it off.
  */
-public class VentFanBlock extends BaseEntityBlock {
+public class VentFanBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final MapCodec<VentFanBlock> CODEC = simpleCodec(VentFanBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
@@ -35,14 +35,14 @@ public class VentFanBlock extends BaseEntityBlock {
 
     public VentFanBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(POWERED, false).setValue(OFFLINE, false));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, POWERED);
+        builder.add(FACING, POWERED, OFFLINE);
     }
 
     /** Faces away from the player, so it blows where you're looking. */

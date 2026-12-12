@@ -30,7 +30,7 @@ import java.util.Map;
  * while goo creatures are burned by the spray and slowed. Put two doors around a room with sprayers in it and you
  * have an airlock. A redstone signal switches it off.
  */
-public class DeconSprayerBlock extends BaseEntityBlock {
+public class DeconSprayerBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final MapCodec<DeconSprayerBlock> CODEC = simpleCodec(DeconSprayerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;

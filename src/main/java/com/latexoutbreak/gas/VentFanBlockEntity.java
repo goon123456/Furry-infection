@@ -20,7 +20,7 @@ public class VentFanBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VentFanBlockEntity fan) {
-        if (state.getValue(VentFanBlock.POWERED)) return;
+        if (state.getValue(VentFanBlock.POWERED) || state.getValue(VentFanBlock.OFFLINE)) return;
         Direction d = state.getValue(VentFanBlock.FACING);
         Vec3 dir = Vec3.atLowerCornerOf(d.getNormal());
         // from 2 blocks behind the fan to REACH blocks in front of it
@@ -33,7 +33,7 @@ public class VentFanBlockEntity extends BlockEntity {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, VentFanBlockEntity fan) {
-        fan.speed = Mth.approach(fan.speed, state.getValue(VentFanBlock.POWERED) ? 0f : 1f, 0.03f);
+        fan.speed = Mth.approach(fan.speed, state.getValue(VentFanBlock.POWERED) || state.getValue(VentFanBlock.OFFLINE) ? 0f : 1f, 0.03f);
         fan.previousAngle = fan.angle;
         fan.angle = fan.angle + fan.speed * 45f;
         if (fan.angle >= 360f) {

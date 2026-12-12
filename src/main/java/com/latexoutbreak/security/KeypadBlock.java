@@ -24,7 +24,7 @@ import java.util.function.BiConsumer;
  * redstone pulse. Three wrong codes in a row lock it for 10 seconds. Whoever placed it (or a creative player) clears
  * the code by sneak-using it with an empty hand.
  */
-public class KeypadBlock extends WallDeviceBlock {
+public class KeypadBlock extends WallDeviceBlock implements com.latexoutbreak.power.PowerConsumer {
     /** Set by the client: opens the code screen (pos, whether a code is set). */
     public static BiConsumer<BlockPos, Boolean> openScreen = (p, b) -> { };
 
@@ -63,6 +63,10 @@ public class KeypadBlock extends WallDeviceBlock {
         if (!code.matches("\\d{4}") || player.distanceToSqr(pos.getCenter()) > 64) return;
         BlockState state = level.getBlockState(pos);
         if (!(state.getBlock() instanceof KeypadBlock block) || !(level.getBlockEntity(pos) instanceof KeypadBlockEntity keypad)) return;
+        if (!com.latexoutbreak.power.Power.isPowered(level, pos)) {
+            com.latexoutbreak.power.Power.deny(level, pos, player);
+            return;
+        }
         if (keypad.lockedOut(level)) {
             SecureAccess.deny(level, pos, player, Component.translatable("message.latexoutbreak.keypad_locked"));
             return;

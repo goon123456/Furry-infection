@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,enabled=true,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_on_live"
+    },
+    "facing=north,enabled=true,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_on_dead"
+    },
+    "facing=north,enabled=false,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_off_live"
+    },
+    "facing=north,enabled=false,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_off_dead"
+    },
+    "facing=east,enabled=true,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_on_live",
+      "y": 90
+    },
+    "facing=east,enabled=true,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_on_dead",
+      "y": 90
+    },
+    "facing=east,enabled=false,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_off_live",
+      "y": 90
+    },
+    "facing=east,enabled=false,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_off_dead",
+      "y": 90
+    },
+    "facing=south,enabled=true,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_on_live",
+      "y": 180
+    },
+    "facing=south,enabled=true,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_on_dead",
+      "y": 180
+    },
+    "facing=south,enabled=false,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_off_live",
+      "y": 180
+    },
+    "facing=south,enabled=false,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_off_dead",
+      "y": 180
+    },
+    "facing=west,enabled=true,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_on_live",
+      "y": 270
+    },
+    "facing=west,enabled=true,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_on_dead",
+      "y": 270
+    },
+    "facing=west,enabled=false,powered=true": {
+      "model": "latexoutbreak:block/breaker_box_off_live",
+      "y": 270
+    },
+    "facing=west,enabled=false,powered=false": {
+      "model": "latexoutbreak:block/breaker_box_off_dead",
+      "y": 270
+    }
+  }
+}

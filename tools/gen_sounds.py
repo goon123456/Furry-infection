@@ -343,6 +343,11 @@ def sounds_json():
         far = d in ("alarm", "grind", "thud")
         events[f"door.{d}"] = dict(sounds=[{"name": ns + f"door/{d}", "attenuation_distance": 32} if far else ns + f"door/{d}"],
                                    subtitle=f"subtitles.latexoutbreak.door.{d}")
+    # facility power (tools/gen_power_sounds.py)
+    for d in ("hum", "start", "down", "up", "switch", "spark"):
+        far = d in ("hum", "start", "down", "up")
+        events[f"power.{d}"] = dict(sounds=[{"name": ns + f"power/{d}", "attenuation_distance": 24} if far else ns + f"power/{d}"],
+                                    subtitle=f"subtitles.latexoutbreak.power.{d}")
     with open(os.path.join(ASSETS, "sounds.json"), "w") as fh:
         json.dump(events, fh, indent=2)
 

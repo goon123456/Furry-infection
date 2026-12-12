@@ -20,7 +20,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /** Air Scrubber: sucks goo gas out of the air within 8 blocks. A redstone signal switches it off. */
-public class AirScrubberBlock extends BaseEntityBlock {
+public class AirScrubberBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final MapCodec<AirScrubberBlock> CODEC = simpleCodec(AirScrubberBlock::new);
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
     public static final int RANGE = 8;
@@ -28,14 +28,14 @@ public class AirScrubberBlock extends BaseEntityBlock {
 
     public AirScrubberBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(POWERED, false));
+        registerDefaultState(stateDefinition.any().setValue(POWERED, false).setValue(OFFLINE, false));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(POWERED);
+        builder.add(POWERED, OFFLINE);
     }
 
     @Override

@@ -39,6 +39,12 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_ALARM = register("door.alarm");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_GRIND = register("door.grind");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_RATTLE = register("door.rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_HUM = register("power.hum");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_START = register("power.start");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_DOWN = register("power.down");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_UP = register("power.up");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_SWITCH = register("power.switch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> POWER_SPARK = register("power.spark");
 
     static {
         for (Strain s : Strain.values()) {

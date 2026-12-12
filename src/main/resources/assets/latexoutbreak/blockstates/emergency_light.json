@@ -1,0 +1,54 @@
+{
+  "variants": {
+    "facing=down,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit"
+    },
+    "facing=down,lit=false": {
+      "model": "latexoutbreak:block/emergency_light"
+    },
+    "facing=up,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit",
+      "x": 180
+    },
+    "facing=up,lit=false": {
+      "model": "latexoutbreak:block/emergency_light",
+      "x": 180
+    },
+    "facing=north,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit",
+      "x": 270
+    },
+    "facing=north,lit=false": {
+      "model": "latexoutbreak:block/emergency_light",
+      "x": 270
+    },
+    "facing=south,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit",
+      "x": 90
+    },
+    "facing=south,lit=false": {
+      "model": "latexoutbreak:block/emergency_light",
+      "x": 90
+    },
+    "facing=west,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit",
+      "x": 90,
+      "y": 90
+    },
+    "facing=west,lit=false": {
+      "model": "latexoutbreak:block/emergency_light",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,lit=true": {
+      "model": "latexoutbreak:block/emergency_light_lit",
+      "x": 90,
+      "y": 270
+    },
+    "facing=east,lit=false": {
+      "model": "latexoutbreak:block/emergency_light",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

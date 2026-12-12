@@ -73,6 +73,7 @@ public final class ModItems {
                         com.latexoutbreak.facility.FacilityRegistry.addToTab(entries);
                         com.latexoutbreak.security.SecurityRegistry.addToTab(entries);
                         com.latexoutbreak.gas.GasRegistry.addToTab(entries);
+                        com.latexoutbreak.power.PowerRegistry.addToTab(entries);
                     })
                     .build());
 

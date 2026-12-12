@@ -27,7 +27,7 @@ public class AirScrubberBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, AirScrubberBlockEntity scrubber) {
-        if (state.getValue(AirScrubberBlock.POWERED) || level.getGameTime() % 5 != 0) return;
+        if (state.getValue(AirScrubberBlock.POWERED) || state.getValue(AirScrubberBlock.OFFLINE) || level.getGameTime() % 5 != 0) return;
         boolean working = false;
         for (GasCloud cloud : clouds(level, pos)) {
             double d = Math.sqrt(cloud.distanceToSqr(pos.getCenter()));
@@ -41,7 +41,7 @@ public class AirScrubberBlockEntity extends BlockEntity {
     }
 
     public static void clientTick(Level level, BlockPos pos, BlockState state, AirScrubberBlockEntity scrubber) {
-        boolean on = !state.getValue(AirScrubberBlock.POWERED);
+        boolean on = !state.getValue(AirScrubberBlock.POWERED) && !state.getValue(AirScrubberBlock.OFFLINE);
         scrubber.speed = Mth.approach(scrubber.speed, on ? 1f : 0f, 0.02f);
         scrubber.previousAngle = scrubber.angle;
         scrubber.angle += scrubber.speed * 40f;

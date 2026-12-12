@@ -183,6 +183,19 @@ public final class CameraView {
             }
         }
         var font = mc.font;
+        BlockPos cur = cameras.get(Math.min(index, cameras.size() - 1));
+        net.minecraft.world.level.block.state.BlockState cs = mc.level.getBlockState(cur);
+        if (cs.hasProperty(com.latexoutbreak.power.PowerConsumer.OFFLINE) && cs.getValue(com.latexoutbreak.power.PowerConsumer.OFFLINE)) {
+            // dead camera: snow and NO SIGNAL
+            g.fill(0, 0, w, h, 0xff101214);
+            var rnd = mc.level.random;
+            for (int i = 0; i < 2500; i++) {
+                int x = rnd.nextInt(w), y = rnd.nextInt(h);
+                int c = rnd.nextInt(160) + 40;
+                g.fill(x, y, x + 2, y + 1, 0xff000000 | c << 16 | c << 8 | c);
+            }
+            g.drawCenteredString(font, Component.translatable("hud.latexoutbreak.no_signal"), w / 2, h / 2 - 4, 0xffff5a50);
+        }
         g.drawString(font, Component.translatable("hud.latexoutbreak.camera", index + 1, cameras.size()), 12, 14, 0xffe8ecef);
         BlockPos p = cameras.get(Math.min(index, cameras.size() - 1));
         g.drawString(font, p.getX() + " " + p.getY() + " " + p.getZ(), 12, 26, 0xff9aa2ad);

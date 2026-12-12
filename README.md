@@ -290,6 +290,30 @@ a door right behind or next to one opens when it fires.
 
   The alarm calms down 10 seconds after the last intruder leaves (or dies).
 
+### Security Console and the Facility Linker
+
+![The security console's screen in normal mode and during a lockdown](docs/console.png)
+
+The **Security Console** (security monitor + 2 iron ingots + redstone block + comparator) is the facility's central
+computer. You hook things up to it with the **Facility Linker** (iron ingot + redstone + copper ingot + glass pane):
+
+1. Click the console with the linker to select it.
+2. Click doors, alarms, cameras, card readers, keypads, lights, breaker boxes or generators to link them. Click a linked
+   block again to unlink it. There's no range limit, as long as both are loaded. A console takes up to 64 links.
+3. Sneak-use the linker in the air to let go of the console.
+
+Using the console opens its screen: a live list of everything linked, with whether each door is open, closed or locked,
+whether each alarm is sounding, whether a camera can see intruders, and how the power is doing. It has three buttons:
+
+* **Lockdown**: every linked door slams shut and locks (no hands, no redstone, only a Red Keycard on secure doors),
+  linked card readers and keypads lock, and every linked alarm goes off and keeps going until the lockdown is lifted.
+* **Evacuate**: lifts any lockdown and throws every linked door open (and keeps them open, secure doors included).
+* **Normal**: back to normal. After an evacuation, secure doors close again.
+
+Anyone can read the console. Giving orders needs a keycard at the console's clearance somewhere in your inventory
+(green to start with; sneak-use a card on the console to raise it). The lockdown or evacuation keeps going while you're
+away and through a reload. The console needs power if it's on a breaker.
+
 ## Gas
 
 ![Goo gas filling a sealed room seen through a window and from above, the gas mask, and the gas props: pipes, a cracked tank, vent fan and air scrubber](docs/gas.png)
@@ -320,6 +344,43 @@ Gear:
   off.
 * **Vent Fan** (iron ingots, iron bars and redstone): faces the way you look when you place it and blows gas up to 8
   blocks in that direction. Gas passes through it. A redstone signal switches it off.
+
+## Facility power
+
+![The lab at night with the power on, then in a blackout with the emergency lights on; the console, generator and backup generator; a generator wrecked by a goo wolf; a camera feed with no power; the power room by day](docs/power.png)
+
+Power is optional: anything you haven't linked to a breaker always works, so older builds keep running. Once you link a
+block to a breaker, it only works while that breaker is live.
+
+* **Generator** (iron ingots, a furnace, 2 pistons and a redstone block): burns any furnace fuel. Use fuel on it to fill
+  the tank (it holds about 40 coal's worth); it burns faster the more devices it's powering. Use it with an empty hand to
+  read it, and sneak-use it to switch it on or off. It hums and puffs smoke while it runs.
+* **Breaker Box** (2 iron ingots + lever + redstone): one power zone, mounted on a wall. Link generators to it (select the
+  generator with the linker, then click the breaker), then link devices to the breaker (select the breaker, then click
+  the devices; up to 64 per breaker). Use it to throw its switch. A redstone signal cuts it off for as long as the signal lasts. The lamp shows green
+  when the zone is live.
+* **Backup Generator** (iron ingots, copper ingots and a redstone block): link it to a breaker like a generator. Its
+  battery charges while the mains are running, and when they fail (out of fuel, switched off or wrecked) it takes over
+  for up to 5 minutes (less if it's carrying several breakers).
+* **Emergency Light** (iron ingot + redstone torch + red stained glass pane, makes 2): link it to a breaker. It stays
+  dark while the zone has power and glows red during a blackout.
+
+What a blackout does to the blocks in a dead zone:
+
+| Block | Without power |
+|---|---|
+| Lab Lights | Go dark |
+| Lab doors and big doors | Freeze where they are; they won't open or close by hand, card or redstone. A secure door left open shuts once the power is back |
+| Card readers, keypads | Don't respond |
+| Cameras | Stop sweeping; the monitor shows NO SIGNAL for them |
+| Monitor, Security Console | Screen goes dark and won't turn on |
+| Lockdown Alarm | Silent |
+| Air Scrubber, Vent Fan, Decontamination Sprayer | Stop |
+
+Goo creatures are **bolder in the dark**: they move faster wherever it's dark. They also go after the power on their own:
+now and then an idle creature walks up to a generator (backup ones too) or a switched-on breaker box and claws at it. A generator breaks
+down (smoke and sparks; fix it with an iron ingot), and a breaker's switch flips off. Use `/gamerule doGooSabotage false`
+to stop this.
 
 ## The lab
 
@@ -371,6 +432,7 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
 
 /gamerule doLatexInfection false   # turn the infection off completely
 /gamerule doGooSpread false        # stop goo puddles and crystals spreading, growing and hatching
+/gamerule doGooSabotage false      # stop creatures wrecking generators and tripping breakers
 ```
 
 ## Config
@@ -416,7 +478,7 @@ python3 tools/gen_assets.py
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
-loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, and the security and gas blocks from `tools/gen_security.py` (run it after `gen_facility.py`). You can also open the generated files in Blockbench and edit them there.
+loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py` and the power blocks and console from `tools/gen_power.py` (run those two after `gen_facility.py`). You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.
@@ -432,5 +494,5 @@ processed sounds ship with the mod. The script's header lists which samples it e
 python3 tools/gen_sounds.py /path/to/samples
 ```
 
-You need numpy and ffmpeg (with libvorbis). The big door sounds need no samples: `python3 tools/gen_door_sounds.py`
-synthesizes them.
+You need numpy and ffmpeg (with libvorbis). The big door and power sounds need no samples: `python3 tools/gen_door_sounds.py` and `python3 tools/gen_power_sounds.py`
+synthesize them.

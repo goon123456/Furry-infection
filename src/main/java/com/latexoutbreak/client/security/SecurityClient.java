@@ -46,6 +46,11 @@ public final class SecurityClient {
 
     public static void init(IEventBus modBus) {
         KeypadBlock.openScreen = (pos, hasCode) -> Minecraft.getInstance().setScreen(new KeypadScreen(pos, hasCode));
+        com.latexoutbreak.network.ConsoleStatusPayload.handler = payload -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.screen instanceof ConsoleScreen screen && screen.pos().equals(payload.pos())) screen.update(payload);
+            else mc.setScreen(new ConsoleScreen(payload));
+        };
         CameraView.init();
         NeoForge.EVENT_BUS.addListener((RenderGuiLayerEvent.Pre e) -> {
             if (CameraView.active()) e.setCanceled(true);
@@ -65,7 +70,8 @@ public final class SecurityClient {
                 pose.pushPose();
                 facing(pose, state.getValue(WallDeviceBlock.FACING));
                 pose.translate(0.5, 10 / 16f, 11 / 16f);
-                pose.mulPose(Axis.YP.rotationDegrees(-CameraBlockEntity.sweep(be.getBlockPos(), time)));
+                boolean offline = state.hasProperty(com.latexoutbreak.power.PowerConsumer.OFFLINE) && state.getValue(com.latexoutbreak.power.PowerConsumer.OFFLINE);
+                pose.mulPose(Axis.YP.rotationDegrees(offline ? 0 : -CameraBlockEntity.sweep(be.getBlockPos(), time)));
                 pose.mulPose(Axis.XP.rotationDegrees(-CameraBlockEntity.TILT));
                 pose.translate(-0.5, -10 / 16f, -11 / 16f);
                 draw(pose, buffers, state, CAMERA_HEAD, light, overlay, 1, 1, 1);

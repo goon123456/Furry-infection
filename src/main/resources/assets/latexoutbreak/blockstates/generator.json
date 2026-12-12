@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,running=true,broken=true": {
+      "model": "latexoutbreak:block/generator_broken"
+    },
+    "facing=north,running=true,broken=false": {
+      "model": "latexoutbreak:block/generator_running"
+    },
+    "facing=north,running=false,broken=true": {
+      "model": "latexoutbreak:block/generator_broken"
+    },
+    "facing=north,running=false,broken=false": {
+      "model": "latexoutbreak:block/generator_idle"
+    },
+    "facing=east,running=true,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 90
+    },
+    "facing=east,running=true,broken=false": {
+      "model": "latexoutbreak:block/generator_running",
+      "y": 90
+    },
+    "facing=east,running=false,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 90
+    },
+    "facing=east,running=false,broken=false": {
+      "model": "latexoutbreak:block/generator_idle",
+      "y": 90
+    },
+    "facing=south,running=true,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 180
+    },
+    "facing=south,running=true,broken=false": {
+      "model": "latexoutbreak:block/generator_running",
+      "y": 180
+    },
+    "facing=south,running=false,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 180
+    },
+    "facing=south,running=false,broken=false": {
+      "model": "latexoutbreak:block/generator_idle",
+      "y": 180
+    },
+    "facing=west,running=true,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 270
+    },
+    "facing=west,running=true,broken=false": {
+      "model": "latexoutbreak:block/generator_running",
+      "y": 270
+    },
+    "facing=west,running=false,broken=true": {
+      "model": "latexoutbreak:block/generator_broken",
+      "y": 270
+    },
+    "facing=west,running=false,broken=false": {
+      "model": "latexoutbreak:block/generator_idle",
+      "y": 270
+    }
+  }
+}

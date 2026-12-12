@@ -50,7 +50,7 @@ import java.util.Map;
  * and to the right of where it's placed. Opens by hand or redstone; secure versions need a Keycard (or redstone) and
  * close again by themselves. Creatures can't open any of them.
  */
-public class BigDoorBlock extends BaseEntityBlock {
+public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty COL = IntegerProperty.create("col", 0, 3);
     public static final IntegerProperty ROW = IntegerProperty.create("row", 0, 2);
@@ -194,7 +194,9 @@ public class BigDoorBlock extends BaseEntityBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        if (secure) {
+        if (!com.latexoutbreak.power.Power.isPowered(level, pos)) {
+            com.latexoutbreak.power.Power.deny(level, pos, player);
+        } else if (secure) {
             SecureAccess.deny(level, pos, player, Component.translatable("message.latexoutbreak.access_denied"));
         } else if (!state.getValue(OPEN) && Lockdown.isLocked(level, pos)) {
             SecureAccess.denyLockdown(level, pos, player);
@@ -210,6 +212,10 @@ public class BigDoorBlock extends BaseEntityBlock {
         if (!secure) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (level.isClientSide) return ItemInteractionResult.SUCCESS;
         BlockPos origin = origin(pos, state);
+        if (!com.latexoutbreak.power.Power.isPowered(level, pos)) {
+            com.latexoutbreak.power.Power.deny(level, pos, player);
+            return ItemInteractionResult.CONSUME;
+        }
         SecureAccess.Result result = SecureAccess.useCard(level, pos, state, player, stack, c -> {
             for (BlockPos p : cells(pos, state)) {
                 BlockState s = level.getBlockState(p);
@@ -248,7 +254,7 @@ public class BigDoorBlock extends BaseEntityBlock {
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (secure && state.getValue(OPEN) && !state.getValue(POWERED)) setOpen(level, pos, false);
+        if (secure && state.getValue(OPEN) && !state.getValue(POWERED) && com.latexoutbreak.power.Power.isPowered(level, pos)) setOpen(level, pos, false);
     }
 
     @Override
@@ -264,7 +270,14 @@ public class BigDoorBlock extends BaseEntityBlock {
             if (s.is(this)) level.setBlock(p, s.setValue(POWERED, powered), Block.UPDATE_CLIENTS);
         }
         if (powered && Lockdown.isLocked(level, pos)) return;
+        if (!com.latexoutbreak.power.Power.isPowered(level, pos)) return;
         setOpen(level, origin, powered);
+    }
+
+    /** Doors freeze where they are without power; a secure door left open shuts once the power is back. */
+    @Override
+    public void onPowerChanged(Level level, BlockPos pos, BlockState state, boolean powered) {
+        if (powered && secure && state.getValue(OPEN) && !state.getValue(POWERED)) level.scheduleTick(pos, this, type.autoClose);
     }
 
     // ---- block entity (bottom-left block only) --------------------------------------------------

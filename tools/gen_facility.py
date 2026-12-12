@@ -1320,6 +1320,8 @@ def tags():
                # security and gas blocks from gen_security.py
                "card_reader", "keypad", "security_camera", "security_monitor", "lockdown_alarm",
                "goo_pipe", "burst_goo_pipe", "cracked_goo_tank", "gas_sensor", "air_scrubber", "vent_fan",
+               # facility power from gen_power.py
+               "security_console", "breaker_box", "generator", "backup_generator", "emergency_light",
                # lab equipment from gen_lab.py and the goo crystals
                "cryo_chamber", "centrifuge", "dark_goo_crystal", "white_goo_crystal"]
     write_json("tags/block/mineable/pickaxe.json", {"replace": False, "values": [t(n) for n in pickaxe]}, os.path.join(RES, "data", "minecraft"))

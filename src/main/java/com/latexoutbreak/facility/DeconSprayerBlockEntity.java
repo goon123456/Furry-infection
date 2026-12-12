@@ -48,7 +48,7 @@ public class DeconSprayerBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DeconSprayerBlockEntity be) {
-        if (state.getValue(DeconSprayerBlock.POWERED)) {
+        if (state.getValue(DeconSprayerBlock.POWERED) || !com.latexoutbreak.power.Power.isPowered(level, pos)) {
             be.spraying = 0;
             return;
         }

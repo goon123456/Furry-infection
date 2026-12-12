@@ -22,7 +22,7 @@ import java.util.Map;
  * A flat light panel for ceilings, walls and floors. FACING points away from the surface it's mounted on.
  * A redstone signal switches it off, so whole labs can be blacked out.
  */
-public class LabLightBlock extends DirectionalBlock {
+public class LabLightBlock extends DirectionalBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final MapCodec<LabLightBlock> CODEC = simpleCodec(LabLightBlock::new);
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
@@ -60,13 +60,19 @@ public class LabLightBlock extends DirectionalBlock {
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
         if (level.isClientSide) return;
-        boolean lit = !level.hasNeighborSignal(pos);
+        boolean lit = !level.hasNeighborSignal(pos) && com.latexoutbreak.power.Power.isPowered(level, pos);
         if (lit != state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext ctx) {
         return SHAPES.get(state.getValue(FACING));
+    }
+
+    @Override
+    public void onPowerChanged(Level level, BlockPos pos, BlockState state, boolean powered) {
+        boolean lit = powered && !level.hasNeighborSignal(pos);
+        if (lit != state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, lit), Block.UPDATE_CLIENTS);
     }
 
     public static int light(BlockState state) {
