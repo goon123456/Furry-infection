@@ -239,53 +239,55 @@ LIGHTS = {"white": (236, 244, 255), "cyan": (90, 230, 240), "red": (255, 70, 60)
 
 
 def door_half(security, top):
-    """One block's worth of a sliding door picture: left panel in columns 0-7, right panel in 8-15."""
-    c = Canvas(seed=20 + security * 2 + top)
+    """One block's worth of a sliding door picture: left panel in columns 0-7, right panel in 8-15 (HD, see hd.py)."""
+    from hd import HD, blend
+    c = HD(seed=20 + security * 2 + top)
     body = GRAPHITE if security else WHITE
-    hi = (80, 86, 96) if security else WHITE_HI
-    lo = (36, 38, 44) if security else WHITE_LO
-    c.noisy(0, 0, 16, 16, body, 3)
     for x0 in (0, 8):
-        c.bevel(x0, 0, 8, 16, hi, lo)
-    c.rect(7, 0, 2, 16, BLACK if security else GROUT)
+        c.panel(x0, 0 if top else -1, 8, 17, body, r=0.5, amp=2, grad=0.04)
+    c.rect(7.3, 0, 1.4, 16, BLACK if security else GROUT)
     if top:
         if security:
-            for x0 in (2, 10):
-                c.rect(x0, 4, 4, 6, (60, 100, 120))
-                c.px(x0, 4, (140, 190, 210))
-            c.rect(1, 13, 14, 1, RED)
-            c.rect(1, 12, 14, 1, shade(RED, 0.6))
+            for x0 in (1.8, 9.8):
+                c.fill(c.box(x0 - 0.4, 3.6, x0 + 4.8, 10.4, 0.9), (30, 32, 36))
+                c.fill(c.box(x0, 4, x0 + 4.4, 10, 0.6), (56, 96, 116))
+                k = (c.X - x0) + (c.Y - 4) * 0.7
+                c.fill(c.box(x0, 4, x0 + 4.4, 10, 0.6) * ((k > 1) & (k < 1.8)), (200, 230, 245), 0.5)
+            c.rect(1, 12.2, 14, 0.9, shade(RED, 0.6), r=0.4)
+            c.rect(1, 13.1, 14, 0.9, RED, r=0.4)
         else:
-            for x0 in (2, 9):
-                c.rect(x0, 3, 5, 8, (150, 200, 220))
-                c.rect(x0, 3, 5, 1, STEEL)
-                c.rect(x0, 10, 5, 1, WHITE_HI)
-                c.px(x0 + 1, 4, (220, 245, 255))
-                c.px(x0 + 2, 5, (220, 245, 255))
-            c.rect(1, 14, 14, 1, TEAL)
+            for x0 in (1.8, 9.2):
+                c.fill(c.box(x0 - 0.4, 2.6, x0 + 5.4, 11.4, 1.0), (60, 66, 76))
+                g = c.box(x0, 3, x0 + 5, 11, 0.8)
+                c.fill(g, (130, 180, 202))
+                c.shade(g, 1 + 0.3 * (1 - (c.Y - 3) / 8))
+                k = (c.X - x0) + (c.Y - 3) * 0.7
+                c.fill(g * ((k > 1.2) & (k < 2.2)), (230, 246, 255), 0.6)
+                c.fill(g * ((k > 3) & (k < 3.4)), (230, 246, 255), 0.4)
+            c.rect(1, 13.8, 14, 0.8, TEAL, r=0.4)
+            c.rect(1.2, 13.9, 13.6, 0.25, blend(TEAL, (255, 255, 255), 0.5), op=0.7)
     else:
         if security:
-            for j in range(10, 15):
-                for i in range(1, 15):
-                    if i in (7, 8):
-                        continue
-                    c.px(i, j, HAZARD if ((i + j) // 2) % 2 == 0 else BLACK)
-            c.rect(4, 4, 1, 3, (150, 156, 166))
-            c.rect(11, 4, 1, 3, (150, 156, 166))
+            c.stripes(1, 10, 6, 5, HAZARD, BLACK, 2, r=0.6)
+            c.stripes(9, 10, 6, 5, HAZARD, BLACK, 2, r=0.6)
+            c.fill(c.capsule(4.5, 4, 4.5, 7, 0.8) + c.capsule(11.5, 4, 11.5, 7, 0.8), (150, 156, 166))
         else:
-            c.rect(1, 1, 14, 1, TEAL)
-            c.rect(5, 5, 1, 4, STEEL_HI)
-            c.rect(10, 5, 1, 4, STEEL_HI)
-            c.rect(1, 13, 14, 2, WHITE_LO)
+            c.rect(1, 1, 14, 0.8, TEAL, r=0.4)
+            c.fill(c.capsule(5.5, 5, 5.5, 9, 0.8) + c.capsule(10.5, 5, 10.5, 9, 0.8), STEEL_HI)
+            for x0 in (0.8, 8.8):
+                c.panel(x0, 12.6, 6.4, 2.6, WHITE_LO, r=0.5, amp=1)
+    c.grime(0.05)
     return c
 
 
 def door_frame():
-    c = Canvas(seed=24)
-    c.noisy(0, 0, 16, 16, STEEL, 3)
-    c.bevel(0, 0, 16, 16, STEEL_HI, STEEL_LO)
-    c.rect(0, 6, 16, 1, HAZARD)
-    c.rect(0, 9, 16, 1, HAZARD)
+    from hd import HD
+    c = HD(seed=24)
+    c.brushed(0, 0, 16, 16, STEEL)
+    c.bevel(0, 0, 16, 16, STEEL_HI, STEEL_LO, 0.5)
+    c.rect(0, 5.8, 16, 1.2, HAZARD)
+    c.rect(0, 9, 16, 1.2, HAZARD)
+    c.grime(0.1)
     return c
 
 
@@ -578,22 +580,34 @@ def hazmat_icon(piece):
 
 
 def door_icon(security):
-    c = Canvas(seed=46 + security)
+    """32x32 item icon (HD-drawn, shrunk down)."""
+    from hd import HD
+    c = HD(16, 16, seed=46 + security)
     body = GRAPHITE if security else WHITE
-    c.rect(3, 0, 10, 16, STEEL)
-    c.rect(4, 1, 8, 15, body)
-    c.rect(7, 1, 2, 15, BLACK if security else GROUT)
+    c.rect(2.5, 0, 11, 16, STEEL, r=0.6)
+    c.panel(3.5, 1, 9, 15, body, r=0.4, amp=1)
+    c.rect(7.4, 1, 1.2, 15, BLACK if security else GROUT)
     if security:
-        for j in range(11, 15):
-            for i in range(4, 12):
-                if i not in (7, 8):
-                    c.px(i, j, HAZARD if ((i + j) // 2) % 2 == 0 else BLACK)
-        c.rect(4, 7, 8, 1, RED)
+        c.stripes(4, 11, 3.2, 4, HAZARD, BLACK, 2)
+        c.stripes(8.8, 11, 3.2, 4, HAZARD, BLACK, 2)
+        c.rect(4, 7, 8, 0.9, RED, r=0.4)
     else:
-        c.rect(5, 3, 2, 4, (150, 200, 220))
-        c.rect(9, 3, 2, 4, (150, 200, 220))
-        c.rect(4, 8, 8, 1, TEAL)
-    return c
+        c.rect(4.6, 2.6, 2.2, 4.4, (130, 180, 202), r=0.5)
+        c.rect(9.2, 2.6, 2.2, 4.4, (130, 180, 202), r=0.5)
+        c.rect(4, 8.2, 8, 0.9, TEAL, r=0.4)
+    img = c.img.resize((32, 32), Image.LANCZOS)
+    px = img.load()
+    for y in range(32):
+        for x in range(32):
+            r, g, b, a = px[x, y]
+            px[x, y] = (r, g, b, 255 if a > 110 else 0)
+
+    class _Out:
+        def save(self, rel):
+            path = os.path.join(ASSETS, "textures", rel + ".png")
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            img.save(path)
+    return _Out()
 
 
 def hazmat_suit():

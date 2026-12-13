@@ -5,33 +5,31 @@
 
 Covers the iris, jaw, vault, containment cell, airlock and elevator doors (big doors drawn by BigDoorRenderer), the
 floor hatch (HatchRenderer) and the revolving door (RevolvingDoorRenderer). Same conventions as gen_doors.py: models
-face north with the side the door was placed from at +z, +x to the right, 16 px per block. Door pictures are drawn
-in canvas coordinates (y down); model coordinates have y up. Run it after gen_facility.py and gen_doors.py.
-Needs Pillow.
+face north with the side the door was placed from at +z, +x to the right, 16 model pixels per block. Pictures are HD
+canvases (hd.py, 64 texels per block, anti-aliased) drawn in model-pixel coordinates (y down); model coordinates have
+y up. Round parts are flat faces with the circle cut out of the picture, joined by 16-sided walls (tube()), so their
+outlines stay smooth. Run it after gen_facility.py and gen_doors.py. Needs Pillow and numpy.
 """
 import math
 
-from gen_doors import box, disc_rows, door_states, edge_tex, plain, rivet, save_icon, stripes, write_model
-from gen_facility import (BLACK, CLEAR, HAZARD, HORIZONTAL, RED, STEEL_HI, STEEL_LO, Canvas, el, loot_self, mix, shade, shaped,
-                          shapeless, states, t)
+import numpy as np
+
+from gen_doors import (CUTOUT_MIPPED, box, boxed, door_states, edge_tex, plain, save_icon, slab_faces, tube, write_model)
+from gen_facility import BLACK, HAZARD, HORIZONTAL, RED, STEEL_HI, STEEL_LO, el, loot_self, shaped, shapeless, states, t
+from hd import HD, tint
 
 CHROME = (186, 192, 200)
 GUNMETAL = (58, 62, 70)
 DEEP_RED = (170, 34, 30)
 AMBER = (255, 170, 40)
+GREEN = (46, 170, 84)
 
 CUTOUT = "minecraft:cutout"
 TRANSLUCENT = "minecraft:translucent"
 
 
 def model_with(name, textures, elements, render_type=CUTOUT, parent="minecraft:block/block"):
-    data = {"textures": textures, "elements": elements}
-    if parent:
-        data["parent"] = parent
-    if render_type:
-        data["render_type"] = render_type
-    from gen_facility import model
-    model(name, data)
+    write_model(name, textures, elements, parent, render_type)
 
 
 def quad(frm, to, tex, tw, th, ox=0, oy=0, shift=(0, 0), both=True):
@@ -39,26 +37,70 @@ def quad(frm, to, tex, tw, th, ox=0, oy=0, shift=(0, 0), both=True):
     return box(frm, to, tex, tex, tex, tw, th, ox, oy, faces="sn" if both else "s", shift=shift)
 
 
+def face(frm, to, tex, tw, th, side, ox=0, oy=0, shift=(0, 0)):
+    """A single flat face (side "s" or "n") at one depth, showing its part of a tw x th picture."""
+    return box(frm, to, tex, tex, tex, tw, th, ox, oy, faces=side, shift=shift)
+
+
 def accent(secure):
     return DEEP_RED if secure else HAZARD
 
 
-def wear(c, n, x0, y0, x1, y1, k=0.8):
-    for _ in range(n):
-        x, y = c.rng.randrange(x0, x1), c.rng.randrange(y0, y1)
-        p = c.get(x, y)
-        if p[3]:
-            c.px(x, y, shade(p[:3], k))
-
-
-def metal(name, base, seed, streaks=True, amp=4):
-    c = Canvas(seed=seed)
-    c.noisy(0, 0, 16, 16, base, amp)
-    if streaks:
-        for i in range(0, 16, 3):
-            c.rect(i, 0, 1, 16, shade(base, 1.08))
+def metal(name, base, seed, horizontal=False, amp=0.08):
+    c = HD(seed=seed)
+    c.brushed(0, 0, 16, 16, base, horizontal=horizontal, amp=amp)
+    c.grime(0.06)
     c.save(f"block/{name}")
     return t(f"block/{name}")
+
+
+def chrome_tex(name, seed, base=CHROME):
+    """Polished metal for round parts: bright bands that read as a curved surface."""
+    c = HD(seed=seed)
+    c.brushed(0, 0, 16, 16, base, horizontal=False, amp=0.06)
+    c.shade(1, 1 + 0.22 * np.cos(c.X / 16 * math.pi * 2 + 0.8))
+    c.save(f"block/{name}")
+    return t(f"block/{name}")
+
+
+def trim_tex(name, secure, seed):
+    c = HD(seed=seed)
+    c.stripes(0, 0, 16, 16, accent(secure), (34, 34, 38), 3)
+    c.bevel(0, 0, 16, 16, STEEL_HI, STEEL_LO, 0.6)
+    c.grime(0.12)
+    c.save(f"block/{name}")
+    return t(f"block/{name}")
+
+
+def trims(c, r, z_front, z_back, depth=1, side=2, top=2):
+    """Frame strips in front of and behind a 2x2 door's panels: left and right jambs and a header."""
+    els = []
+    for z0 in (z_front, z_back - depth):
+        if c == 0:
+            els.append(boxed([0, 0, z0], [side, 16, z0 + depth], "#trim"))
+        if c == 1:
+            els.append(boxed([16 - side, 0, z0], [16, 16, z0 + depth], "#trim"))
+        if r == 1:
+            els.append(boxed([0, 16 - top, z0], [16, 16, z0 + depth], "#trim"))
+    return els
+
+
+def holed_frame(name, textures, size, cx, cy, radius, z0, z1, extra=None):
+    """Block models for a square slab of size x size blocks with a round hole: front and back faces (the hole is cut
+    out of the picture), outer side faces and a 16-sided wall lining the hole, put in the block holding the centre."""
+    n = size
+    for c in range(n):
+        for r in range(n):
+            ox, oy = c * 16, r * 16
+            els = [face([ox, oy, z1], [ox + 16, oy + 16, z1], "#front", 16 * n, 16 * n, "s", ox, oy),
+                   face([ox, oy, z0], [ox + 16, oy + 16, z0], "#front", 16 * n, 16 * n, "n", ox, oy)]
+            els += slab_faces(c, r, n, n, z0, z1, "#edge")
+            if ox <= cx < ox + 16 and oy <= cy < oy + 16:
+                els += tube(cx - ox, cy - oy, radius + 0.5, z0, z1, "#edge")
+            if extra:
+                els += extra(c, r)
+            model_with(f"{name}_frame_{c}_{r}", textures, els, CUTOUT_MIPPED)
+    door_states(name, n, n, lambda c, r, w, o: f"{name}_frame_{c}_{r}")
 
 
 # ---- iris door (3x3) -----------------------------------------------------------------------------------------
@@ -69,55 +111,48 @@ BLADE_HALF = 25      # degrees either side of straight up
 
 
 def iris_frame_tex(secure):
-    c = Canvas(48, 48, seed=500 + secure)
+    c = HD(48, 48, seed=500 + secure)
     base = (96, 102, 112) if not secure else (80, 82, 92)
-    c.noisy(0, 0, 48, 48, base, 4)
-    c.bevel(0, 0, 48, 48, shade(base, 1.25), shade(base, 0.6))
+    c.panel(0, 0, 48, 48, base, r=1.0)
     acc = accent(secure)
-    for j in range(48):
-        for i in range(48):
-            d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-            a = math.degrees(math.atan2(j + 0.5 - 24, i + 0.5 - 24))
-            if d < IRIS_R:
-                c.px(i, j, CLEAR, 0)
-            elif d < IRIS_R + 1:
-                c.px(i, j, shade(base, 0.45))
-            elif d < IRIS_R + 4:
-                c.px(i, j, acc if int((a + 180) // 15) % 2 == 0 else (36, 36, 40))
-            elif d < IRIS_R + 5:
-                c.px(i, j, shade(base, 1.3))
+    ang = c.angle(24, 24)
+    c.fill(c.ring(24, 24, IRIS_R + 4, IRIS_R + 5.4), tint(base, 1.3))
+    c.fill(c.ring(24, 24, IRIS_R + 4.6, IRIS_R + 5.4), tint(base, 0.7), 0.6)
+    band = c.ring(24, 24, IRIS_R + 0.8, IRIS_R + 4)
+    c.fill(band, (36, 36, 40))
+    c.fill(band * ((np.floor(ang / 15) % 2) == 0), acc)
+    c.shade(band, 1 + 0.2 * np.cos(np.radians(ang + 135)))
+    c.fill(c.ring(24, 24, IRIS_R, IRIS_R + 0.8), (26, 28, 32))
     for k in range(12):
         a = math.radians(k * 30 + 15)
-        rivet(c, round(24 + math.cos(a) * 21.5) - 1, round(24 + math.sin(a) * 21.5) - 1)
-    for x, y in ((3, 3), (43, 3), (3, 43), (43, 43)):
-        rivet(c, x, y)
-        rivet(c, x + 1, y + 1)
-    wear(c, 50, 1, 1, 47, 47)
+        c.rivet(24 + math.cos(a) * 23.2, 24 + math.sin(a) * 23.2, 0.6)
+    for x, y in ((3.5, 3.5), (44.5, 3.5), (3.5, 44.5), (44.5, 44.5)):
+        c.bolt_hex(x, y, 1.3)
+    c.grime(0.12, cell=6)
+    c.scratches(10)
+    c.erase(c.disc(24, 24, IRIS_R))
     return c
 
 
 def iris_blade_tex(secure):
     """32x32 picture of blade 0 (pointing up from the centre), u across x -8.1..8.1, v down from y 19 to 0."""
-    c = Canvas(32, 32, fill=CLEAR, seed=510 + secure)
+    c = HD(32, 32, seed=510 + secure)
     base = (128, 136, 148) if not secure else (112, 104, 108)
-    for j in range(32):
-        for i in range(32):
-            x = -8.1 + (i + 0.5) / 32 * 16.2
-            y = 19 - (j + 0.5) / 32 * 19
-            r = math.hypot(x, y)
-            a = math.degrees(math.atan2(y, x))
-            if r > BLADE_R or abs(a - 90) > BLADE_HALF:
-                continue
-            col = shade(base, 0.8 + 0.35 * (r / BLADE_R))
-            if a - 90 > BLADE_HALF - 3:
-                col = shade(base, 0.5)      # the edge that tucks under the next blade
-            elif 90 - a > BLADE_HALF - 2:
-                col = shade(base, 1.35)     # the leading edge catches the light
-            if abs(r - 12) < 0.6:
-                col = shade(base, 0.7)
-            if secure and abs(r - 15) < 1:
-                col = DEEP_RED
-            c.px(i, j, col)
+    x = -8.1 + c.X / 32 * 16.2
+    y = 19 - c.Y / 32 * 19
+    r = np.hypot(x, y)
+    a = np.degrees(np.arctan2(y, x))
+    blade = ((r <= BLADE_R) & (np.abs(a - 90) <= BLADE_HALF)).astype(np.float32)
+    k = 0.8 + 0.35 * (r / BLADE_R)
+    col = np.clip(np.asarray(base, np.float32)[None, None] * k[..., None], 0, 255)
+    c.fill(blade, col)
+    c.fill(blade * (a - 90 > BLADE_HALF - 3), tint(base, 0.5))       # the edge that tucks under the next blade
+    c.fill(blade * (90 - a > BLADE_HALF - 1.6), tint(base, 1.4))     # the leading edge catches the light
+    c.fill(blade * (np.abs(r - 12) < 0.35), tint(base, 0.65))
+    c.fill(blade * (np.abs(r - 12.6) < 0.25), tint(base, 1.3), 0.7)
+    if secure:
+        c.fill(blade * (np.abs(r - 15) < 0.9), DEEP_RED)
+    c.shade(blade, 1 + 0.04 * c.vnoise(2, 3))
     return c
 
 
@@ -134,27 +169,12 @@ def iris_doors():
         model_with(f"{name}_blade", {"blade": bl, "particle": bl},
                    [el([-8.1, 0, 6.2], [8.1, 19, 6.5], {"south": {"texture": "#blade", "uv": [0, 0, 16, 16]},
                                                          "north": {"texture": "#blade", "uv": [16, 0, 0, 16]}})], CUTOUT, None)
-        for c in range(3):
-            for r in range(3):
-                ox, oy = c * 16, r * 16
-                els = [quad([ox, oy, 10.5], [ox + 16, oy + 16, 11], "#frame", 48, 48, ox, oy),
-                       quad([ox, oy, 5], [ox + 16, oy + 16, 5.5], "#frame", 48, 48, ox, oy)]
-                if c == 0:
-                    els.append(plain([0, 0, 5.5], [1, 16, 10.5], "#edge"))
-                if c == 2:
-                    els.append(plain([15, 0, 5.5], [16, 16, 10.5], "#edge"))
-                if r == 0:
-                    els.append(plain([0, 0, 5.5], [16, 1, 10.5], "#edge"))
-                if r == 2:
-                    els.append(plain([0, 15, 5.5], [16, 16, 10.5], "#edge"))
-                model_with(f"{name}_frame_{c}_{r}", {"frame": fr, "edge": edge, "particle": fr}, els)
-        door_states(name, 3, 3, lambda c, r, w, o, n=name: f"{n}_frame_{c}_{r}")
-        icon = Canvas(48, 48, seed=1)
-        for j in range(48):
-            for i in range(48):
-                d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-                a = math.degrees(math.atan2(j + 0.5 - 24, i + 0.5 - 24)) + d * 4
-                icon.px(i, j, shade((128, 136, 148), 0.7 + 0.3 * ((a // 45) % 2)) if d < IRIS_R else frame.get(i, j))
+        holed_frame(name, {"front": fr, "edge": edge, "particle": fr}, 3, 24, 24, IRIS_R, 5, 11)
+        icon = frame.copy()
+        d, a = icon.dist(24, 24), icon.angle(24, 24)
+        sw = (np.floor((a + d * 4) / 45) % 2)
+        icon.fill(icon.disc(24, 24, IRIS_R + 0.2), (96, 104, 116))
+        icon.fill(icon.disc(24, 24, IRIS_R + 0.2) * sw, (136, 144, 156))
         save_icon(icon, name)
         loot_self(name)
     shaped("iris_door", ["PIP", "ICI", "PIP"], {"P": t("metal_panel"), "I": "iron_ingot", "C": "clock"}, t("iris_door"), 1, "redstone")
@@ -164,84 +184,50 @@ def iris_doors():
 # ---- jaw door (2x2) ------------------------------------------------------------------------------------------
 
 def zig(v):
-    """The toothed seam: a triangle wave 3 px either side of the middle, 8 px long."""
-    return (abs((v % 8) - 4) - 2) * 1.5
+    """The toothed seam: a triangle wave 3 px either side of the middle, 8 px long (works on arrays)."""
+    return (np.abs((v % 8) - 4) - 2) * 1.5
 
 
-def jaw_owner(x, y):
-    """Which panel owns door pixel (x, y), y up."""
-    left = x + 0.5 < 16 + zig(y + 0.5)
-    bottom = y + 0.5 < 16 + zig(x + 0.5)
-    return ("b" if bottom else "t") + ("l" if left else "r")
+def jaw_masks(c):
+    """Anti-aliased masks of the four panels on a 32x32 canvas, keyed tl/tr/bl/br."""
+    x, y = c.X, 32 - c.Y
+    left = x < 16 + zig(y)
+    bottom = y < 16 + zig(x)
+    return {"tl": (left & ~bottom), "tr": (~left & ~bottom), "bl": (left & bottom), "br": (~left & bottom)}
 
 
 def jaw_picture(secure):
-    c = Canvas(32, 32, seed=530 + secure)
+    c = HD(32, 32, seed=530 + secure)
     base = (70, 78, 92) if not secure else (66, 64, 72)
     acc = accent(secure)
-    c.noisy(0, 0, 32, 32, base, 4)
-    owner = [[jaw_owner(i, 31 - j) for i in range(32)] for j in range(32)]
-    for j in range(32):
-        for i in range(32):
-            o = owner[j][i]
-            # chevrons on each panel pointing away from the middle
-            dx, dy = abs(i + 0.5 - 16), abs(j + 0.5 - 16)
-            if 8 < dx + dy < 11:
-                c.px(i, j, acc)
-            elif 19 < dx + dy < 21:
-                c.px(i, j, shade(base, 1.3))
-            # bright lips along the teeth
-            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                ii, jj = i + di, j + dj
-                if 0 <= ii < 32 and 0 <= jj < 32 and owner[jj][ii] != o:
-                    c.px(i, j, (220, 224, 230) if not secure else (230, 170, 160))
-                    break
+    c.panel(0, 0, 32, 32, base, r=0.8)
+    dx, dy = np.abs(c.X - 16), np.abs(c.Y - 16)
+    c.fill(((dx + dy > 8.4) & (dx + dy < 10.8)).astype(np.float32), acc)
+    c.fill(((dx + dy > 19.4) & (dx + dy < 20.6)).astype(np.float32), tint(base, 1.35))
+    c.fill(((dx + dy > 20.6) & (dx + dy < 21.2)).astype(np.float32), tint(base, 0.65))
+    # bright lips along the teeth
+    x, y = c.X, 32 - c.Y
+    lip = (np.abs(x - (16 + zig(y))) < 0.55) | (np.abs(y - (16 + zig(x))) < 0.55)
+    c.fill(lip.astype(np.float32), (220, 224, 230) if not secure else (230, 170, 160))
     # a ring round the middle, split four ways when it opens
-    for j in range(32):
-        for i in range(32):
-            d = math.hypot(i + 0.5 - 16, j + 0.5 - 16)
-            if 4 < d < 5.5:
-                c.px(i, j, RED if not secure else (255, 220, 120))
-    for x, y in ((3, 3), (27, 3), (3, 27), (27, 27)):
-        rivet(c, x, y)
-    c.bevel(0, 0, 32, 32, shade(base, 1.2), shade(base, 0.6))
-    wear(c, 30, 1, 1, 31, 31)
-    return c, owner
-
-
-def trim_tex(name, secure, seed):
-    c = Canvas(seed=seed)
-    c.noisy(0, 0, 16, 16, (60, 62, 68), 4)
-    stripes(c, 0, 0, 16, 16, a=accent(secure), b=(34, 34, 38), size=3)
-    c.bevel(0, 0, 16, 16, STEEL_HI, STEEL_LO)
-    c.save(f"block/{name}")
-    return t(f"block/{name}")
-
-
-def trims(c, r, z_front, z_back, depth=1, side=2, top=2):
-    """Frame strips in front of and behind a 2x2 door's panels: left and right jambs and a header."""
-    els = []
-    for z0 in (z_front, z_back - depth):
-        if c == 0:
-            els.append(plain([0, 0, z0], [side, 16, z0 + depth], "#trim"))
-        if c == 1:
-            els.append(plain([16 - side, 0, z0], [16, 16, z0 + depth], "#trim"))
-        if r == 1:
-            els.append(plain([0, 16 - top, z0], [16, 16, z0 + depth], "#trim"))
-    return els
+    c.fill(c.ring(16, 16, 4, 5.6), RED if not secure else (255, 220, 120))
+    c.fill(c.ring(16, 16, 4, 4.5), (20, 20, 24), 0.5)
+    for x0, y0 in ((3.5, 3.5), (28.5, 3.5), (3.5, 28.5), (28.5, 28.5)):
+        c.bolt_hex(x0, y0, 1.0)
+    c.grime(0.1)
+    c.scratches(8)
+    return c
 
 
 def jaw_doors():
     for secure in (0, 1):
         name = "secure_jaw_door" if secure else "jaw_door"
-        pic, owner = jaw_picture(secure)
+        pic = jaw_picture(secure)
+        masks = jaw_masks(pic)
         trim = trim_tex(f"{name}_trim", secure, 540 + secure)
         for q in ("tl", "tr", "bl", "br"):
-            part = Canvas(32, 32, fill=CLEAR, seed=1)
-            for j in range(32):
-                for i in range(32):
-                    if owner[j][i] == q:
-                        part.px(i, j, pic.get(i, j))
+            part = pic.copy()
+            part.erase(1 - masks[q].astype(np.float32))
             part.save(f"block/{name}_panel_{q}")
             tex = t(f"block/{name}_panel_{q}")
             model_with(f"{name}_panel_{q}", {"panel": tex, "particle": tex},
@@ -250,11 +236,10 @@ def jaw_doors():
             for r in range(2):
                 model_with(f"{name}_frame_{c}_{r}", {"trim": trim, "particle": trim}, trims(c, r, 10, 6))
         door_states(name, 2, 2, lambda c, r, w, o, n=name: f"{n}_frame_{c}_{r}")
-        icon = Canvas(32, 32, seed=1)
-        icon.img.paste(pic.img, (0, 0))
-        stripes(icon, 0, 0, 2, 32, a=accent(secure), size=3)
-        stripes(icon, 30, 0, 2, 32, a=accent(secure), size=3)
-        stripes(icon, 0, 0, 32, 2, a=accent(secure), size=3)
+        icon = pic.copy()
+        icon.stripes(0, 0, 2, 32, accent(secure), BLACK, 3)
+        icon.stripes(30, 0, 2, 32, accent(secure), BLACK, 3)
+        icon.stripes(0, 0, 32, 2, accent(secure), BLACK, 3)
         save_icon(icon, name)
         loot_self(name)
     shaped("jaw_door", ["IPI", "SRS", "IPI"], {"I": "iron_ingot", "P": t("metal_panel"), "S": "piston", "R": "redstone"},
@@ -268,74 +253,66 @@ VAULT_R = 20
 
 
 def vault_frame_tex(secure):
-    c = Canvas(48, 48, seed=550 + secure)
+    c = HD(48, 48, seed=550 + secure)
     base = (110, 112, 116) if not secure else (90, 90, 98)
-    c.noisy(0, 0, 48, 48, base, 3)
-    for j in range(48):
-        for i in range(48):
-            d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-            a = math.degrees(math.atan2(j + 0.5 - 24, i + 0.5 - 24)) % 360
-            if VAULT_R <= d < VAULT_R + 3:
-                c.px(i, j, shade(base, 0.6))
-                if min(abs(((a - 22.5) % 45)), 45 - ((a - 22.5) % 45)) < 4:
-                    c.px(i, j, (24, 24, 28))       # bolt sockets
-            elif VAULT_R + 3 <= d < VAULT_R + 4:
-                c.px(i, j, DEEP_RED if secure else shade(base, 1.3))
-    # brushed diagonal plates in the corners
-    for j in range(48):
-        for i in range(48):
-            d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-            if d > VAULT_R + 4 and (i + j) % 5 == 0:
-                c.px(i, j, shade(base, 1.08))
-    for x, y in ((2, 2), (44, 2), (2, 44), (44, 44), (23, 1), (1, 23), (45, 23), (23, 45)):
-        rivet(c, x, y)
-    c.bevel(0, 0, 48, 48, shade(base, 1.3), shade(base, 0.55))
+    # brushed diagonally
+    k = 1 + 0.05 * np.sin((c.X + c.Y) * 2.1) * (1 + 0.5 * c.vnoise(3, 1))
+    col = np.clip(np.asarray(base, np.float32)[None, None] * k[..., None], 0, 255)
+    c.fill(c.box(0, 0, 48, 48, 1.0), col)
+    c.bevel(0, 0, 48, 48, tint(base, 1.3), tint(base, 0.55), 0.7, 1.0)
+    a = c.angle(24, 24)
+    c.fill(c.ring(24, 24, VAULT_R, VAULT_R + 3), tint(base, 0.6))
+    sock = np.minimum((a - 22.5) % 45, 45 - ((a - 22.5) % 45)) < 4
+    c.fill(c.ring(24, 24, VAULT_R, VAULT_R + 2.6) * sock, (24, 24, 28))
+    c.fill(c.ring(24, 24, VAULT_R + 3, VAULT_R + 4), DEEP_RED if secure else tint(base, 1.3))
+    for x, y in ((2.5, 2.5), (45.5, 2.5), (2.5, 45.5), (45.5, 45.5), (24, 1.6), (1.6, 24), (46.4, 24), (24, 46.4)):
+        c.rivet(x, y, 0.75)
+    c.grime(0.1, cell=6)
+    c.erase(c.disc(24, 24, VAULT_R))
     return c
 
 
 def vault_door_tex(secure):
-    c = Canvas(48, 48, seed=560 + secure)
+    c = HD(48, 48, seed=560 + secure)
     base = (150, 154, 160) if not secure else (124, 120, 126)
-    c.noisy(0, 0, 48, 48, base, 3)
-    for j in range(48):
-        for i in range(48):
-            d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-            a = math.atan2(j + 0.5 - 24, i + 0.5 - 24)
-            if d >= VAULT_R:
-                c.px(i, j, shade(base, 0.5))
-            elif d > VAULT_R - 2:
-                c.px(i, j, shade(base, 1.3))          # polished rim
-            elif d > VAULT_R - 3:
-                c.px(i, j, shade(base, 0.7))
-            elif d > 9:
-                # radial brushing
-                k = 0.92 + 0.12 * ((int(math.degrees(a)) // 6) % 2)
-                c.px(i, j, shade(base, k))
-                if abs(d - 14) < 0.7:
-                    c.px(i, j, DEEP_RED if secure else shade(base, 0.65))
-            elif d > 8:
-                c.px(i, j, shade(base, 0.6))
-            else:
-                c.px(i, j, shade(base, 1.15 - d * 0.03))
+    d, a = c.dist(24, 24), c.angle(24, 24)
+    disc = c.disc(24, 24, VAULT_R)
+    # radial brushing: streaks that change with the angle
+    rng = np.random.RandomState(565 + secure)
+    line = rng.uniform(-1, 1, 721).astype(np.float32)
+    line = (line[:-2] + 2 * line[1:-1] + line[2:]) / 4
+    k = 1 + 0.07 * line[(a * 2).astype(int) % 719]
+    lit = 1 + 0.12 * np.clip(((24 - c.X) + (24 - c.Y)) / VAULT_R, -1, 1)
+    col = np.clip(np.asarray(base, np.float32)[None, None] * (k * lit)[..., None], 0, 255)
+    c.fill(disc, col)
+    c.fill(c.ring(24, 24, VAULT_R - 2, VAULT_R), tint(base, 1.28))
+    c.shade(c.ring(24, 24, VAULT_R - 2, VAULT_R), 1 + 0.2 * np.cos(np.radians(a + 135)))
+    c.fill(c.ring(24, 24, VAULT_R - 2.8, VAULT_R - 2), tint(base, 0.68))
+    c.fill(c.ring(24, 24, 13.4, 14.6), DEEP_RED if secure else tint(base, 0.66))
+    c.fill(c.ring(24, 24, 8, 9), tint(base, 0.58))
+    hub = c.disc(24, 24, 8)
+    c.fill(hub, np.clip(np.asarray(base, np.float32)[None, None] * (1.15 - d * 0.03)[..., None], 0, 255))
     # dial ticks round the hub
-    for k in range(16):
-        a = math.radians(k * 22.5)
-        c.px(round(24 + math.cos(a) * 10.5), round(24 + math.sin(a) * 10.5), (30, 30, 34))
+    for kk in range(16):
+        an = math.radians(kk * 22.5)
+        L = 1.4 if kk % 4 == 0 else 0.8
+        c.fill(c.capsule(24 + math.cos(an) * 10, 24 + math.sin(an) * 10, 24 + math.cos(an) * (10 + L), 24 + math.sin(an) * (10 + L), 0.35),
+               (30, 30, 34))
+    c.scratches(14, (6, 6, 42, 42), seed=1)
+    c.erase(1 - disc)
     return c
 
 
 def vault_doors():
     edge = edge_tex("vault_edge", (100, 104, 110), 570)
-    chrome = metal("vault_chrome", CHROME, 571)
+    chrome = chrome_tex("vault_chrome", 571)
     steel = metal("vault_steel", (70, 74, 80), 572)
     write_model("vault_handle", {"chrome": chrome, "particle": chrome}, [
         plain([-9, -1, 13], [9, 1, 15], "#chrome", [0, 0, 16, 2]),
         plain([-1, -9, 13], [1, 9, 15], "#chrome", [0, 0, 2, 16]),
-        plain([-3, -3, 13], [3, 3, 16], "#chrome", [0, 0, 6, 6]),
-        plain([-10, -1.5, 13], [-8, 1.5, 17], "#chrome", [0, 0, 2, 4]),
-        plain([8, -1.5, 13], [10, 1.5, 17], "#chrome", [0, 0, 2, 4]),
-        plain([-1.5, -10, 13], [1.5, -8, 17], "#chrome", [0, 0, 3, 4]),
-        plain([-1.5, 8, 13], [1.5, 10, 17], "#chrome", [0, 0, 3, 4])], None)
+        *tube(0, 0, 3, 13, 16, "#chrome", thick=3),
+        *tube(-9, 0, 1.5, 13, 17, "#chrome", thick=1.5), *tube(9, 0, 1.5, 13, 17, "#chrome", thick=1.5),
+        *tube(0, -9, 1.5, 13, 17, "#chrome", thick=1.5), *tube(0, 9, 1.5, 13, 17, "#chrome", thick=1.5)], None)
     write_model("vault_bolt", {"chrome": chrome, "particle": chrome}, [plain([16, -1.5, 6], [23, 1.5, 10], "#chrome", [0, 0, 7, 3])], None)
     write_model("vault_arm", {"steel": steel, "particle": steel}, [plain([3, 21, 13], [9, 27, 14], "#steel", [0, 0, 6, 6])], None)
     for secure in (0, 1):
@@ -345,45 +322,18 @@ def vault_doors():
         dtex = vault_door_tex(secure)
         dtex.save(f"block/{name}_front")
         fr, dr = t(f"block/{name}_frame"), t(f"block/{name}_front")
-        # the door: a thick disc (the renderer moves it to the middle of the frame)
-        # (centred on (8, 8): models must stay within -16..32)
-        els = [box([8 - hw, y0, 3], [8 + hw, y1, 13], "#front", "#front", "#edge", 48, 48, shift=(16, 16))
-               for y0, y1, hw in disc_rows(8, 8, VAULT_R)]
-        model_with(f"{name}_body", {"front": dr, "edge": edge, "particle": dr}, els, None, None)
-        # frame: a 3x3 slab with a round hole, split into its nine blocks
-        rows = []
-        for y in range(48):
-            d = y + 0.5 - 24
-            hw = round(math.sqrt(max(0.0, VAULT_R * VAULT_R - d * d))) if abs(d) < VAULT_R else 0
-            rows.append([(0, 48)] if hw <= 0 else [(0, 24 - hw), (24 + hw, 48)])
-        for c in range(3):
-            for r in range(3):
-                ox, oy = c * 16, r * 16
-                merged = []
-                for y in range(oy, oy + 16):
-                    for a, b in rows[y]:
-                        a2, b2 = max(a, ox), min(b, ox + 16)
-                        if a2 >= b2:
-                            continue
-                        for m in merged:
-                            if m[0] == a2 and m[1] == b2 and m[3] == y:
-                                m[3] = y + 1
-                                break
-                        else:
-                            merged.append([a2, b2, y, y + 1])
-                els = [box([a, y0, 3], [b, y1, 13], "#front", "#front", "#edge", 48, 48, ox, oy) for a, b, y0, y1 in merged]
-                if c == 0 and r == 1:
-                    els.append(plain([2, 4, 13], [10, 12, 14], "#steel", [0, 0, 8, 8]))   # arm housing
-                model_with(f"{name}_frame_{c}_{r}", {"front": fr, "edge": edge, "steel": steel, "particle": fr}, els, None)
-        door_states(name, 3, 3, lambda c, r, w, o, n=name: f"{n}_frame_{c}_{r}")
-        icon = Canvas(48, 48, seed=1)
-        for j in range(48):
-            for i in range(48):
-                d = math.hypot(i + 0.5 - 24, j + 0.5 - 24)
-                icon.px(i, j, dtex.get(i, j) if d < VAULT_R else ftex.get(i, j))
-        for k in range(-7, 8):
-            icon.px(24 + k, 24, CHROME)
-            icon.px(24, 24 + k, CHROME)
+        # the door: round front and back faces and a 16-sided wall, centred on (8, 8) (models must stay within
+        # -16..32; the renderer moves it to the middle of the frame)
+        els = [face([-12, -12, 13], [28, 28, 13], "#front", 48, 48, "s", shift=(16, 16)),
+               face([-12, -12, 3], [28, 28, 3], "#front", 48, 48, "n", shift=(16, 16))]
+        els += tube(8, 8, VAULT_R - 0.05, 3, 13, "#edge")
+        model_with(f"{name}_body", {"front": dr, "edge": edge, "particle": dr}, els, CUTOUT_MIPPED, None)
+        holed_frame(name, {"front": fr, "edge": edge, "steel": steel, "particle": fr}, 3, 24, 24, VAULT_R, 3, 13,
+                    lambda c, r: [plain([2, 4, 13], [10, 12, 14], "#steel", [0, 0, 8, 8])] if (c, r) == (0, 1) else [])
+        icon = ftex.copy()
+        icon.paste(dtex)
+        icon.fill(icon.capsule(17, 24, 31, 24, 1.6) + icon.capsule(24, 17, 24, 31, 1.6), CHROME)
+        icon.fill(icon.disc(24, 24, 2.6), CHROME)
         save_icon(icon, name)
         loot_self(name)
     shaped("vault_door", ["BOB", "OCO", "BOB"], {"B": "iron_block", "O": "obsidian", "C": "clock"}, t("vault_door"), 1, "redstone")
@@ -394,47 +344,46 @@ def vault_doors():
 
 def cell_panel_tex(secure):
     """32x32 picture of the lifting panel (x 1..31, y 0..29 of the door): barred glass over a kick plate."""
-    c = Canvas(32, 32, fill=CLEAR, seed=580 + secure)
+    c = HD(32, 32, seed=580 + secure)
     steel = (110, 116, 126)
-    for j in range(32):
-        y = 31 - j
-        for i in range(32):
-            if y > 28 or i < 1 or i > 30:
-                continue
-            if y < 5 or y > 26 or i < 3 or i > 28:
-                col = shade(steel, 0.9 + 0.1 * ((i + y) % 2))
-                if y < 5 and secure and 1 <= y <= 3:
-                    col = DEEP_RED if (i // 3) % 2 else (230, 230, 236)
-                elif y < 5 and not secure and 1 <= y <= 3:
-                    col = HAZARD if (i // 3) % 2 else BLACK
-                c.px(i, j, col)
-            elif i % 5 == 0:
-                c.px(i, j, shade(steel, 1.15))       # bars
-                if i % 10 == 0:
-                    c.px(i, j, shade(steel, 0.8))
-            elif y == 15:
-                c.px(i, j, shade(steel, 1.05))       # cross brace
-            else:
-                glass = (150, 220, 230) if not secure else (220, 170, 170)
-                hi = (i - y) % 11 == 0
-                c.px(i, j, (235, 250, 255) if hi else glass, 160 if hi else 70)
-    c.bevel(1, 3, 30, 29, (150, 156, 166), (70, 74, 82))
+    top = 32 - 29          # canvas y of the panel's top edge
+    c.panel(1, top, 30, 29, steel, r=1.0, amp=2)
+    # the glass pane, cut into the steel
+    gx0, gy0, gx1, gy1 = 3.2, top + 2.2, 28.8, 32 - 5.2
+    pane = c.box(gx0, gy0, gx1, gy1, 0.8)
+    c.fill(c.box(gx0 - 0.5, gy0 - 0.5, gx1 + 0.5, gy1 + 0.5, 1.2), (60, 64, 72))
+    c.erase(pane)
+    glass = (150, 220, 230) if not secure else (220, 170, 170)
+    c.fill(pane, glass, 0.28)
+    k = c.X + c.Y * 0.8
+    c.fill(pane * (((k % 14) > 4) & ((k % 14) < 5.6)), (235, 250, 255), 0.4)
+    c.fill(pane * (((k % 14) > 6.4) & ((k % 14) < 6.9)), (235, 250, 255), 0.35)
+    # round bars, shaded across their width, and a cross brace
+    for x0 in range(5, 28, 5):
+        u = (c.X - x0) / 0.7
+        bar = c.box(x0 - 0.7, gy0, x0 + 0.7, gy1) * pane
+        col = np.clip(np.asarray(steel, np.float32)[None, None] * (1.25 - 0.45 * np.abs(u + 0.3))[..., None], 0, 255)
+        c.fill(bar, col)
+    brace = c.box(gx0, 16.4, gx1, 17.6)
+    c.fill(brace, tint(steel, 1.05))
+    c.fill(c.box(gx0, 17.2, gx1, 17.6), tint(steel, 0.7))
+    # kick plate stripes
+    c.stripes(2.2, 32 - 4, 27.6, 2.6, DEEP_RED if secure else HAZARD, (230, 230, 236) if secure else BLACK, 3, r=0.6)
+    for x0, y0 in ((2.2, top + 1.1), (29.8, top + 1.1), (2.2, 30.6), (29.8, 30.6)):
+        c.rivet(x0, y0, 0.55)
     return c
 
 
 def cell_doors():
     edge = edge_tex("cell_edge", (88, 92, 100), 590)
     steel = metal("cell_steel", (80, 84, 92), 591)
-    chrome = metal("cell_chrome", CHROME, 592)
-    cyl = Canvas(seed=593)
-    cyl.noisy(0, 0, 16, 16, (50, 54, 60), 4)
-    for j in range(0, 16, 4):
-        cyl.rect(0, j, 16, 1, (90, 94, 100))
-    cyl.save("block/cell_cylinder")
-    hz = Canvas(seed=594)
-    stripes(hz, 0, 0, 16, 16, size=3)
+    chrome = chrome_tex("cell_chrome", 592)
+    chrome_tex("cell_cylinder", 593, (64, 68, 76))
+    hz = HD(seed=594)
+    hz.stripes(0, 0, 16, 16, HAZARD, BLACK, 3)
+    hz.bevel(0, 0, 16, 16, (255, 230, 140), (20, 20, 24), 0.6)
     hz.save("block/cell_clamp")
-    write_model("cell_rod", {"chrome": chrome, "particle": chrome}, [plain([0, 0, 10.5], [2, 1, 12.5], "#chrome", [0, 0, 2, 1])], None)
+    write_model("cell_rod", {"chrome": chrome, "particle": chrome}, tube(1, 11.5, 0.75, 0, 1, "#chrome", thick=0.75, axis="y"), None)
     write_model("cell_clamp", {"clamp": t("block/cell_clamp"), "particle": t("block/cell_clamp")},
                 [plain([0, 0, 9], [2, 4, 10.5], "#clamp", [0, 0, 2, 4])], None)
     for secure in (0, 1):
@@ -455,8 +404,8 @@ def cell_doors():
                 els.append(plain([x_side[0], 0, 4], [x_side[1], 16, 12], "#edge"))
                 els.append(plain([x_flange[0], 0, 4], [x_flange[1], 16, 6.5], "#steel"))
                 if r == 0:
-                    cx = 0.5 if c == 0 else 13.5
-                    els.append(plain([cx, 1, 10], [cx + 2, 12, 13], "#cyl", [0, 0, 2, 11]))      # hydraulic cylinder
+                    cx = 1.5 if c == 0 else 14.5
+                    els += tube(cx, 11.5, 1.1, 1, 12, "#cyl", thick=1.1, axis="y")             # hydraulic cylinder
                     els.append(plain([0, 0, 4], [16, 0.5, 12], "#edge"))                          # sill
                 if r == 1:
                     els.append(plain([0, 13, 4], [16, 16, 6.5], "#steel"))                        # header, behind the slot
@@ -464,14 +413,11 @@ def cell_doors():
                 model_with(f"{name}_frame_{c}_{r}", {"edge": edge, "steel": steel, "cyl": t("block/cell_cylinder"), "trim": trim,
                                                     "particle": steel}, els)
         door_states(name, 2, 2, lambda c, r, w, o, n=name: f"{n}_frame_{c}_{r}")
-        icon = Canvas(32, 32, seed=1)
-        icon.rect(0, 0, 32, 32, (70, 74, 82))
-        for j in range(32):
-            for i in range(32):
-                p = pic.get(i, j)
-                if p[3]:
-                    icon.px(i, j, p[:3] if p[3] > 120 else mix((40, 50, 60), p[:3], 0.6))
-        stripes(icon, 0, 0, 32, 3, a=accent(secure), size=3)
+        icon = HD(32, 32, seed=1)
+        icon.panel(0, 0, 32, 32, (70, 74, 82), r=0.8)
+        icon.fill(icon.box(3, 5, 29, 27), (40, 50, 60))
+        icon.paste(pic)
+        icon.stripes(0, 0, 32, 3, accent(secure), BLACK, 3)
         save_icon(icon, name)
         loot_self(name)
     shaped("containment_cell_door", ["IBI", "GPG", "IBI"], {"I": "iron_ingot", "B": "iron_bars", "G": t("reinforced_glass"), "P": "piston"},
@@ -483,45 +429,43 @@ def cell_doors():
 # ---- airlock door (2x2) --------------------------------------------------------------------------------------
 
 def airlock_tex(secure):
-    c = Canvas(32, 32, seed=600 + secure)
+    c = HD(32, 32, seed=600 + secure)
     base = (196, 202, 210) if not secure else (150, 154, 164)
     acc = accent(secure)
-    c.noisy(0, 0, 32, 32, base, 3)
-    # hazard band round the edge
-    stripes(c, 0, 0, 32, 3, a=acc, size=3)
-    stripes(c, 0, 29, 32, 3, a=acc, size=3)
-    stripes(c, 0, 0, 3, 32, a=acc, size=3, flip=True)
-    stripes(c, 29, 0, 3, 32, a=acc, size=3, flip=True)
-    # porthole
-    for j in range(32):
-        for i in range(32):
-            d = math.hypot(i + 0.5 - 16, j + 0.5 - 11)
-            if d < 4.5:
-                c.px(i, j, (40, 60, 72) if (i - j) % 6 else (150, 190, 210))
-            elif d < 6:
-                c.px(i, j, (90, 96, 106))
-            elif d < 6.8:
-                c.px(i, j, shade(base, 1.15))
+    c.stripes(0, 0, 32, 32, acc, BLACK, 3)
+    c.panel(3, 3, 26, 26, base, r=1.6, amp=2)
+    # porthole: a bolted ring round dark glass
+    c.fill(c.disc(16.5, 11, 7.2), tint(base, 0.6))
+    c.fill(c.disc(16, 10.5, 7.0), tint(base, 1.15))
+    c.fill(c.disc(16, 10.5, 6.0), (90, 96, 106))
+    for k in range(8):
+        a = math.radians(k * 45 + 22.5)
+        c.rivet(16 + math.cos(a) * 5.3, 10.5 + math.sin(a) * 5.3, 0.45)
+    port = c.disc(16, 10.5, 4.4)
+    c.fill(port, (34, 52, 64))
+    c.shade(port, 1 + 0.5 * np.clip((c.Y - 6) / 9, 0, 1))
+    k = (c.X - 16) + (c.Y - 10.5) * 0.8
+    c.fill(port * ((k > -2.4) & (k < -1.2)), (190, 220, 235), 0.6)
+    c.fill(port * ((k > -0.4) & (k < 0.1)), (190, 220, 235), 0.45)
     # ribs and a handle recess
-    for y in (19, 24):
-        c.rect(4, y, 24, 1, shade(base, 0.75))
-        c.rect(4, y + 1, 24, 1, shade(base, 1.1))
-    c.rect(5, 13, 3, 6, (60, 64, 72))
-    c.rect(6, 14, 1, 4, CHROME)
+    for y in (19.5, 24):
+        c.groove(5, y, 27, y, base, 0.6)
+    c.fill(c.box(5, 13, 8.2, 19, 1.2), (52, 56, 64))
+    c.fill(c.capsule(6.6, 14.2, 6.6, 17.8, 0.9), CHROME)
     # warning triangle
-    for k in range(5):
-        c.rect(24 - k, 14 + k, 1 + 2 * k, 1, acc)
-    c.px(24, 15, BLACK)
-    c.px(24, 16, BLACK)
-    c.px(24, 18, BLACK)
-    c.bevel(0, 0, 32, 32, shade(base, 1.2), shade(base, 0.6))
-    wear(c, 30, 3, 3, 29, 29)
+    c.fill(c.poly([(24, 13.2), (27.6, 19.2), (20.4, 19.2)]), BLACK)
+    c.fill(c.poly([(24, 14.2), (26.8, 18.7), (21.2, 18.7)]), acc)
+    c.fill(c.capsule(24, 15.4, 24, 17.0, 0.6), BLACK)
+    c.fill(c.disc(24, 17.9, 0.35), BLACK)
+    c.bevel(0, 0, 32, 32, tint(base, 1.2), tint(base, 0.6), 0.6)
+    c.grime(0.1)
+    c.scratches(8, (3, 3, 29, 29), col=(120, 124, 130))
     return c
 
 
 def airlock_doors():
     edge = edge_tex("airlock_edge", (120, 126, 134), 610)
-    chrome = metal("airlock_chrome", CHROME, 611)
+    chrome = chrome_tex("airlock_chrome", 611)
     write_model("airlock_latch", {"chrome": chrome, "particle": chrome}, [plain([22, 0, 11], [32, 2, 11.6], "#chrome", [0, 0, 10, 2])], None)
     for secure in (0, 1):
         name = "secure_airlock_door" if secure else "airlock_door"
@@ -545,19 +489,16 @@ def airlock_doors():
 # ---- elevator door (2x2) -------------------------------------------------------------------------------------
 
 def brushed(seed, base, w=16, h=16):
-    c = Canvas(w, h, seed=seed)
-    c.noisy(0, 0, w, h, base, 2)
-    for i in range(w):
-        k = 0.94 + 0.12 * c.rng.random()
-        for j in range(h):
-            p = c.get(i, j)
-            c.px(i, j, shade(p[:3], k))
+    c = HD(w, h, seed=seed, grain=0.015)
+    c.brushed(0, 0, w, h, base, horizontal=False, amp=0.07)
+    c.shade(1, 1 + 0.06 * np.clip(1 - c.Y / h, 0, 1))
     return c
 
 
 def elevator_doors():
     fast = brushed(630, (176, 182, 190))
-    fast.rect(15, 0, 1, 16, (40, 40, 44))
+    fast.rect(15.3, 0, 0.7, 16, (40, 40, 44))
+    fast.rect(14.9, 0, 0.4, 16, (220, 224, 230), op=0.6)
     fast.save("block/elevator_fast")
     slow = brushed(631, (150, 156, 164))
     slow.save("block/elevator_slow")
@@ -573,15 +514,16 @@ def elevator_doors():
             model_with(f"elevator_door_{kind}_{side}", {"p": tex, "e": edge, "particle": tex}, [el([x0, 0, z0], [x1, 26, z1], faces)], None, None)
     # frame: brushed jambs and a dark header with the display window and call button
     jamb = brushed(633, (140, 146, 154))
-    jamb.bevel(0, 0, 16, 16, (180, 186, 194), (90, 94, 102))
+    jamb.bevel(0, 0, 16, 16, (180, 186, 194), (90, 94, 102), 0.5)
     jamb.save("block/elevator_jamb")
-    header = Canvas(32, 16, seed=634)
-    header.noisy(0, 0, 32, 16, (52, 54, 60), 3)
-    header.bevel(0, 10, 32, 6, (90, 94, 102), (30, 32, 36))
-    header.rect(10, 11, 12, 4, (20, 6, 4))           # display window (the renderer writes in it)
-    header.bevel(9, 10, 14, 6, (30, 32, 36), (110, 114, 122))
-    header.rect(24, 11, 4, 4, (90, 94, 102))
-    header.rect(25, 12, 2, 2, AMBER)                  # call button
+    header = HD(32, 16, seed=634)
+    header.brushed(0, 0, 32, 16, (52, 54, 60))
+    header.bevel(0, 10, 32, 6, (90, 94, 102), (30, 32, 36), 0.5)
+    header.fill(header.box(9, 10.4, 23, 15.6, 0.9), (110, 114, 122))
+    header.rect(9.5, 10.9, 13, 4.2, (20, 6, 4), r=0.7)                  # display window (the renderer writes in it)
+    header.fill(header.box(9.8, 11.1, 22.2, 11.8, 0.3), (255, 255, 255), 0.08)
+    header.fill(header.disc(26, 13, 1.9), (90, 94, 102))
+    header.lamp(26, 13, 1.2, AMBER)                                     # call button
     header.save("block/elevator_header")
     for c in range(2):
         for r in range(2):
@@ -592,7 +534,6 @@ def elevator_doors():
                 if c == 1:
                     els.append(plain([14, 0, z0], [16, 16, z0 + 1], "#jamb", [14, 0, 16, 16]))
                 if r == 1:
-                    # 6 px header across the top: picture row 10..16 of the 32x16 header
                     u0, u1 = (0, 8) if c == 0 else (8, 16)
                     f = {"south": {"texture": "#header", "uv": [u0, 10, u1, 16]}, "north": {"texture": "#header", "uv": [u1, 10, u0, 16]},
                          "up": {"texture": "#jamb"}, "down": {"texture": "#jamb"}, "east": {"texture": "#jamb"}, "west": {"texture": "#jamb"}}
@@ -600,12 +541,10 @@ def elevator_doors():
             model_with(f"elevator_door_frame_{c}_{r}", {"jamb": t("block/elevator_jamb"), "header": t("block/elevator_header"),
                                                        "particle": t("block/elevator_jamb")}, els)
     door_states("elevator_door", 2, 2, lambda c, r, w, o: f"elevator_door_frame_{c}_{r}")
-    icon = Canvas(32, 32, seed=1)
-    for j in range(32):
-        for i in range(32):
-            icon.px(i, j, fast.get(i % 16, j % 16))
-    icon.rect(15, 6, 2, 26, (40, 40, 44))
-    icon.img.paste(header.img.crop((0, 10, 32, 16)), (0, 0))
+    icon = brushed(635, (176, 182, 190), 32, 32)
+    icon.rect(15.2, 6, 1.6, 26, (40, 40, 44))
+    icon.rect(0, 0, 32, 6, (52, 54, 60))
+    icon.rect(9.5, 1, 13, 4, (20, 6, 4), r=0.7)
     icon.rect(0, 6, 2, 26, (140, 146, 154))
     icon.rect(30, 6, 2, 26, (140, 146, 154))
     save_icon(icon, "elevator_door")
@@ -617,30 +556,37 @@ def elevator_doors():
 # ---- floor hatch ---------------------------------------------------------------------------------------------
 
 def floor_hatch():
-    lid = Canvas(seed=640)
-    lid.noisy(0, 0, 16, 16, (104, 108, 114), 4)
-    for j in range(16):
-        for i in range(16):
-            if (i + 2 * j) % 6 == 0 or (2 * i - j) % 6 == 0:
-                lid.px(i, j, (150, 154, 160))            # diamond plate
-    lid.rect(1, 1, 14, 1, HAZARD)
-    lid.rect(1, 14, 14, 1, HAZARD)
-    lid.rect(1, 1, 1, 14, HAZARD)
-    lid.rect(14, 1, 1, 14, HAZARD)
+    lid = HD(seed=640)
+    base = (104, 108, 114)
+    lid.brushed(0, 0, 16, 16, base, amp=0.04)
+    # diamond tread plate: little raised lozenges in alternating directions
+    for j in range(5):
+        for i in range(5):
+            x, y = 2.2 + i * 2.9, 2.2 + j * 2.9
+            dx = 0.8 if (i + j) % 2 else -0.8
+            lid.fill(lid.capsule(x - dx + 0.25, y - 0.8 + 0.25, x + dx + 0.25, y + 0.8 + 0.25, 0.75), (40, 42, 46), 0.4)
+            lid.fill(lid.capsule(x - dx, y - 0.8, x + dx, y + 0.8, 0.7), (156, 160, 166))
+            lid.fill(lid.capsule(x - dx * 0.8, y - 0.65, x, y, 0.3), (210, 214, 220), 0.7)
+    band = lid.box(0.6, 0.6, 15.4, 15.4, 1.4) * (1 - lid.box(1.6, 1.6, 14.4, 14.4, 0.6))
+    lid.fill(band, HAZARD)
+    lid.bevel(0.6, 0.6, 14.8, 14.8, (255, 230, 140), (120, 90, 20), 0.35, 1.4)
+    lid.grime(0.14)
     lid.save("block/floor_hatch_lid")
-    under = Canvas(seed=641)
-    under.noisy(0, 0, 16, 16, (70, 74, 80), 4)
+    under = HD(seed=641)
+    under.brushed(0, 0, 16, 16, (70, 74, 80))
     for j in (4, 11):
-        under.rect(1, j, 14, 1, (50, 52, 58))
+        under.panel(1, j - 0.6, 14, 1.4, (60, 62, 68), r=0.6, amp=1)
     under.save("block/floor_hatch_under")
-    rim = Canvas(seed=642)
-    stripes(rim, 0, 0, 16, 16, size=2)
+    rim = HD(seed=642)
+    rim.stripes(0, 0, 16, 16, HAZARD, BLACK, 2)
+    rim.grime(0.15)
     rim.save("block/floor_hatch_rim")
     edge = edge_tex("floor_hatch_edge", (84, 88, 96), 643)
-    wheel = Canvas(seed=644)
-    wheel.noisy(0, 0, 16, 16, (180, 44, 38), 5)
+    wheel = HD(seed=644)
+    wheel.noisy(0, 0, 16, 16, (180, 44, 38), 3)
+    wheel.shade(1, 1 + 0.2 * np.cos(wheel.Y / 16 * math.pi * 2))
     wheel.save("block/floor_hatch_wheel")
-    chrome = metal("floor_hatch_chrome", CHROME, 645)
+    chrome = chrome_tex("floor_hatch_chrome", 645)
     lidf = {"up": {"texture": "#lid", "uv": [1, 1, 15, 15]}, "down": {"texture": "#under", "uv": [1, 1, 15, 15]},
             "north": {"texture": "#edge"}, "south": {"texture": "#edge"}, "east": {"texture": "#edge"}, "west": {"texture": "#edge"}}
     write_model("floor_hatch_lid", {"lid": t("block/floor_hatch_lid"), "under": t("block/floor_hatch_under"), "edge": edge,
@@ -648,10 +594,9 @@ def floor_hatch():
                 [el([1, 13, 1], [15, 16, 15], lidf),
                  plain([3, 14, 14.5], [6, 16.5, 16], "#edge"), plain([10, 14, 14.5], [13, 16.5, 16], "#edge")], None)
     write_model("floor_hatch_wheel", {"wheel": t("block/floor_hatch_wheel"), "chrome": chrome, "particle": t("block/floor_hatch_wheel")}, [
-        plain([4, 16.5, 4], [12, 17.5, 5], "#wheel"), plain([4, 16.5, 11], [12, 17.5, 12], "#wheel"),
-        plain([4, 16.5, 5], [5, 17.5, 11], "#wheel"), plain([11, 16.5, 5], [12, 17.5, 11], "#wheel"),
-        plain([7.5, 16.2, 5], [8.5, 16.8, 11], "#chrome"), plain([5, 16.2, 7.5], [11, 16.8, 8.5], "#chrome"),
-        plain([6.5, 16, 6.5], [9.5, 17.6, 9.5], "#chrome")], None)
+        *tube(8, 8, 4, 16.5, 17.5, "#wheel", thick=0.9, axis="y"),
+        plain([7.5, 16.2, 4.5], [8.5, 16.8, 11.5], "#chrome"), plain([4.5, 16.2, 7.5], [11.5, 16.8, 8.5], "#chrome"),
+        *tube(8, 8, 1.5, 16, 17.6, "#chrome", thick=1.5, axis="y")], None)
     write_model("floor_hatch_latch", {"chrome": chrome, "particle": chrome}, [boxed([7, 13.5, -0.5], [9, 15, 2.5], "#chrome")], None)
     for half, y0 in (("top", 13), ("bottom", 0)):
         els = [plain([0, y0, 0], [16, y0 + 3, 1], "#rim"), plain([0, y0, 15], [16, y0 + 3, 16], "#rim"),
@@ -665,40 +610,13 @@ def floor_hatch():
                 m["y"] = rot
             v[f"facing={d},half={half}"] = m
     states("floor_hatch", v)
-    icon = Canvas(16, 16, seed=1)
-    icon.img.paste(lid.img, (0, 0))
-    icon.bevel(0, 0, 16, 16, HAZARD, BLACK)
-    for i in range(4, 12):
-        icon.px(i, 4, (200, 50, 44))
-        icon.px(i, 11, (200, 50, 44))
-        icon.px(4, i, (200, 50, 44))
-        icon.px(11, i, (200, 50, 44))
-    icon.rect(7, 7, 2, 2, CHROME)
+    icon = lid.copy()
+    icon.fill(icon.ring(8, 8, 3.3, 4.2), (200, 50, 44))
+    icon.fill(icon.capsule(8, 4.5, 8, 11.5, 0.7) + icon.capsule(4.5, 8, 11.5, 8, 0.7), CHROME)
+    icon.fill(icon.disc(8, 8, 1.3), CHROME)
     save_icon(icon, "floor_hatch")
     loot_self("floor_hatch")
     shapeless("floor_hatch", ["iron_trapdoor", "iron_ingot", "iron_ingot", "redstone"], t("floor_hatch"), 1, "redstone")
-
-
-def _span(a, b):
-    """UV range for a face edge from a to b, shifted to lie inside 0..16 (auto-UV would leave the sprite)."""
-    lo, hi = min(a, b), max(a, b)
-    if hi - lo >= 16:
-        return 0, 16
-    base = math.floor(lo / 16) * 16
-    lo, hi = lo - base, hi - base
-    if hi > 16:
-        lo, hi = 16 - (hi - lo), 16
-    return round(lo, 3), round(hi, 3)
-
-
-def boxed(frm, to, tex):
-    """Like plain(), but with explicit per-face UVs that never sample outside the texture."""
-    (x0, x1), (y0, y1), (z0, z1) = _span(frm[0], to[0]), _span(frm[1], to[1]), _span(frm[2], to[2])
-    v = [16 - y1, 16 - y0]
-    f = {"north": [16 - x1, v[0], 16 - x0, v[1]], "south": [x0, v[0], x1, v[1]],
-         "west": [z0, v[0], z1, v[1]], "east": [16 - z1, v[0], 16 - z0, v[1]],
-         "up": [x0, z0, x1, z1], "down": [x0, 16 - z1, x1, 16 - z0]}
-    return el(frm, to, {d: {"texture": tex, "uv": uv} for d, uv in f.items()})
 
 
 # ---- revolving door ------------------------------------------------------------------------------------------
@@ -707,27 +625,41 @@ DRUM_R = 23.25
 
 
 def revolving_door():
-    glass = Canvas(seed=650)
-    for j in range(16):
-        for i in range(16):
-            hi = (i + j) % 13 == 0
-            glass.px(i, j, (235, 250, 255) if hi else (170, 220, 230), 150 if hi else 60)
+    glass = HD(seed=650, grain=0)
+    g = glass.box(0, 0, 16, 16)
+    glass.fill(g, (170, 220, 230), 0.22)
+    k = glass.X + glass.Y * 0.5
+    glass.fill(g * (((k % 16) > 3) & ((k % 16) < 4.6)), (240, 252, 255), 0.45)
+    glass.fill(g * (((k % 16) > 5.4) & ((k % 16) < 5.9)), (240, 252, 255), 0.35)
     glass.save("block/revolving_glass")
     frame = metal("revolving_metal", (54, 58, 66), 651)
-    bright = metal("revolving_chrome", CHROME, 652)
-    floor = Canvas(seed=653)
-    floor.noisy(0, 0, 16, 16, (40, 42, 46), 4)
-    for j in range(0, 16, 2):
-        floor.rect(0, j, 16, 1, (56, 58, 62))
+    bright = chrome_tex("revolving_chrome", 652)
+    # round floor and roof pictures (48 px across: the drum is three blocks wide)
+    floor = HD(48, 48, seed=653)
+    d = floor.dist(24, 24)
+    disc = floor.disc(24, 24, 24)
+    floor.fill(disc, (40, 42, 46))
+    floor.fill(disc * ((d % 2.4) < 0.9), (58, 60, 66))                  # rubber mat rings
+    floor.fill(floor.ring(24, 24, 22.6, 24), (150, 156, 166))
+    floor.fill(floor.ring(24, 24, 22.6, 23.1), (210, 216, 224), 0.7)
+    floor.grime(0.12, cell=8)
     floor.save("block/revolving_floor")
-    fl = t("block/revolving_floor")
-    tex = {"metal": frame, "chrome": bright, "floor": fl, "glass": t("block/revolving_glass")}
+    roof = HD(48, 48, seed=654)
+    roof.brushed(0, 0, 48, 48, (54, 58, 66))
+    roof.fill(roof.ring(24, 24, 21, 21.6), (30, 32, 36))
+    roof.fill(roof.ring(24, 24, 21.6, 22.1), (110, 116, 126), 0.7)
+    for k2 in range(16):
+        a = math.radians(k2 * 22.5)
+        roof.rivet(24 + math.cos(a) * 22.8, 24 + math.sin(a) * 22.8, 0.45)
+    roof.fill(roof.disc(24, 24, 2.4), (170, 176, 186))
+    roof.erase(1 - disc)
+    roof.save("block/revolving_roof")
+    tex = {"metal": frame, "chrome": bright, "floor": t("block/revolving_floor"), "roof": t("block/revolving_roof"),
+           "glass": t("block/revolving_glass")}
 
-    def disc(y0, y1, r, texname):
-        out = []
-        for z0, z1, hw in disc_rows(8, 8, r):
-            out.append(boxed([8 - hw, y0, z0], [8 + hw, y1, z1], texname))
-        return out
+    def flat(y, side, texname):
+        f = {side: {"texture": texname, "uv": [0, 0, 16, 16]}}
+        return el([-16, y, -16], [32, y, 32], f)
 
     def segments(y0, y1, thick, texname):
         """Short straight pieces along the two closed arcs of the drum (walls on the +x and -x sides)."""
@@ -743,14 +675,15 @@ def revolving_door():
                 out.append(e)
         return out
 
-    frame_els = disc(0, 0.25, 24, "#floor") + disc(30, 32, 24, "#metal") + [boxed([6.5, 0, 6.5], [9.5, 30, 9.5], "#chrome")]
+    frame_els = [flat(0.25, "up", "#floor"), flat(32, "up", "#roof"), flat(30, "down", "#roof")]
+    frame_els += tube(8, 8, 24, 30, 32, "#metal", thick=0.6, axis="y")
+    frame_els += tube(8, 8, 1.5, 0, 30, "#chrome", thick=1.5, axis="y")
     frame_els += segments(0.25, 1.5, 1.0, "#metal") + segments(28.5, 30, 1.0, "#metal")
-    # mullions at the ends of each glass wall
     for side in (0, 180):
         for a in (-56, 56):
             ang = math.radians(a + side)
             cx, cz = 8 + math.cos(ang) * DRUM_R, 8 + math.sin(ang) * DRUM_R
-            frame_els.append(boxed([cx - 0.75, 0.25, cz - 0.75], [cx + 0.75, 30, cz + 0.75], "#chrome"))
+            frame_els += tube(cx, cz, 0.8, 0.25, 30, "#chrome", thick=0.8, axis="y")
     model_with("revolving_door_frame", dict(tex, particle=frame), frame_els, None, None)
     model_with("revolving_door_glass", dict(tex, particle=t("block/revolving_glass")), segments(1.5, 28.5, 0.4, "#glass"), None, None)
     wing = [boxed([9.5, 0.5, 7.4], [11, 29.5, 8.6], "#metal"), boxed([28.5, 0.5, 7.25], [30, 29.5, 8.75], "#metal"),
@@ -763,18 +696,12 @@ def revolving_door():
     from gen_facility import model
     model("revolving_door_cell", {"textures": {"particle": frame}})
     states("revolving_door", {"": {"model": t("block/revolving_door_cell")}})
-    icon = Canvas(16, 16, seed=1)
-    for j in range(16):
-        for i in range(16):
-            d = math.hypot(i + 0.5 - 8, j + 0.5 - 8)
-            if d < 7.5:
-                icon.px(i, j, (150, 205, 220))
-            if 6.5 < d < 7.5 and abs(i + 0.5 - 8) > 3:
-                icon.px(i, j, (54, 58, 66))
-    for k in range(-7, 8):
-        icon.px(8 + k, 8 + k // 3, (54, 58, 66))
-        icon.px(8 - k // 3, 8 + k, (54, 58, 66))
-    icon.rect(7, 7, 2, 2, CHROME)
+    icon = HD(16, 16, seed=1)
+    icon.glass(icon.disc(8, 8, 7.5), (150, 205, 220), 0.9)
+    arc = icon.ring(8, 8, 6.5, 7.5) * (np.abs(icon.X - 8) > 3)
+    icon.fill(arc, (54, 58, 66))
+    icon.fill(icon.capsule(1.5, 6, 14.5, 10, 0.7) + icon.capsule(6, 14.5, 10, 1.5, 0.7), (54, 58, 66))
+    icon.fill(icon.disc(8, 8, 1.2), CHROME)
     save_icon(icon, "revolving_door")
     loot_self("revolving_door")
     shaped("revolving_door", ["GIG", "GRG", "GIG"], {"G": t("reinforced_glass_pane"), "I": "iron_ingot", "R": "redstone"},

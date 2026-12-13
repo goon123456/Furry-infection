@@ -1,6 +1,6 @@
 {
   "textures": {
-    "frame": "latexoutbreak:block/iris_door_frame",
+    "front": "latexoutbreak:block/iris_door_frame",
     "edge": "latexoutbreak:block/iris_edge",
     "particle": "latexoutbreak:block/iris_door_frame"
   },
@@ -9,7 +9,7 @@
       "from": [
         0,
         0,
-        10.5
+        11
       ],
       "to": [
         16,
@@ -18,16 +18,30 @@
       ],
       "faces": {
         "south": {
-          "texture": "#frame",
+          "texture": "#front",
           "uv": [
             5.333333333333333,
             0.0,
             10.666666666666666,
             5.333333333333333
           ]
-        },
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        5
+      ],
+      "faces": {
         "north": {
-          "texture": "#frame",
+          "texture": "#front",
           "uv": [
             10.666666666666666,
             0.0,
@@ -46,62 +60,21 @@
       "to": [
         16,
         16,
-        5.5
+        11
       ],
       "faces": {
-        "south": {
-          "texture": "#frame",
-          "uv": [
-            5.333333333333333,
-            0.0,
-            10.666666666666666,
-            5.333333333333333
-          ]
-        },
-        "north": {
-          "texture": "#frame",
-          "uv": [
-            10.666666666666666,
-            0.0,
-            5.333333333333333,
-            5.333333333333333
-          ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        15,
-        5.5
-      ],
-      "to": [
-        16,
-        16,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#edge"
-        },
-        "south": {
-          "texture": "#edge"
-        },
-        "east": {
-          "texture": "#edge"
-        },
-        "west": {
-          "texture": "#edge"
-        },
         "up": {
-          "texture": "#edge"
-        },
-        "down": {
-          "texture": "#edge"
+          "texture": "#edge",
+          "uv": [
+            0,
+            5,
+            16,
+            11
+          ]
         }
       }
     }
   ],
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout"
+  "render_type": "minecraft:cutout_mipped"
 }

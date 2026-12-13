@@ -1,6 +1,6 @@
 {
   "textures": {
-    "frame": "latexoutbreak:block/secure_iris_door_frame",
+    "front": "latexoutbreak:block/secure_iris_door_frame",
     "edge": "latexoutbreak:block/iris_edge",
     "particle": "latexoutbreak:block/secure_iris_door_frame"
   },
@@ -9,7 +9,7 @@
       "from": [
         0,
         0,
-        10.5
+        11
       ],
       "to": [
         16,
@@ -18,16 +18,30 @@
       ],
       "faces": {
         "south": {
-          "texture": "#frame",
+          "texture": "#front",
           "uv": [
             0.0,
             10.666666666666666,
             5.333333333333333,
             16.0
           ]
-        },
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        5
+      ],
+      "faces": {
         "north": {
-          "texture": "#frame",
+          "texture": "#front",
           "uv": [
             5.333333333333333,
             10.666666666666666,
@@ -46,94 +60,30 @@
       "to": [
         16,
         16,
-        5.5
+        11
       ],
       "faces": {
-        "south": {
-          "texture": "#frame",
+        "west": {
+          "texture": "#edge",
           "uv": [
-            0.0,
-            10.666666666666666,
-            5.333333333333333,
-            16.0
+            5,
+            0,
+            11,
+            16
           ]
         },
-        "north": {
-          "texture": "#frame",
+        "down": {
+          "texture": "#edge",
           "uv": [
-            5.333333333333333,
-            10.666666666666666,
-            0.0,
-            16.0
+            0,
+            5,
+            16,
+            11
           ]
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        5.5
-      ],
-      "to": [
-        1,
-        16,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#edge"
-        },
-        "south": {
-          "texture": "#edge"
-        },
-        "east": {
-          "texture": "#edge"
-        },
-        "west": {
-          "texture": "#edge"
-        },
-        "up": {
-          "texture": "#edge"
-        },
-        "down": {
-          "texture": "#edge"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        0,
-        5.5
-      ],
-      "to": [
-        16,
-        1,
-        10.5
-      ],
-      "faces": {
-        "north": {
-          "texture": "#edge"
-        },
-        "south": {
-          "texture": "#edge"
-        },
-        "east": {
-          "texture": "#edge"
-        },
-        "west": {
-          "texture": "#edge"
-        },
-        "up": {
-          "texture": "#edge"
-        },
-        "down": {
-          "texture": "#edge"
         }
       }
     }
   ],
   "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout"
+  "render_type": "minecraft:cutout_mipped"
 }

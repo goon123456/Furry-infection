@@ -3,6 +3,7 @@
     "metal": "latexoutbreak:block/revolving_metal",
     "chrome": "latexoutbreak:block/revolving_chrome",
     "floor": "latexoutbreak:block/revolving_floor",
+    "roof": "latexoutbreak:block/revolving_roof",
     "glass": "latexoutbreak:block/revolving_glass",
     "particle": "latexoutbreak:block/revolving_glass"
   },
