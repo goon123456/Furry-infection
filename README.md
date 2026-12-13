@@ -473,6 +473,41 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
   * antiserum works like drinking it
 * **Vials** (glass panes → 3 Empty Vials) and the **Vial Rack** (holds 6 vials, right-click to add, empty hand to take).
 
+## Gun mods and voice chat
+
+Both are optional: the mod notices them when they're installed and changes nothing otherwise.
+
+**TACZ (Timeless and Classics Zero).** Guns fire fast and hit hard, so with TACZ installed the infected are tuned for a
+survival-horror shootout instead of melee:
+
+| Creature | Health with TACZ (melee) | Assault rifle body shots / headshots |
+|---|---|---|
+| Goo bat | 16 (10) | 3 / 1 |
+| White goo cat | 30 (16) | 5 / 2 |
+| Goo fox | 34 (20) | 6 / 2 |
+| Goo snake, goo squid | 38 (22) | 7 / 3 |
+| Goo deer | 42 (24) | 7 / 3 |
+| Goo shark | 44 (24) | 7 / 3 |
+| Dark goo wolf | 46 (28), alpha 62 | 8 / 3 (alpha 10 / 4) |
+| Goo dragon | 60 (30) | 10 / 4 |
+| Goo tiger | 84 (36) | 14 / 5 |
+
+(Shots counted with TACZ's default AK-12, about 7.5 damage a bullet. A pistol takes about half again as many, a sniper
+rifle or a shotgun blast at close range far fewer. Juveniles have half the health.)
+
+* **Headshots** do 1.5x more on top of TACZ's own headshot bonus, so aiming pays off. The mod uses TACZ's own
+  headshot check.
+* **Goo absorbs bullets**: body shots lose 15% of their damage. Headshots, fire and explosions don't.
+* **Flinch**: a bullet staggers a creature for a moment (at most every 1.5 seconds). Tigers and alpha wolves shrug it
+  off.
+* **Gunfire is loud**: every creature within 32 blocks that isn't already hunting comes after the shooter. A gun with
+  a silencer or suppressor carries only a quarter as far.
+
+**Simple Voice Chat.** The infected can hear you talk. Normal talking carries about 16 blocks, shouting up to 32, quiet
+talk less, and whispering (Simple Voice Chat's whisper key) only 4. Creatures in earshot that aren't already hunting
+come after you, through walls, so keep your voice down when they're close. Transformed players are safe from their own
+strain as usual.
+
 ## Commands and game rules
 
 ```
@@ -505,6 +540,14 @@ All lab equipment uses animated [GeckoLib](https://geckolib.com/) models.
 | `healthMultiplier` / `damageMultiplier` | 1.0 | Creature health and attack damage |
 | `samplesPerStrain` | 3 | Samples needed to research a strain |
 | `immunitySerumStrains` / `hazmatStrains` | 3 / 5 | Strains needed for those unlocks |
+| `guns.enabled` | true | Gun balance when TACZ is installed (see [Gun mods and voice chat](#gun-mods-and-voice-chat)) |
+| `guns.healthMultiplier` | 1.0 | Scales the gun-balance health |
+| `guns.headshotMultiplier` | 1.5 | Extra headshot damage on top of TACZ's own |
+| `guns.bodyShotReduction` | 0.15 | Share of body-shot bullet damage the goo soaks up |
+| `guns.flinch` | true | Bullets briefly stagger creatures (not tigers or alpha wolves) |
+| `guns.gunshotAlertRadius` | 32 | Blocks a gunshot carries (a quarter of that with a silencer); 0 turns it off |
+| `voice.creaturesHearVoices` | true | Creatures hear Simple Voice Chat |
+| `voice.talkRadius` / `voice.whisperRadius` | 16 / 4 | Blocks normal talking and whispering carry; shouting carries up to twice as far |
 
 ## Building
 

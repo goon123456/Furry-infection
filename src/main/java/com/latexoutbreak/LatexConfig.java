@@ -18,6 +18,17 @@ public final class LatexConfig {
     public static final ModConfigSpec.DoubleValue CREATURE_HEALTH;
     public static final ModConfigSpec.DoubleValue CREATURE_DAMAGE;
 
+    public static final ModConfigSpec.BooleanValue GUN_BALANCE;
+    public static final ModConfigSpec.DoubleValue GUN_HEALTH;
+    public static final ModConfigSpec.DoubleValue GUN_HEADSHOT;
+    public static final ModConfigSpec.DoubleValue GUN_BODY_REDUCTION;
+    public static final ModConfigSpec.BooleanValue GUN_FLINCH;
+    public static final ModConfigSpec.IntValue GUN_ALERT_RADIUS;
+
+    public static final ModConfigSpec.BooleanValue VOICE_ENABLED;
+    public static final ModConfigSpec.IntValue VOICE_RADIUS;
+    public static final ModConfigSpec.IntValue VOICE_WHISPER_RADIUS;
+
     public static final ModConfigSpec.IntValue RESEARCH_SAMPLES;
     public static final ModConfigSpec.IntValue IMMUNITY_SERUM_STRAINS;
     public static final ModConfigSpec.IntValue HAZMAT_STRAINS;
@@ -46,6 +57,31 @@ public final class LatexConfig {
                 .defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
         CREATURE_DAMAGE = b.comment("Multiplies the attack damage of every creature.")
                 .defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
+        b.pop();
+
+        b.comment("Balance for gun mods. Only used when TACZ (Timeless and Classics Zero) is installed.").push("guns");
+        GUN_BALANCE = b.comment("Raise creature health and apply the rules below when TACZ is installed.",
+                        "With it off (or without TACZ), creatures keep their melee balance.")
+                .define("enabled", true);
+        GUN_HEALTH = b.comment("Multiplies the gun-balance health (a dark goo wolf takes about 8 rifle body shots at 1.0).")
+                .defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
+        GUN_HEADSHOT = b.comment("Extra damage multiplier for bullets that hit a creature's head (on top of TACZ's own headshot bonus).")
+                .defineInRange("headshotMultiplier", 1.5, 1.0, 10.0);
+        GUN_BODY_REDUCTION = b.comment("Fraction of bullet damage the goo soaks up on body shots. Headshots, fire and explosions are not reduced.")
+                .defineInRange("bodyShotReduction", 0.15, 0.0, 0.9);
+        GUN_FLINCH = b.comment("Whether bullets briefly stagger creatures (heavy ones like the tiger and alpha wolves shrug it off).")
+                .define("flinch", true);
+        GUN_ALERT_RADIUS = b.comment("Creatures within this many blocks of a gunshot come after the shooter. 0 turns it off.")
+                .defineInRange("gunshotAlertRadius", 32, 0, 128);
+        b.pop();
+
+        b.comment("Simple Voice Chat. Only used when Simple Voice Chat is installed.").push("voice");
+        VOICE_ENABLED = b.comment("Whether creatures can hear players talking in voice chat.")
+                .define("creaturesHearVoices", true);
+        VOICE_RADIUS = b.comment("How far (blocks) creatures hear normal talking. Shouting carries up to twice as far, quiet talk less.")
+                .defineInRange("talkRadius", 16, 0, 64);
+        VOICE_WHISPER_RADIUS = b.comment("How far (blocks) creatures hear whispering.")
+                .defineInRange("whisperRadius", 4, 0, 64);
         b.pop();
 
         b.comment("Research table progression").push("research");

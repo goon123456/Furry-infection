@@ -40,10 +40,13 @@ neoForge {
 
 repositories {
     maven { name = 'GeckoLib'; url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    // Simple Voice Chat's plugin API (compile only: the mod works without Simple Voice Chat installed)
+    maven { name = 'henkelmax'; url = 'https://maven.maxhenkel.de/repository/public' }
 }
 
 dependencies {
     implementation "software.bernie.geckolib:geckolib-neoforge-${minecraft_version}:${geckolib_version}"
+    compileOnly "de.maxhenkel.voicechat:voicechat-api:${voicechat_api_version}"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

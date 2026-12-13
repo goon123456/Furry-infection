@@ -19,6 +19,7 @@ final class Balance {
     private static final ResourceLocation DAMAGE = LatexOutbreak.id("config_damage");
 
     static void init() {
+        GunCompat.init();
         NeoForge.EVENT_BUS.addListener((MobSpawnEvent.PositionCheck e) -> {
             if (!(e.getEntity() instanceof LatexBeast)) return;
             MobSpawnType type = e.getSpawnType();
@@ -31,6 +32,7 @@ final class Balance {
         NeoForge.EVENT_BUS.addListener((EntityJoinLevelEvent e) -> {
             if (e.getLevel().isClientSide() || !(e.getEntity() instanceof LivingEntity living) || !(living instanceof LatexBeast)) return;
             float ratio = living.getMaxHealth() > 0 ? living.getHealth() / living.getMaxHealth() : 1f;
+            GunCompat.applyHealth(living);
             multiply(living, Attributes.MAX_HEALTH, HEALTH, LatexConfig.CREATURE_HEALTH.get());
             multiply(living, Attributes.ATTACK_DAMAGE, DAMAGE, LatexConfig.CREATURE_DAMAGE.get());
             living.setHealth(Math.max(1f, ratio * living.getMaxHealth()));

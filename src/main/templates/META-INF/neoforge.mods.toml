@@ -36,3 +36,18 @@ type = "required"
 versionRange = "[${geckolib_version},)"
 ordering = "NONE"
 side = "BOTH"
+
+# Optional integrations: loaded after these mods when they're installed, but not required
+[[dependencies.${mod_id}]]
+modId = "tacz"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.${mod_id}]]
+modId = "voicechat"
+type = "optional"
+versionRange = "*"
+ordering = "NONE"
+side = "BOTH"
