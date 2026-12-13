@@ -48,6 +48,7 @@ public class CentrifugeBlockEntity extends BlockEntity implements GeoBlockEntity
     }
 
     public boolean isRunning() { return spin > 0; }
+    public int spinLeft() { return spin; }
     public NonNullList<ItemStack> items() { return items; }
 
     public void insert(Player player, ItemStack stack) {

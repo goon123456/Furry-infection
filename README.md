@@ -508,6 +508,38 @@ talk less, and whispering (Simple Voice Chat's whisper key) only 4. Creatures in
 come after you, through walls, so keep your voice down when they're close. Transformed players are safe from their own
 strain as usual.
 
+## Recipe viewers and tooltips
+
+Also optional, and only switched on when the other mod is installed.
+
+**JEI or EMI.** Both get two new recipe pages:
+
+- **Centrifuge**: which creature drop spins into which serum vial, and the antiserum base, with the spin time.
+- **Research**: which samples to study at the research table, and what each finished strain unlocks (its cure,
+  then the immunity serum and the hazmat suit pieces once enough strains are done).
+
+Serum vials, strain cures and filled syringes count as separate items per strain, so looking up "Dark Goo Serum"
+finds only the dark goo recipes. Creature drops, the syringe, trap darts, the cage, the cryo pod, the centrifuge, the
+research table, the facility linker, keycards, goo puddles and antiserum also get an info page that explains them.
+
+![EMI showing the centrifuge and research pages](docs/recipes.png)
+
+**Jade.** Point at a block or creature and the tooltip shows:
+
+- doors and hatches: open or closed, the keycard they need, and whether their power is on
+- breakers: on or off, and how many devices they power; other powered blocks show if they're offline
+- generators: fuel, battery or backup charge, or that they're broken and need an iron ingot
+- the centrifuge: how far along the spin is
+- goo crystals: how grown they are
+- the cryo pod: which creature is frozen inside
+- the lockdown alarm when it's going off
+- creatures: whether they hunt you or see you as one of their own
+- players: their goo form, or how far their infection has got
+
+Each group can be turned off in Jade's settings under Latex Outbreak.
+
+![Jade tooltips on lab blocks and a creature](docs/jade.png)
+
 ## Shaders
 
 Every model in the mod works with shader packs. It was tested in game with Iris and Sodium for NeoForge
@@ -525,6 +557,13 @@ fog the same way as vanilla blocks and mobs. Creature eyes, computer screens, do
 and goo crystals still glow in the dark.
 
 ![Creatures and doors without shaders, with shaders by day, and with shaders at night](docs/shaders.png)
+
+**PBR.** Every block, creature and armour texture also comes with LabPBR 1.3 normal (`_n`) and specular (`_s`)
+maps, so packs that read them get proper materials: bare metal is shiny and reflective, painted panels and tiles
+are a little rougher, rubber and fabric are matte, glass and goo are glossy, and screens, lamps, crystals and
+creature eyes glow from the emission channel. In Complementary set **RP Support** to **labPBR**; in BSL or other
+packs pick their labPBR option. Packs without PBR ignore the maps. They were tested in game with Complementary in
+labPBR mode.
 
 ## Commands and game rules
 
@@ -579,6 +618,9 @@ The mod jar ends up in `build/libs/latex-outbreak-<version>.jar`. Put it in the 
 [NeoForge](https://neoforged.net/) 21.1 install (Minecraft 1.21.1), together with
 [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 4.9.6 or newer for NeoForge 1.21.1.
 
+Every push to GitHub also builds the jar automatically: open the repository's **Actions** tab, pick the latest
+"Build" run and download the `latex-outbreak-jar` artifact.
+
 To test in a development client: `./gradlew runClient` (or `./gradlew runServer` for a dedicated server).
 
 Creature spawn biomes are data-driven: they live in `data/latexoutbreak/neoforge/biome_modifier/`, so a datapack can
@@ -596,6 +638,13 @@ python3 tools/gen_assets.py
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
 loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py`, the emergency light and linker from `tools/gen_power.py`, and the computers and power machines (lab computer, security monitor, security console, generators, breaker box) from `tools/gen_computers.py`, and the newer doors (iris, split jaw, vault, containment cell, airlock, elevator, floor hatch, revolving door) from `tools/gen_doors_more.py`. Run them after `gen_facility.py`, in this order: `gen_doors.py`, `gen_doors_more.py`, `gen_security.py`, `gen_power.py`, `gen_computers.py`. Every door is drawn at 64 pixels per block (four times vanilla) with smooth, anti-aliased edges by `tools/hd.py`, and round parts such as the bulkhead hatch, the vault door and the iris opening are built from smooth-edged faces and 16-sided walls instead of stepped blocks. The door scripts need numpy as well as Pillow. You can also open the generated files in Blockbench and edit them there.
+
+The PBR maps come from `tools/gen_pbr.py`, which guesses each texture's material from its name and colours. Run it
+last, after the other scripts, whenever textures change:
+
+```bash
+python3 tools/gen_pbr.py
+```
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.

@@ -9,7 +9,8 @@ import java.util.Map;
 
 /** What the centrifuge makes: creature samples become serum, antiserum bases become antiserum. */
 public final class CentrifugeRecipes {
-    private static Map<Item, Strain> samples() {
+    /** Each creature drop and the strain it carries. */
+    public static Map<Item, Strain> samples() {
         return Map.of(
                 ModItems.DARK_GOO.get(), Strain.DARK, ModItems.WHITE_GOO.get(), Strain.WHITE,
                 ModItems.SHARK_TOOTH.get(), Strain.SHARK, ModItems.FOX_TAIL_TUFT.get(), Strain.FOX,
