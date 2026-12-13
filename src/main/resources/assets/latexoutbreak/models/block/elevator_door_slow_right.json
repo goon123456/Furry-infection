@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "p": "latexoutbreak:block/elevator_slow",
+    "e": "latexoutbreak:block/elevator_edge",
+    "particle": "latexoutbreak:block/elevator_slow"
+  },
+  "elements": [
+    {
+      "from": [
+        16,
+        0,
+        6
+      ],
+      "to": [
+        30,
+        26,
+        8
+      ],
+      "faces": {
+        "south": {
+          "texture": "#p",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#p",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#e"
+        },
+        "west": {
+          "texture": "#e"
+        },
+        "up": {
+          "texture": "#e"
+        }
+      }
+    }
+  ]
+}

@@ -110,6 +110,7 @@ public class ConsoleBlockEntity extends BlockEntity implements LinkHub {
             BlockState s = level.getBlockState(p);
             if (s.getBlock() instanceof SlidingDoorBlock door && (!secureOnly || door.needsKeycard())) door.setOpen(level, s, p, open);
             else if (s.getBlock() instanceof BigDoorBlock door && (!secureOnly || door.secure())) door.setOpen(level, p, open);
+            else if (s.getBlock() instanceof com.latexoutbreak.facility.LinkableDoor door && (!secureOnly || door.isSecure())) door.setDoorOpen(level, p, open);
         }
     }
 
@@ -137,7 +138,7 @@ public class ConsoleBlockEntity extends BlockEntity implements LinkHub {
             String name = b.getDescriptionId();
             if (b instanceof PowerConsumer && !Power.isPowered(level, p)) {
                 out.add(new Entry(name, p, "status.latexoutbreak.no_power", "", RED));
-            } else if (b instanceof SlidingDoorBlock || b instanceof BigDoorBlock) {
+            } else if (b instanceof SlidingDoorBlock || b instanceof BigDoorBlock || b instanceof com.latexoutbreak.facility.LinkableDoor) {
                 boolean open = s.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.OPEN);
                 if (open) out.add(new Entry(name, p, "status.latexoutbreak.open", "", GREEN));
                 else if (Lockdown.isLocked(level, p)) out.add(new Entry(name, p, "status.latexoutbreak.locked", "", RED));

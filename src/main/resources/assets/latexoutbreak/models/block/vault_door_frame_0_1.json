@@ -1,0 +1,283 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/vault_door_frame",
+    "edge": "latexoutbreak:block/vault_edge",
+    "steel": "latexoutbreak:block/vault_steel",
+    "particle": "latexoutbreak:block/vault_door_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        5,
+        4,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            9.333333333333332,
+            1.6666666666666665,
+            10.666666666666666
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1.6666666666666665,
+            9.333333333333332,
+            0.0,
+            10.666666666666666
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        4,
+        3
+      ],
+      "to": [
+        4,
+        12,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            6.666666666666666,
+            1.3333333333333333,
+            9.333333333333332
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1.3333333333333333,
+            6.666666666666666,
+            0.0,
+            9.333333333333332
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        3
+      ],
+      "to": [
+        5,
+        16,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            0.0,
+            5.333333333333333,
+            1.6666666666666665,
+            6.666666666666666
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            1.6666666666666665,
+            5.333333333333333,
+            0.0,
+            6.666666666666666
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            5,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        4,
+        13
+      ],
+      "to": [
+        10,
+        12,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ]
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

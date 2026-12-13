@@ -22,6 +22,8 @@ public final class FacilityClient {
         modBus.addListener((EntityRenderersEvent.RegisterRenderers e) -> {
             e.registerBlockEntityRenderer(FacilityRegistry.SLIDING_DOOR_BE.get(), ctx -> new SlidingDoorRenderer());
             e.registerBlockEntityRenderer(FacilityRegistry.BIG_DOOR_BE.get(), ctx -> new BigDoorRenderer());
+            e.registerBlockEntityRenderer(FacilityRegistry.HATCH_BE.get(), ctx -> new HatchRenderer());
+            e.registerBlockEntityRenderer(FacilityRegistry.REVOLVING_DOOR_BE.get(), ctx -> new RevolvingDoorRenderer());
         });
         modBus.addListener((ModelEvent.RegisterAdditional e) -> {
             for (String door : new String[]{"lab_door", "security_door"}) {
@@ -29,6 +31,8 @@ public final class FacilityClient {
                 e.register(SlidingDoorRenderer.panel(door, "right"));
             }
             BigDoorRenderer.models().forEach(e::register);
+            HatchRenderer.models().forEach(e::register);
+            RevolvingDoorRenderer.models().forEach(e::register);
         });
         modBus.addListener((EntityRenderersEvent.RegisterLayerDefinitions e) ->
                 HazmatSuitModel.layers().forEach((slot, layer) -> e.registerLayerDefinition(layer, () -> HazmatSuitModel.create(slot))));

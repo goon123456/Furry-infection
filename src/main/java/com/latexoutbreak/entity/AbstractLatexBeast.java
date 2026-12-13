@@ -196,6 +196,7 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         initAttackGoals();
+        this.goalSelector.addGoal(1, new com.latexoutbreak.entity.ai.PryDoorGoal(this));
         this.goalSelector.addGoal(5, new com.latexoutbreak.entity.ai.SabotageGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.9));
         this.goalSelector.addGoal(8, new LookAtPlayerGoal(this, Player.class, 8.0f));

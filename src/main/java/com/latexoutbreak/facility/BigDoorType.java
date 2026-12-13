@@ -12,7 +12,19 @@ public enum BigDoorType {
     /** 3x3: grinds up into the ceiling behind flashing warning lights. */
     BLAST("blast_door", "secure_blast_door", 3, 3, 56, 5, 11, 140),
     /** 4x3: rolls up into its housing slat by slat. */
-    SHUTTER("shutter_door", "secure_shutter_door", 4, 3, 40, 7, 9, 100);
+    SHUTTER("shutter_door", "secure_shutter_door", 4, 3, 40, 7, 9, 100),
+    /** 3x3: eight blades spiral back into the frame like a camera shutter. */
+    IRIS("iris_door", "secure_iris_door", 3, 3, 40, 5, 11, 100),
+    /** 2x2: four panels with interlocking teeth split apart diagonally, up, down and sideways at once. */
+    JAW("jaw_door", "secure_jaw_door", 2, 2, 40, 6, 10, 80),
+    /** 3x3: the handle spins, eight bolts pull back, the round door pushes out on its arm and swings aside. */
+    VAULT("vault_door", "secure_vault_door", 3, 3, 130, 3, 13, 160),
+    /** 2x2: a barred glass panel that the hydraulic pistons lift up into the ceiling. */
+    CELL("containment_cell_door", "secure_containment_cell_door", 2, 2, 50, 6, 10, 80),
+    /** 2x2: a heavy sealed panel that works in pairs: only one door of a pair opens at a time, with a decon cycle between. */
+    AIRLOCK("airlock_door", "secure_airlock_door", 2, 2, 50, 5, 11, 80),
+    /** 2x2: two-speed doors that part from the middle with a chime, under a floor display. Close again by themselves. */
+    ELEVATOR("elevator_door", null, 2, 2, 30, 6, 10, 100);
 
     public final String id;
     public final String secureId;
@@ -37,4 +49,9 @@ public enum BigDoorType {
     }
 
     public String id(boolean secure) { return secure ? secureId : id; }
+
+    public boolean hasSecure() { return secureId != null; }
+
+    /** Doors that close again by themselves after {@code autoClose} ticks even without a keycard. */
+    public boolean selfClosing() { return this == ELEVATOR; }
 }

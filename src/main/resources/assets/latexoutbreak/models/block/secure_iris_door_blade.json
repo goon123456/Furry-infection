@@ -1,0 +1,41 @@
+{
+  "textures": {
+    "blade": "latexoutbreak:block/secure_iris_door_blade",
+    "particle": "latexoutbreak:block/secure_iris_door_blade"
+  },
+  "elements": [
+    {
+      "from": [
+        -8.1,
+        0,
+        6.2
+      ],
+      "to": [
+        8.1,
+        19,
+        6.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#blade",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        },
+        "north": {
+          "texture": "#blade",
+          "uv": [
+            16,
+            0,
+            0,
+            16
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

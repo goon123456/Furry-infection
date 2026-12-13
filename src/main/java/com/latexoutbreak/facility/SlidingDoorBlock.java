@@ -198,6 +198,11 @@ public class SlidingDoorBlock extends BaseEntityBlock implements com.latexoutbre
         BlockPos other = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
         BlockState otherState = level.getBlockState(other);
         if (otherState.is(this)) level.setBlock(other, otherState.setValue(OPEN, open), Block.UPDATE_CLIENTS | Block.UPDATE_IMMEDIATE);
+        if (!open) {
+            // the panels snap shut on anything in the way
+            BlockPos lower = state.getValue(HALF) == DoubleBlockHalf.LOWER ? pos : pos.below();
+            DoorCrush.apply(level, CLOSED.get(state.getValue(FACING)).bounds().move(lower).expandTowards(0, 1, 0), state.getValue(FACING), true);
+        }
         level.playSound(null, pos, open ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.35f, 1.7f);
         level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE, SoundSource.BLOCKS, 0.6f, 1.3f);
     }

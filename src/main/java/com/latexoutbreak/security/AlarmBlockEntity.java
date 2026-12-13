@@ -85,6 +85,9 @@ public class AlarmBlockEntity extends BlockEntity {
                 door.setOpen(level, s, be.getBlockPos(), false);
             } else if (be instanceof BigDoorBlockEntity && s.getBlock() instanceof BigDoorBlock door && s.getValue(BigDoorBlock.OPEN)) {
                 door.setOpen(level, be.getBlockPos(), false);
+            } else if (be instanceof com.latexoutbreak.facility.HatchBlockEntity && s.getBlock() instanceof com.latexoutbreak.facility.HatchBlock hatch
+                    && hatch.isDoorOpen(s)) {
+                hatch.setDoorOpen(level, be.getBlockPos(), false);
             }
         }
     }

@@ -1,0 +1,215 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/secure_vault_door_frame",
+    "edge": "latexoutbreak:block/vault_edge",
+    "steel": "latexoutbreak:block/vault_steel",
+    "particle": "latexoutbreak:block/secure_vault_door_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        11,
+        3
+      ],
+      "to": [
+        4,
+        12,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            5.333333333333333,
+            1.3333333333333333,
+            6.666666666666666,
+            1.6666666666666665
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            6.666666666666666,
+            1.3333333333333333,
+            5.333333333333333,
+            1.6666666666666665
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        11,
+        3
+      ],
+      "to": [
+        16,
+        12,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            9.333333333333332,
+            1.3333333333333333,
+            10.666666666666666,
+            1.6666666666666665
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            10.666666666666666,
+            1.3333333333333333,
+            9.333333333333332,
+            1.6666666666666665
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            1
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            4,
+            10
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        12,
+        3
+      ],
+      "to": [
+        16,
+        16,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#front",
+          "uv": [
+            5.333333333333333,
+            0.0,
+            10.666666666666666,
+            1.3333333333333333
+          ]
+        },
+        "north": {
+          "texture": "#front",
+          "uv": [
+            10.666666666666666,
+            0.0,
+            5.333333333333333,
+            1.3333333333333333
+          ]
+        },
+        "east": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            10,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        },
+        "down": {
+          "texture": "#edge",
+          "uv": [
+            0,
+            0,
+            16,
+            10
+          ]
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block"
+}

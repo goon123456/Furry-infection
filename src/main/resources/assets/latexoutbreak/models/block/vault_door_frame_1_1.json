@@ -1,0 +1,10 @@
+{
+  "textures": {
+    "front": "latexoutbreak:block/vault_door_frame",
+    "edge": "latexoutbreak:block/vault_edge",
+    "steel": "latexoutbreak:block/vault_steel",
+    "particle": "latexoutbreak:block/vault_door_frame"
+  },
+  "elements": [],
+  "parent": "minecraft:block/block"
+}

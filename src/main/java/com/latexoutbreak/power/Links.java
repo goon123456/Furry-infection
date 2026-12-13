@@ -17,6 +17,8 @@ public final class Links {
         BlockState s = level.getBlockState(pos);
         if (s.getBlock() instanceof SlidingDoorBlock && s.getValue(SlidingDoorBlock.HALF) == DoubleBlockHalf.UPPER) return pos.below();
         if (s.getBlock() instanceof BigDoorBlock) return BigDoorBlock.origin(pos, s);
+        if (s.getBlock() instanceof com.latexoutbreak.facility.LinkableDoor door) return door.base(pos, s);
+        if (s.getBlock() instanceof com.latexoutbreak.facility.RevolvingDoorBlock) return com.latexoutbreak.facility.RevolvingDoorBlock.origin(pos, s);
         return pos.immutable();
     }
 

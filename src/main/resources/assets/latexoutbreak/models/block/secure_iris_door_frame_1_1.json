@@ -1,0 +1,75 @@
+{
+  "textures": {
+    "frame": "latexoutbreak:block/secure_iris_door_frame",
+    "edge": "latexoutbreak:block/iris_edge",
+    "particle": "latexoutbreak:block/secure_iris_door_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        10.5
+      ],
+      "to": [
+        16,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666,
+            10.666666666666666
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            10.666666666666666,
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        5
+      ],
+      "to": [
+        16,
+        16,
+        5.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666,
+            10.666666666666666
+          ]
+        },
+        "north": {
+          "texture": "#frame",
+          "uv": [
+            10.666666666666666,
+            5.333333333333333,
+            5.333333333333333,
+            10.666666666666666
+          ]
+        }
+      }
+    }
+  ],
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout"
+}

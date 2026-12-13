@@ -39,6 +39,16 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_ALARM = register("door.alarm");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_GRIND = register("door.grind");
     public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_RATTLE = register("door.rattle");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_IRIS = register("door.iris");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_JAW = register("door.jaw");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_HYDRAULIC = register("door.hydraulic");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_CREAK = register("door.creak");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_CHIME = register("door.chime");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_SPRAY = register("door.spray");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_SERVO = register("door.servo");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_PRY = register("door.pry");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_LATCH = register("door.latch");
+    public static final DeferredHolder<SoundEvent, SoundEvent> DOOR_REVOLVE = register("door.revolve");
     public static final DeferredHolder<SoundEvent, SoundEvent> POWER_HUM = register("power.hum");
     public static final DeferredHolder<SoundEvent, SoundEvent> POWER_START = register("power.start");
     public static final DeferredHolder<SoundEvent, SoundEvent> POWER_DOWN = register("power.down");

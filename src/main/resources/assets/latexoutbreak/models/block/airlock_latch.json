@@ -1,0 +1,76 @@
+{
+  "textures": {
+    "chrome": "latexoutbreak:block/airlock_chrome",
+    "particle": "latexoutbreak:block/airlock_chrome"
+  },
+  "elements": [
+    {
+      "from": [
+        22,
+        0,
+        11
+      ],
+      "to": [
+        32,
+        2,
+        11.6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "south": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "east": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        },
+        "down": {
+          "texture": "#chrome",
+          "uv": [
+            0,
+            0,
+            10,
+            2
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1269,6 +1269,10 @@ def tags():
                # big doors from gen_doors.py
                "large_lab_door", "large_security_door", "bulkhead_door", "secure_bulkhead_door",
                "blast_door", "secure_blast_door", "shutter_door", "secure_shutter_door",
+               # more doors from gen_doors_more.py
+               "iris_door", "secure_iris_door", "jaw_door", "secure_jaw_door", "vault_door", "secure_vault_door",
+               "containment_cell_door", "secure_containment_cell_door", "airlock_door", "secure_airlock_door",
+               "elevator_door", "floor_hatch", "revolving_door",
                # security and gas blocks from gen_security.py
                "card_reader", "keypad", "security_camera", "security_monitor", "lockdown_alarm",
                "goo_pipe", "burst_goo_pipe", "cracked_goo_tank", "gas_sensor", "air_scrubber", "vent_fan",

@@ -339,8 +339,9 @@ def sounds_json():
     events["infection.cure"] = dict(sounds=[ns + "cure"], subtitle="subtitles.latexoutbreak.infection.cure")
     events["dragon.spit"] = dict(sounds=[ns + "spit1", ns + "spit2"], subtitle="subtitles.latexoutbreak.dragon.spit")
     # big doors (tools/gen_door_sounds.py)
-    for d in ("slide", "wheel", "bolts", "hiss", "thud", "alarm", "grind", "rattle"):
-        far = d in ("alarm", "grind", "thud")
+    for d in ("slide", "wheel", "bolts", "hiss", "thud", "alarm", "grind", "rattle",
+              "iris", "jaw", "hydraulic", "creak", "chime", "spray", "servo", "pry", "latch", "revolve"):
+        far = d in ("alarm", "grind", "thud", "creak", "hydraulic")
         events[f"door.{d}"] = dict(sounds=[{"name": ns + f"door/{d}", "attenuation_distance": 32} if far else ns + f"door/{d}"],
                                    subtitle=f"subtitles.latexoutbreak.door.{d}")
     # facility power (tools/gen_power_sounds.py)

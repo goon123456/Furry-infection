@@ -34,6 +34,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -48,7 +49,7 @@ import java.util.Map;
  * A big door made of several blocks in one plane. Every block knows its column and row; the bottom-left block (from
  * the placer's point of view) holds the block entity that animates and draws the moving parts. The door extends up
  * and to the right of where it's placed. Opens by hand or redstone; secure versions need a Keycard (or redstone) and
- * close again by themselves. Creatures can't open any of them.
+ * close again by themselves. Creatures can only force open a door that has lost its power.
  */
 public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.power.PowerConsumer {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -111,6 +112,42 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
     public static boolean sealed(BlockState state) {
         return state.getBlock() instanceof BigDoorBlock door && door.type == BigDoorType.BULKHEAD && !state.getValue(OPEN)
                 && !state.getValue(PASSABLE);
+    }
+
+    /** The space the whole door fills when it's shut, in the world. */
+    public AABB closedBox(BlockPos pos, BlockState state) {
+        AABB box = null;
+        VoxelShape shape = closed.get(state.getValue(FACING));
+        for (BlockPos p : cells(pos, state)) {
+            AABB b = shape.bounds().move(p);
+            box = box == null ? b : box.minmax(b);
+        }
+        return box;
+    }
+
+    /**
+     * The origin of the airlock door that pairs with the one at {@code origin}: the nearest airlock door facing along
+     * the same line, 2 to 12 blocks in front of or behind it. Null if there isn't one.
+     */
+    public static @Nullable BlockPos findPartner(Level level, BlockPos origin, BlockState state) {
+        if (!(state.getBlock() instanceof BigDoorBlock door) || door.type != BigDoorType.AIRLOCK) return null;
+        Direction facing = state.getValue(FACING);
+        Direction right = right(facing);
+        int width = state.getValue(WIDTH);
+        for (int d = 2; d <= 12; d++) {
+            for (int sign : new int[]{1, -1}) {
+                for (int lat = -1; lat <= width; lat++) {
+                    BlockPos p = origin.relative(facing, d * sign).relative(right, lat);
+                    BlockState s = level.getBlockState(p);
+                    if (s.getBlock() instanceof BigDoorBlock other && other.type == BigDoorType.AIRLOCK
+                            && s.getValue(FACING).getAxis() == facing.getAxis()) {
+                        BlockPos o = origin(p, s);
+                        if (!o.equals(origin)) return o;
+                    }
+                }
+            }
+        }
+        return null;
     }
 
     @Override
@@ -194,6 +231,15 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (type == BigDoorType.ELEVATOR && player.isShiftKeyDown()) {
+            if (level.getBlockEntity(origin(pos, state)) instanceof BigDoorBlockEntity be) {
+                be.cycleFloor();
+                player.displayClientMessage(Component.translatable("message.latexoutbreak.elevator_floor",
+                        BigDoorBlockEntity.floorLabel(be.floor())).withStyle(ChatFormatting.GOLD), true);
+                level.playSound(null, pos, SoundEvents.STONE_BUTTON_CLICK_ON, SoundSource.BLOCKS, 0.5f, 1.6f);
+            }
+            return InteractionResult.CONSUME;
+        }
         if (!com.latexoutbreak.power.Power.isPowered(level, pos)) {
             com.latexoutbreak.power.Power.deny(level, pos, player);
         } else if (secure) {
@@ -224,7 +270,8 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
         });
         if (result == SecureAccess.Result.OPEN) {
             setOpen(level, origin, true);
-            level.scheduleTick(origin, this, type.duration + type.autoClose);
+            // airlocks start counting once they're actually open (their decon cycle comes first)
+            if (type != BigDoorType.AIRLOCK) level.scheduleTick(origin, this, type.duration + type.autoClose);
         }
         return ItemInteractionResult.CONSUME;
     }
@@ -232,7 +279,22 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
     /** Opens or closes the whole door. Sounds come from the block entity as the animation plays. */
     public void setOpen(Level level, BlockPos origin, boolean open) {
         BlockState originState = level.getBlockState(origin);
-        if (!originState.is(this) || originState.getValue(OPEN) == open) return;
+        if (!originState.is(this)) return;
+        if (type == BigDoorType.AIRLOCK && !level.isClientSide && level.getBlockEntity(origin) instanceof BigDoorBlockEntity be) {
+            if (!open) {
+                be.cancelCycle(level);
+            } else if (!originState.getValue(OPEN) && !be.cycleReady) {
+                // An airlock never has both doors open: shut the other one and spray the chamber first.
+                if (be.cycling()) return;
+                BlockPos partner = findPartner(level, origin, originState);
+                if (partner != null) {
+                    be.startCycle(level, partner);
+                    return;
+                }
+            }
+        }
+        if (originState.getValue(OPEN) == open) return;
+        if (open && type.selfClosing() && !level.isClientSide) level.scheduleTick(origin, this, type.duration + type.autoClose);
         for (BlockPos p : cells(origin, originState)) {
             BlockState s = level.getBlockState(p);
             if (s.is(this)) {
@@ -254,7 +316,9 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
 
     @Override
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (secure && state.getValue(OPEN) && !state.getValue(POWERED) && com.latexoutbreak.power.Power.isPowered(level, pos)) setOpen(level, pos, false);
+        if ((secure || type.selfClosing()) && state.getValue(OPEN) && !state.getValue(POWERED) && com.latexoutbreak.power.Power.isPowered(level, pos)) {
+            setOpen(level, pos, false);
+        }
     }
 
     @Override
@@ -277,7 +341,7 @@ public class BigDoorBlock extends BaseEntityBlock implements com.latexoutbreak.p
     /** Doors freeze where they are without power; a secure door left open shuts once the power is back. */
     @Override
     public void onPowerChanged(Level level, BlockPos pos, BlockState state, boolean powered) {
-        if (powered && secure && state.getValue(OPEN) && !state.getValue(POWERED)) level.scheduleTick(pos, this, type.autoClose);
+        if (powered && (secure || type.selfClosing()) && state.getValue(OPEN) && !state.getValue(POWERED)) level.scheduleTick(pos, this, type.autoClose);
     }
 
     // ---- block entity (bottom-left block only) --------------------------------------------------

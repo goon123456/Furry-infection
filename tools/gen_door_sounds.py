@@ -101,9 +101,99 @@ def rattle():
     return fade(norm(mix(*layers)))
 
 
+def iris():
+    """Blades spiralling: a rising servo whirr under a fast run of metallic sliding ticks, ending in a soft clack."""
+    d = 1.1
+    whirr = tone((260, 520), d, (1, 0.5, 0.3, 0.15), (30, 0.02)) * env_ar(secs(d), 0.05, 0.35) * 0.35
+    shh = band(noise(d), 2500, 9000) * env_ar(secs(d), 0.1, 0.5, 1.5) * 0.45
+    layers = [(whirr, 1, 0), (shh, 1, 0)]
+    for i in range(8):
+        layers.append((clank(1300 + i * 60, 0.05, 0.7), 0.25, 0.1 + i * 0.1))
+    layers.append((clank(500, 0.2, 0.6), 0.7, d - 0.15))
+    return fade(norm(mix(*layers)))
+
+
+def jaw():
+    """Four panels unlocking and parting: a deep clunk, a rising two-tone servo, and a grinding slide."""
+    d = 1.4
+    servo = mix((tone((140, 260), d, (1, 0.6, 0.3)), 0.6, 0), (tone((210, 390), d, (1, 0.4)), 0.4, 0)) * env_ar(secs(d), 0.1, 0.4)
+    slide_ = band(noise(d), 300, 2500) * env_ar(secs(d), 0.2, 0.5, 1.2) * tremolo(np.ones(secs(d)), 7, 0.3) * 0.5
+    return fade(norm(mix((clank(160, 0.4, 0.5), 1.0, 0), (servo, 0.35, 0.08), (slide_, 0.8, 0.1), (clank(220, 0.3, 0.4), 0.5, d - 0.1))))
+
+
+def hydraulic():
+    """A hydraulic ram: a pump's whine rising and the hiss of oil moving under pressure."""
+    d = 1.6
+    pump = tone((90, 150), d, (1, 0.7, 0.5, 0.3, 0.2), (18, 0.03)) * env_ar(secs(d), 0.1, 0.4) * 0.6
+    whine = tone((600, 900), d, (1, 0.3)) * env_ar(secs(d), 0.3, 0.5) * 0.12
+    fluid = band(noise(d), 800, 4000) * env_ar(secs(d), 0.2, 0.6, 1.2) * 0.35
+    return fade(norm(sat(mix((pump, 1, 0), (whine, 1, 0), (fluid, 1, 0)), 1.4)))
+
+
+def creak():
+    """A very heavy hinge turning: a slow, wavering groan with a gritty scrape."""
+    d = 2.2
+    groan = tone(lambda tt: 70 + 25 * np.sin(2 * np.pi * 0.7 * tt) + 10 * np.sin(2 * np.pi * 3.1 * tt), d, (1, 0.8, 0.6, 0.4, 0.3, 0.2))
+    grit = band(noise(d), 600, 3000) * tremolo(np.ones(secs(d)), 23, 0.8) * 0.25
+    x = mix((groan, 0.7, 0), (grit, 1, 0)) * env_ar(secs(d), 0.25, 0.7, 1.2)
+    return fade(norm(sat(x, 1.8)))
+
+
+def chime():
+    """A two-note arrival chime."""
+    layers = []
+    for i, f in enumerate((880, 698)):
+        d = 1.0
+        bell = tone(f, d, (1, 0.25, 0.1, 0.05)) * env_ar(secs(d), 0.003, d, 3)
+        layers.append((bell, 1.0, i * 0.35))
+    return fade(norm(mix(*layers)) * 0.8)
+
+
+def spray():
+    """Decon spray filling a chamber: nozzles opening with a pop, then a wide sustained mist."""
+    d = 2.4
+    mist = band(noise(d), 1800, 11000) * env_ar(secs(d), 0.15, 0.8, 1.4)
+    rumble = band(noise(d), 80, 400) * env_ar(secs(d), 0.2, 0.8) * 0.4
+    pops = [(clank(700 + i * 90, 0.06, 0.5), 0.4, i * 0.05) for i in range(4)]
+    return fade(norm(mix((mist, 0.8, 0.05), (rumble, 1, 0.05), *pops)))
+
+
+def servo():
+    """A small, smooth door motor."""
+    d = 0.8
+    motor = tone((300, 420), d, (1, 0.4, 0.2), (40, 0.01)) * env_ar(secs(d), 0.05, 0.3) * 0.5
+    belt = band(noise(d), 500, 3000) * env_ar(secs(d), 0.05, 0.3) * 0.25
+    return fade(norm(mix((motor, 1, 0), (belt, 1, 0))))
+
+
+def pry():
+    """Claws forcing a door: a shrieking metal scrape over strained creaks."""
+    d = 1.3
+    shriek = tone(lambda tt: 1400 + 500 * np.sin(2 * np.pi * 2.3 * tt) + 200 * np.sin(2 * np.pi * 9 * tt), d, (1, 0.5, 0.3, 0.2))
+    scrape = band(noise(d), 1500, 6000) * tremolo(np.ones(secs(d)), 31, 0.7)
+    x = mix((shriek, 0.3, 0), (scrape, 0.5, 0), (clank(240, 0.3, 0.6), 0.6, 0.0), (clank(200, 0.3, 0.6), 0.5, 0.8))
+    return fade(norm(sat(x * env_ar(len(x), 0.05, 0.4), 2.0)))
+
+
+def latch():
+    """A latch snapping across: two close clicks."""
+    return fade(norm(mix((clank(900, 0.12, 0.8), 1, 0), (clank(600, 0.18, 0.5), 0.8, 0.04),
+                         (band(noise(0.03), 1500, 9000) * env_ar(secs(0.03), 0.0005, 0.03), 0.5, 0))))
+
+
+def revolve():
+    """A revolving door's wing sweeping past its seal: a soft rubbery swish."""
+    d = 0.9
+    swish = band(noise(d), 300, 2500) * env_ar(secs(d), 0.3, 0.5, 1.5)
+    return fade(norm(swish) * 0.7)
+
+
 def main():
     sounds = {"door/slide": slide(), "door/wheel": wheel(), "door/bolts": bolts(), "door/hiss": steam(),
-              "door/thud": thud(), "door/alarm": alarm(), "door/grind": grind(), "door/rattle": rattle()}
+              "door/thud": thud(), "door/alarm": alarm(), "door/grind": grind(), "door/rattle": rattle(),
+              "door/iris": iris(), "door/jaw": jaw(), "door/hydraulic": hydraulic(), "door/creak": creak(),
+              "door/chime": chime(), "door/spray": spray(), "door/servo": servo(), "door/pry": pry(),
+              "door/latch": latch(), "door/revolve": revolve()}
     for name, x in sounds.items():
         g.write_ogg(os.path.join(g.OUT, name + ".ogg"), x)
     g.sounds_json()

@@ -208,7 +208,8 @@ recipe book. Creative players can craft everything.
 * **Lab Door**: a two-block-tall door whose panels slide apart into the walls. Opens by hand or with redstone.
 * **Security Door**: the same, but only a **Keycard** (see [Security](#security)) or redstone opens it, and it
   closes again by itself after 3 seconds.
-* Creatures can't open any kind of door.
+* Creatures can't open a door that has power. A door with no power (see [Facility power](#facility-power)) is
+  another matter: see [Doors that crush, creatures that pry](#doors-that-crush-creatures-that-pry).
 * **Big doors** (below).
 * **Decontamination Sprayer**: mount it on a ceiling (or a wall). It sprays anyone who steps into the 3 blocks in front
   of it. Humans are **decontaminated** for a minute: their infection stops growing and puddles can't infect them. Goo
@@ -236,9 +237,46 @@ You can only walk through once a door is most of the way open, and it turns soli
 | **Bulkhead Door** | 2 x 2 | The locking wheel spins, four bolts pull back, steam bursts out of the seal and the round hatch swings open on its hinge | Iron blocks, Metal Panels and an iron door |
 | **Blast Door** | 3 x 3 | Warning beacons spin and an alarm wails, then the slab grinds up into the ceiling (build a ceiling over it to hide it) | Obsidian, iron blocks and a redstone block |
 | **Shutter Door** | 2–4 wide, 3 tall | Rolls up slat by slat into its housing. It shrinks to fit: place it in a gap 2, 3 or 4 blocks wide | Iron ingots and chains |
+| **Iris Door** | 3 x 3 | Eight overlapping blades twist back into the round frame with a whirr and a shower of sparks | Metal Panels, iron ingots and a clock |
+| **Split Jaw Door** | 2 x 2 | The zigzag teeth unlock with a hiss, then the two halves part along the diagonal | Iron ingots, Metal Panels, pistons and redstone |
+| **Vault Door** | 3 x 3 | The handle spins, eight bolts pull back, the round door pushes out of the wall on its arm, then swings wide on the hinge while the beacons turn | Iron blocks, obsidian and a clock |
+| **Containment Cell Door** | 2 x 2 | The clamps let go and the thick glass panel rises into the header on two hydraulic rams (leave room above it) | Iron ingots, iron bars, Reinforced Glass and a piston |
+| **Airlock Door** | 2 x 2 | The latches pop, the seal hisses and the panel slides aside. Three lights show sealed, cycling and open | Iron ingots, Metal Panels and a Reinforced Glass Pane |
+| **Elevator Door** | 2 x 2 | Two-speed panels slide apart with a chime and close again by themselves; a floor display sits over the door | Iron ingots, gold ingots, Metal Panels and a bell |
 
 The bulkhead is **airtight** while it's shut: goo puddles can't spread into the blocks around it. The blast door
 shrugs off explosions.
+The vault door is almost as tough. Every door has a status light: red when it's shut, flashing amber while it moves,
+green when it's open.
+
+![The new doors: iris, split jaw, vault, containment cell, airlock and elevator doors mid-animation, the floor hatch and the revolving door](docs/new_doors.png)
+
+**Airlocks.** Put two Airlock Doors facing each other 2 to 12 blocks apart and they pair up by themselves. Only one can
+be open at a time: opening one shuts the other, then the chamber between them **cycles** for a few seconds, filling with
+decontamination mist (it decontaminates people and burns goo creatures, like the sprayer), and only then does the door
+open. A lone airlock door works like any other door. A secure airlock closes again by itself.
+
+**Elevator Door.** Sneak and use it to set the floor its display shows (B, G, 1 to 9). It always closes again by itself.
+
+**Floor Hatch**: place it like a trapdoor, on the top or bottom half of a block. Opening it spins the locking wheel, pops
+the latch and swings the heavy lid up with a clang. You can climb through an open hatch like a ladder. It opens by hand
+or with redstone, and every hatch near a lockdown alarm slams shut when the alarm goes off. Recipe: an iron trapdoor,
+2 iron ingots and redstone.
+
+**Revolving Door**: a 3 x 3, two-block-tall glass drum. Place it from the side you walk in from; the block you click is
+the middle of the near side. Its four glass wings turn all the time and carry you (and mobs) round with them, so walk
+in, let it take you round and step out on the far side. A redstone signal, a power cut or a lockdown stops it. Recipe:
+Reinforced Glass Panes, iron ingots and redstone.
+
+### Doors that crush, creatures that pry
+
+A closing door doesn't stop for anyone. Whatever stands in the doorway is shoved out of it and hurt while the door is
+still moving, and anything still inside a shut door gets pushed clear. This applies to the Lab Door, the Security Door,
+every big door and the floor hatch.
+
+Goo creatures can't open a powered door, but a door with **no power** is only a lump of metal to them. A creature
+chasing you through a dead door claws at it for a few seconds and then forces it open. A powered door holds, and so
+does a locked one during a lockdown, as long as the power stays on.
 
 ![The Hazmat Suit's 3D model on armor stands and on a player](docs/hazmat_suit.png)
 
@@ -496,7 +534,7 @@ python3 tools/gen_assets.py
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`
 the same way. The lab building blocks, research items and Hazmat Suit (textures, block and item models, blockstates,
-loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py`, the emergency light and linker from `tools/gen_power.py`, and the computers and power machines (lab computer, security monitor, security console, generators, breaker box) from `tools/gen_computers.py` (run those three after `gen_facility.py`, in that order). You can also open the generated files in Blockbench and edit them there.
+loot tables and recipes) come from `tools/gen_facility.py`, the big doors from `tools/gen_doors.py`, the security and gas blocks from `tools/gen_security.py`, the emergency light and linker from `tools/gen_power.py`, and the computers and power machines (lab computer, security monitor, security console, generators, breaker box) from `tools/gen_computers.py`, and the newer doors (iris, split jaw, vault, containment cell, airlock, elevator, floor hatch, revolving door) from `tools/gen_doors_more.py`. Run them after `gen_facility.py`, in this order: `gen_doors.py`, `gen_doors_more.py`, `gen_security.py`, `gen_power.py`, `gen_computers.py`. You can also open the generated files in Blockbench and edit them there.
 
 You can also replace the generated PNGs with hand-drawn art. As long as you don't change the model shapes afterwards,
 the texture layout stays the same.
@@ -512,5 +550,5 @@ processed sounds ship with the mod. The script's header lists which samples it e
 python3 tools/gen_sounds.py /path/to/samples
 ```
 
-You need numpy and ffmpeg (with libvorbis). The big door and power sounds need no samples: `python3 tools/gen_door_sounds.py` and `python3 tools/gen_power_sounds.py`
+You need numpy and ffmpeg (with libvorbis). The door and power sounds (big doors, iris whirr, jaw hiss, vault hydraulics, hatch creak, elevator chime, airlock spray, servo, prying claws, latch and revolving swish) need no samples: `python3 tools/gen_door_sounds.py` and `python3 tools/gen_power_sounds.py`
 synthesize them.

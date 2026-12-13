@@ -1,0 +1,73 @@
+{
+  "textures": {
+    "panel": "latexoutbreak:block/secure_jaw_door_panel_tl",
+    "particle": "latexoutbreak:block/secure_jaw_door_panel_tl"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        10
+      ],
+      "to": [
+        32,
+        32,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        32,
+        32,
+        6
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            16.0,
+            0.0,
+            0.0,
+            16.0
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:cutout"
+}

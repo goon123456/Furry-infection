@@ -437,6 +437,72 @@
     ],
     "subtitle": "subtitles.latexoutbreak.door.rattle"
   },
+  "door.iris": {
+    "sounds": [
+      "latexoutbreak:door/iris"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.iris"
+  },
+  "door.jaw": {
+    "sounds": [
+      "latexoutbreak:door/jaw"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.jaw"
+  },
+  "door.hydraulic": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:door/hydraulic",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.hydraulic"
+  },
+  "door.creak": {
+    "sounds": [
+      {
+        "name": "latexoutbreak:door/creak",
+        "attenuation_distance": 32
+      }
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.creak"
+  },
+  "door.chime": {
+    "sounds": [
+      "latexoutbreak:door/chime"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.chime"
+  },
+  "door.spray": {
+    "sounds": [
+      "latexoutbreak:door/spray"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.spray"
+  },
+  "door.servo": {
+    "sounds": [
+      "latexoutbreak:door/servo"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.servo"
+  },
+  "door.pry": {
+    "sounds": [
+      "latexoutbreak:door/pry"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.pry"
+  },
+  "door.latch": {
+    "sounds": [
+      "latexoutbreak:door/latch"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.latch"
+  },
+  "door.revolve": {
+    "sounds": [
+      "latexoutbreak:door/revolve"
+    ],
+    "subtitle": "subtitles.latexoutbreak.door.revolve"
+  },
   "power.hum": {
     "sounds": [
       {

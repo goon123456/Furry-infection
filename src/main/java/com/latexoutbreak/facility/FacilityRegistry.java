@@ -83,6 +83,19 @@ public final class FacilityRegistry {
     public static final DeferredBlock<BigDoorBlock> SECURE_BLAST_DOOR = bigDoor(BigDoorType.BLAST, true);
     public static final DeferredBlock<BigDoorBlock> SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, false);
     public static final DeferredBlock<BigDoorBlock> SECURE_SHUTTER_DOOR = bigDoor(BigDoorType.SHUTTER, true);
+    public static final DeferredBlock<BigDoorBlock> IRIS_DOOR = bigDoor(BigDoorType.IRIS, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_IRIS_DOOR = bigDoor(BigDoorType.IRIS, true);
+    public static final DeferredBlock<BigDoorBlock> JAW_DOOR = bigDoor(BigDoorType.JAW, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_JAW_DOOR = bigDoor(BigDoorType.JAW, true);
+    public static final DeferredBlock<BigDoorBlock> VAULT_DOOR = bigDoor(BigDoorType.VAULT, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_VAULT_DOOR = bigDoor(BigDoorType.VAULT, true);
+    public static final DeferredBlock<BigDoorBlock> CONTAINMENT_CELL_DOOR = bigDoor(BigDoorType.CELL, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_CONTAINMENT_CELL_DOOR = bigDoor(BigDoorType.CELL, true);
+    public static final DeferredBlock<BigDoorBlock> AIRLOCK_DOOR = bigDoor(BigDoorType.AIRLOCK, false);
+    public static final DeferredBlock<BigDoorBlock> SECURE_AIRLOCK_DOOR = bigDoor(BigDoorType.AIRLOCK, true);
+    public static final DeferredBlock<BigDoorBlock> ELEVATOR_DOOR = bigDoor(BigDoorType.ELEVATOR, false);
+    public static final DeferredBlock<HatchBlock> FLOOR_HATCH = block("floor_hatch", () -> new HatchBlock(door().strength(5f, 30f)));
+    public static final DeferredBlock<RevolvingDoorBlock> REVOLVING_DOOR = block("revolving_door", () -> new RevolvingDoorBlock(door().strength(4f, 8f)));
     public static final DeferredItem<KeycardItem> KEYCARD = item("keycard", () -> new KeycardItem(com.latexoutbreak.security.Clearance.GREEN, new Item.Properties().stacksTo(1)));
     public static final DeferredBlock<DeconSprayerBlock> DECON_SPRAYER = block("decon_sprayer", () -> new DeconSprayerBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2f, 6f).sound(SoundType.METAL).noOcclusion()
@@ -112,7 +125,16 @@ public final class FacilityRegistry {
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BigDoorBlockEntity>> BIG_DOOR_BE = BLOCK_ENTITIES.register("big_door",
             () -> BlockEntityType.Builder.of(BigDoorBlockEntity::new, LARGE_LAB_DOOR.get(), LARGE_SECURITY_DOOR.get(), BULKHEAD_DOOR.get(),
-                    SECURE_BULKHEAD_DOOR.get(), BLAST_DOOR.get(), SECURE_BLAST_DOOR.get(), SHUTTER_DOOR.get(), SECURE_SHUTTER_DOOR.get()).build(null));
+                    SECURE_BULKHEAD_DOOR.get(), BLAST_DOOR.get(), SECURE_BLAST_DOOR.get(), SHUTTER_DOOR.get(), SECURE_SHUTTER_DOOR.get(),
+                    IRIS_DOOR.get(), SECURE_IRIS_DOOR.get(), JAW_DOOR.get(), SECURE_JAW_DOOR.get(), VAULT_DOOR.get(), SECURE_VAULT_DOOR.get(),
+                    CONTAINMENT_CELL_DOOR.get(), SECURE_CONTAINMENT_CELL_DOOR.get(), AIRLOCK_DOOR.get(), SECURE_AIRLOCK_DOOR.get(),
+                    ELEVATOR_DOOR.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HatchBlockEntity>> HATCH_BE = BLOCK_ENTITIES.register("floor_hatch",
+            () -> BlockEntityType.Builder.of(HatchBlockEntity::new, FLOOR_HATCH.get()).build(null));
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RevolvingDoorBlockEntity>> REVOLVING_DOOR_BE = BLOCK_ENTITIES.register("revolving_door",
+            () -> BlockEntityType.Builder.of(RevolvingDoorBlockEntity::new, REVOLVING_DOOR.get()).build(null));
     @SuppressWarnings("DataFlowIssue")
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeconSprayerBlockEntity>> DECON_SPRAYER_BE = BLOCK_ENTITIES.register("decon_sprayer",
             () -> BlockEntityType.Builder.of(DeconSprayerBlockEntity::new, DECON_SPRAYER.get()).build(null));
@@ -135,8 +157,15 @@ public final class FacilityRegistry {
     }
 
     private static DeferredBlock<BigDoorBlock> bigDoor(BigDoorType type, boolean secure) {
-        float resistance = type == BigDoorType.BLAST ? 1200f : type == BigDoorType.BULKHEAD ? 60f : 8f;
-        return block(type.id(secure), () -> new BigDoorBlock(type, secure, door().strength(type == BigDoorType.BLAST ? 25f : 6f, resistance)));
+        float resistance = switch (type) {
+            case BLAST -> 1200f;
+            case VAULT -> 600f;
+            case BULKHEAD, AIRLOCK -> 60f;
+            case CELL, IRIS -> 30f;
+            default -> 8f;
+        };
+        float hardness = type == BigDoorType.BLAST || type == BigDoorType.VAULT ? 25f : 6f;
+        return block(type.id(secure), () -> new BigDoorBlock(type, secure, door().strength(hardness, resistance)));
     }
 
     private static DeferredBlock<LabLightBlock> light(String color, MapColor map) {

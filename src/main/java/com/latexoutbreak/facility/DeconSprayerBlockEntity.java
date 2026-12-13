@@ -42,7 +42,7 @@ public class DeconSprayerBlockEntity extends BlockEntity {
         return AABB.encapsulatingFullBlocks(start, end).deflate(0.05);
     }
 
-    private static boolean shouldSpray(LivingEntity e) {
+    public static boolean shouldSpray(LivingEntity e) {
         if (e instanceof Player p) return !p.isSpectator();
         return e instanceof LatexBeast;
     }
@@ -90,7 +90,7 @@ public class DeconSprayerBlockEntity extends BlockEntity {
         if (world.getGameTime() % 20 == 0) world.playSound(null, pos, SoundEvents.WEATHER_RAIN, SoundSource.BLOCKS, 0.4f, 1.6f);
     }
 
-    private static void spray(ServerLevel world, LivingEntity e) {
+    public static void spray(ServerLevel world, LivingEntity e) {
         e.clearFire();
         boolean beast = e instanceof LatexBeast || (e instanceof Player p && Infection.isTransformed(p));
         if (!beast) {

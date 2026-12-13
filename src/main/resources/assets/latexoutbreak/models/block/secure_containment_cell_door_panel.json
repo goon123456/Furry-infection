@@ -1,0 +1,210 @@
+{
+  "textures": {
+    "panel": "latexoutbreak:block/secure_containment_cell_door_panel",
+    "steel": "latexoutbreak:block/cell_steel",
+    "particle": "latexoutbreak:block/secure_containment_cell_door_panel"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        8.5
+      ],
+      "to": [
+        31,
+        29,
+        8.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            0.5,
+            1.5,
+            15.5,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            15.5,
+            1.5,
+            0.5,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        7.5
+      ],
+      "to": [
+        31,
+        29,
+        7.5
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            0.5,
+            1.5,
+            15.5,
+            16.0
+          ]
+        },
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            15.5,
+            1.5,
+            0.5,
+            16.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        22,
+        8.5
+      ],
+      "to": [
+        3,
+        26,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        29,
+        22,
+        8.5
+      ],
+      "to": [
+        31,
+        26,
+        10.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "south": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "east": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "west": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "up": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#steel",
+          "uv": [
+            0,
+            0,
+            2,
+            4
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}
