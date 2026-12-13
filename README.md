@@ -508,6 +508,24 @@ talk less, and whispering (Simple Voice Chat's whisper key) only 4. Creatures in
 come after you, through walls, so keep your voice down when they're close. Transformed players are safe from their own
 strain as usual.
 
+## Shaders
+
+Every model in the mod works with shader packs. It was tested in game with Iris and Sodium for NeoForge
+and the Complementary Reimagined pack:
+
+- all 74 blocks
+- every big door, sliding door, hatch and the revolving door, both still and mid-animation
+- the cryo pod with a creature inside
+- all 11 creatures
+- the hazmat suit and gas mask
+- players in a goo form, in first and third person
+
+Nothing renders wrongly or gives shader errors. Shaders light the models, cast their shadows and give them
+fog the same way as vanilla blocks and mobs. Creature eyes, computer screens, door status lamps, lab lights
+and goo crystals still glow in the dark.
+
+![Creatures and doors without shaders, with shaders by day, and with shaders at night](docs/shaders.png)
+
 ## Commands and game rules
 
 ```
