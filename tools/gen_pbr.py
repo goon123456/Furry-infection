@@ -181,7 +181,7 @@ def process(path):
     emit = mask_from(stem + "_glowmask.png", (h, w)) if mat != "creature" else mask_from(stem + "_eyes.png", (h, w))
     tpb = 64 if (w >= 64 and "/entity/" not in path and "/models/" not in path) else 16
     if mat == "creature":
-        tpb = 32  # creatures are painted at two texels per model pixel (see creatures.py)
+        tpb = 16  # creatures are pixel art at one texel per model pixel (see creatures.py)
     nmap = np.zeros((h, w, 4), np.float32)
     smap = np.zeros((h, w, 4), np.float32)
     for y0, y1 in frames(h, w, path):

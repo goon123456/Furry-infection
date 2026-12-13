@@ -8,12 +8,13 @@ spreads until you turn into a goo beast yourself, unless you find a cure first.
 
 ## Creatures
 
-Every creature is an upright anthro animal made of goo, with its own 3D model built from many small boxes: a shaped
-skull with cheek fluff, a proper muzzle with a nose and a jaw that opens, eyelids that blink, a chest, waist and hips,
-arms with hands and claws, bent animal legs with toes, and a tail, wings, fins or tentacles that animate as it moves.
-Goo drips from their chins, hands and tails and pools around their feet. The textures are painted at twice vanilla's
-resolution with glossy latex highlights, and each species has its own eyes (slit, round or glowing pupils), markings
-and teeth. No two creatures are quite the same size: each one is a little taller or shorter and bulkier or leaner.
+Every creature is an upright goo animal built in Minecraft's own blocky style, on the same body as a player: a big
+square head with a short block snout, flat block ears, and a tail, wings, fins, horns or tentacles that animate as it
+moves. Wolves, cats, foxes, tigers, dragons and bats stand on bent animal legs with big clawed feet; sharks, otters and
+deer have straight legs. The detail is flat 64×64 pixel art, like a player skin: pale bellies, stripes, spots, scales,
+paws and claws, and faces with their own eyes (slit, round or glowing) and teeth. Their faces change: they blink, glare
+with their brows down while hunting and squeeze their eyes shut when hurt. Eyes and markings that glow keep glowing in
+the dark. No two creatures are quite the same size: each one is a little taller or shorter and bulkier or leaner.
 
 | Creature | Where | What it does | Drops |
 |---|---|---|---|
@@ -65,7 +66,7 @@ voice. After 20 minutes it grows into an adult. Nests stop hatching once 6 or mo
 Mining a crystal with a pickaxe gives 1–3 goo; with Silk Touch you get the crystal itself, to grow your own.
 The `doGooSpread` game rule stops crystals growing.
 
-![A dark goo nest at night with an adult and a juvenile wolf, and a white goo nest with a freshly hatched kit](docs/nests.png)
+![A dark goo nest with an adult and a juvenile wolf, and a white goo nest with a freshly hatched kit](docs/nests.png)
 
 ### Lumen otter
 
@@ -139,10 +140,10 @@ them keep working.
 
 ![Combat swings and flinch](docs/anim_combat.png)
 
-- **Idle:** creatures breathe, blink, tilt their heads, sniff, look around and now and then yawn, each on its own
+- **Idle:** creatures breathe, blink, tilt their heads, sniff and look around, each on its own
   rhythm. Ears flatten and tails lift when they are angry or hurt.
-- **Faces:** the jaw opens to bite, snarls while hunting, gapes in a howl or a spit, yelps when hit and pants after
-  a run.
+- **Faces:** creatures blink on their own rhythm, glare with their brows down while hunting or attacking, and squeeze
+  their eyes shut when hurt.
 - **Moving:** creatures lean into a run and paddle when swimming. White Goo Cats crouch low while stalking.
 - **Combat:** creatures raise their claws when they have a target. Each strain has its own attack: alternating claw
   swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids), and a bite or tail whip
@@ -635,7 +636,7 @@ change or turn off any of them.
 ## Changing the models and textures
 
 All creature shapes, colors and textures come from `tools/creatures.py`. Running `tools/gen_assets.py` writes the Java
-model geometry (`BeastModels.java`) from it and paints textures that line up with it, at two texels per model pixel.
+model geometry (`BeastModels.java`) from it and paints textures that line up with it, at one texel per model pixel, like a player skin.
 Change a palette or a creature's parts in `creatures.py`, then run:
 
 ```bash

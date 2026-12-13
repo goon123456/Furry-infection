@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""The latex creatures: their 3D shapes, HD textures and the generated Java model code.
+"""The latex creatures: their block shapes, pixel-art textures and the generated Java model code.
 
-Used by gen_assets.py (run that, not this). Each creature is built from many small boxes on one shared rig:
-head, a snout with a hinged jaw, eyelids, a shaped torso (chest, waist, hips), arms with hands and claws,
-bent animal legs with toes, tails, ears and whatever extras the species has. The part names are fixed
-because the Java side animates them by name (AnthroBeastModel, BeastAnimator) and hybrids swap them.
+Used by gen_assets.py (run that, not this). Every creature is built on the player model: an 8x8x8 head, an
+8x12x4 body and 4- or 3-wide arms, with a block snout, flat ears, tails, fins, wings and horns added on, and
+either straight legs or bent animal legs with a big clawed foot. Nearly all the detail is painted on a 64x64
+texture like a player skin. The faces' expressions (blinking, angry, hurt) are transparent plates laid over the
+eyes that the model switches between. The part names are fixed because the Java side animates them by name
+(AnthroBeastModel, BeastAnimator) and hybrids swap them.
 
-Units are model pixels (16 = one block), y points DOWN and the model faces -z. Every size and offset is a
-multiple of half a pixel: the textures are painted at two texels per model pixel (HD), so every face edge
-lands on a whole texel.
+Units are model pixels (16 = one block), y points DOWN and the model faces -z. Sizes are whole pixels, one texel per pixel.
 """
 import math
 import random
 from PIL import Image
 
-PX = 2  # texels per model pixel
+PX = 1  # texels per model pixel
 
 # ---------------------------------------------------------------------------------------------
 # Palettes. base fur/goo, shadow, hi (gloss), accent (belly/muzzle), paw, eye, nose, bone (claws/horns),
@@ -64,8 +64,8 @@ PALETTES = {
 
 class Cube:
     def __init__(self, x, y, z, w, h, d, role, mirror=False, share=None):
-        for v in (w, h, d):  # sizes on the half pixel keep every face edge on a whole texel
-            assert abs(v * 2 - round(v * 2)) < 1e-6, f"{role}: size {v} is not a multiple of 0.5"
+        for v in (w, h, d):  # whole-pixel sizes keep every face edge on a whole texel
+            assert abs(v - round(v)) < 1e-6, f"{role}: size {v} is not a whole pixel"
         self.x, self.y, self.z, self.w, self.h, self.d = x, y, z, w, h, d
         self.role, self.mirror, self.share = role, mirror, share
         self.u = self.v = None
@@ -93,7 +93,7 @@ def pair(c):
 
 
 def mirror_parts(parts):
-    """Left-side copies of right_* parts, sharing their texture space."""
+    """Left-side copies of right_* parts, sharing their texture space (like the arms of a classic skin)."""
     out = []
     for p in parts:
         cubes = [Cube(-(c.x + c.w), c.y, c.z, c.w, c.h, c.d, c.role, mirror=not c.mirror, share=c.share or c)
@@ -107,220 +107,119 @@ def sym(*parts):
     return list(parts) + mirror_parts(parts)
 
 
-def h2(v):
-    """Round to the nearest half pixel."""
-    return round(v * 2) / 2
-
-
 # ---- head --------------------------------------------------------------------------------------
 
-MUZZLES = {
-    #            bridge w,h   lip w,h   jaw w,h   length  nose   teeth
-    "canine":  (3, 1.5,  4, 1.5,  3, 1.5,  4.5, True, "fangs"),
-    "fox":     (2.5, 1.5, 3, 1.5, 2.5, 1, 5, True, "fangs"),
-    "feline":  (3, 1,    4, 1.5,  3, 1,    2.5, True, "fangs"),
-    "tiger":   (4, 1.5,  5, 1.5,  4, 1.5,  3, True, "fangs"),
-    "pug":     (3, 1,    4, 1.5,  3, 1,    2, True, "fangs"),
-    "otter":   (3.5, 1.5, 4.5, 1.5, 3.5, 1, 2.5, True, "small"),
-    "reptile": (4, 2,    4.5, 1.5, 4, 1.5,  6, False, "row"),
-    "shark":   (5, 2,    6, 1.5,  5, 1.5,  5, False, "row"),
-    "snake":   (5, 1.5,  6, 1,    5, 1,    3.5, False, "snake"),
-    "deer":    (3, 2,    3.5, 1.5, 3, 1,   4.5, True, "small"),
-    "beak":    (2, 1,    2.5, 1,  2, 1,    1.5, False, "beak"),
+# Short block snouts on the front of the 8x8x8 head: width, height, length. They sit on the chin, under the eyes.
+SNOUTS = {
+    "canine":  (4, 3, 3),
+    "fox":     (4, 2, 4),
+    "feline":  (4, 2, 1),
+    "tiger":   (4, 2, 2),
+    "pug":     (4, 2, 1),
+    "otter":   (4, 2, 2),
+    "reptile": (4, 3, 4),
+    "shark":   (6, 3, 3),
+    "snake":   (4, 2, 3),
+    "deer":    (4, 3, 3),
+    "beak":    (2, 2, 1),
 }
 
+EYES = [(1, 3, 2, 2), (5, 3, 2, 2)]  # x, y, w, h on the 8x8 face
+# Painted faces laid over the eyes, a quarter pixel in front of the head; the model shows one at a time.
+EXPRESSIONS = ("lids", "face_angry", "face_hurt")
 
-def head(hw=7, hh=6, hd=6, muzzle="canine", eye_h=2, cheeks=True, crown=True, drip=True):
-    """Cranium, cheek fluff, snout with nose and a hinged jaw, and eyelids. Returns (parts, eye boxes)."""
-    W, H = int(hw * PX), int(hh * PX)
-    ex = 2  # eye boxes: 4 texels wide, starting 2 in from each side
-    r0 = 2 * round(H * 0.3 / 2)
-    eyes = [(ex, r0, 4, eye_h), (W - ex - 4, r0, 4, eye_h)]
-    cranium = Cube(-hw / 2, -hh, -hd / 2, hw, hh, hd, "head")
-    cranium.eyes = eyes
-    cubes = [cranium]
-    if crown:  # rounds off the top and back of the skull
-        cubes.append(cbox(0, -hh - 0.5, 0.5, hw - 2, 0.5, hd - 2, "head"))
-        cubes.append(box(-hw / 2 + 1, -hh + 1, hd / 2, hw / 2 - 1, -0.5, hd / 2 + 0.5, "head"))
-    if cheeks:
-        cubes += pair(box(hw / 2 - 0.5, -2.5, -1.5, hw / 2 + 1, 0, 1.5, "cheek"))
-    parts = [Part("head", "root", cubes=cubes), Part("hat", "root")]
 
-    bw, bh, lw, lh, jw, jh, L, nose, teeth = MUZZLES[muzzle]
-    front = -hd / 2 - L
-    top = h2(-hh + (r0 + eye_h) / PX + 0.5)
-    snout = [box(-bw / 2, top, front, bw / 2, top + bh, -hd / 2 + 0.5, "muzzle"),
-             box(-lw / 2, top + bh, front + 0.5, lw / 2, top + bh + lh, -hd / 2 + 0.5, "lip")]
-    if nose:
-        nw = max(1, h2(bw * 0.45))
-        snout.append(box(-nw / 2, top - 0.5, front - 0.5, nw / 2, top + 0.5, front + 0.5, "nose"))
-    if teeth == "snake":  # two fangs hanging from the upper jaw
-        for x in (-lw / 2 + 0.5, lw / 2 - 1):
-            snout.append(box(x, top + bh + lh, front + 0.5, x + 0.5, top + bh + lh + 1, front + 1, "claw"))
-    parts.append(Part("snout", "head", cubes=snout))
-    jaw_y = top + bh + lh - 0.5
-    jaw = [box(-jw / 2, 0, -(L - 0.5), jw / 2, jh, 0, "jaw")]
-    if drip:
-        jaw.append(box(0.5, jh, -(L - 0.5) + 0.5, 1, jh + 1.5, -(L - 0.5) + 1, "drip"))
-    parts.append(Part("jaw", "snout", (0, jaw_y, -hd / 2 + 0.5), cubes=jaw))
-    lids = []
-    for (x, y, w, h) in eyes:
-        lids.append(box(-hw / 2 + x / PX, -hh + y / PX, -hd / 2 - 0.25, -hw / 2 + (x + w) / PX, -hh + (y + h) / PX,
-                        -hd / 2 + 0.25, "lid"))
-    lids[1] = Cube(lids[1].x, lids[1].y, lids[1].z, lids[1].w, lids[1].h, lids[1].d, "lid", mirror=True, share=lids[0])
-    parts.append(Part("lids", "head", cubes=lids))
-    return parts, teeth
+def head(muzzle="canine"):
+    cranium = Cube(-4, -8, -4, 8, 8, 8, "head")
+    cranium.eyes = EYES
+    parts = [Part("head", "root", cubes=[cranium]), Part("hat", "root")]
+    w, h, L = SNOUTS[muzzle]
+    parts.append(Part("snout", "head", cubes=[box(-w / 2, -h, -4 - L, w / 2, 0, -4, "muzzle")]))
+    for name in EXPRESSIONS:
+        parts.append(Part(name, "head", cubes=[Cube(-4, -8, -4.25, 8, 8, 0, name)]))
+    return parts
 
 
 def ears(shape, pivot, roll, pitch=0.0, role="ear"):
-    """Ears built from stacked boxes that narrow towards the tip."""
+    """Flat block ears, one pixel thick."""
     if shape == "pointed":      # canine
-        cubes = [cbox(0, -2, 0, 3, 2, 1, role), cbox(0, -3.5, 0, 2, 1.5, 1, role), cbox(0, -4.5, 0, 1, 1, 1, role)]
+        cubes = [cbox(0, -2, 0, 3, 2, 1, role), cbox(0, -3, 0, 2, 1, 1, role), cbox(0, -4, 0, 1, 1, 1, role)]
     elif shape == "tall":       # fox, bat
-        cubes = [cbox(0, -2.5, 0, 3.5, 2.5, 1, role), cbox(0, -4.5, 0, 2.5, 2, 1, role), cbox(0, -6, 0, 1.5, 1.5, 1, role),
-                 cbox(0, -6.5, 0, 0.5, 0.5, 1, role)]
+        cubes = [cbox(0, -3, 0, 3, 3, 1, role), cbox(0, -5, 0, 2, 2, 1, role), cbox(0, -6, 0, 1, 1, 1, role)]
     elif shape == "cat":
-        cubes = [cbox(0, -2, 0, 3.5, 2, 1, role), cbox(0, -3, 0, 2, 1, 1, role), cbox(0, -3.5, 0, 1, 0.5, 1, role)]
+        cubes = [cbox(0, -2, 0, 3, 2, 1, role), cbox(0, -3, 0, 1, 1, 1, role)]
     elif shape == "round":      # tiger
-        cubes = [cbox(0, -2, 0, 3, 2, 1, role), cbox(0, -2.5, 0, 2, 0.5, 1, role)]
+        cubes = [cbox(0, -2, 0, 3, 2, 1, role)]
     elif shape == "button":     # otter
-        cubes = [cbox(0, -1.5, 0, 2, 1.5, 1, role)]
+        cubes = [cbox(0, -2, 0, 2, 2, 1, role)]
     elif shape == "leaf":       # deer: sticks out sideways
-        cubes = [box(-4.5, -1, -0.5, 0, 1, 0.5, role), box(-5.5, -0.5, -0.5, -4.5, 0.5, 0.5, role)]
+        cubes = [box(-4, -1, -0.5, 0, 1, 0.5, role), box(-5, -0.5, -0.5, -4, 0.5, 0.5, role)]
     else:
         raise ValueError(shape)
-    if role == "ear_tipped":  # dark tips on the top two boxes only
-        for c in cubes:
-            c.role = "ear"
-        for c in cubes[-2:]:
-            c.role = "ear_tip"
+    if role == "ear_tipped":  # dark tips on the top two boxes
+        for i, c in enumerate(cubes):
+            c.role = "ear_tip" if i >= len(cubes) - 2 else "ear"
     return sym(Part("right_ear", "head", pivot, (pitch, 0, -roll), cubes))
 
 
 # ---- body --------------------------------------------------------------------------------------
 
-BUILDS = {
-    #          chest w,h,d   waist w,d  hips w,d   arm  forearm hand
-    "bulky":  (8, 5, 5,      7, 4,      7.5, 4.5,  3.5, 3.5, 3.5),
-    "normal": (8, 5, 4.5,    6.5, 3.5,  7, 4,      3, 3, 3),
-    "slim":   (7.5, 5, 4,    6, 3,      6.5, 3.5,  2.5, 2.5, 3),
-}
+def body():
+    return Part("body", "root", cubes=[Cube(-4, 0, -2, 8, 12, 4, "torso")])
 
 
-def torso(build, drip=True, belly_bulge=False):
-    cw, ch, cd, ww, wd, hw, hd, aw, fw, hw_ = BUILDS[build]
-    cz = -0.5  # chest pushed forward a little
-    cubes = [cbox(0, 0, cz, cw, ch, cd, "chest"),
-             cbox(0, ch, 0, ww, 3.5, wd, "waist"),
-             cbox(0, ch + 3.5, 0, hw, 12 - ch - 3.5, hd, "hips"),
-             cbox(0, -0.5, 0, cw - 2, 0.5, cd - 1.5, "chest")]  # shoulder line
-    cubes.append(cbox(0, -1.5, 0, 3.5, 1.5, 3, "neck"))
-    if belly_bulge:
-        cubes.append(cbox(0, ch + 0.5, -wd / 2 - 0.25, ww - 2, 3, 0.5, "waist"))
-    if drip:
-        cubes.append(box(1.5, ch, cz - cd / 2, 2, ch + 1.5, cz - cd / 2 + 0.5, "drip"))
-    return cubes
+def arms(slim=False):
+    w = 3 if slim else 4
+    return sym(Part("right_arm", "root", (-5, 2, 0), cubes=[Cube(-w + 1, -2, -2, w, 12, 4, "arm")]))
 
 
-def arms(build, claws=True, drip=True):
-    _, _, _, _, _, _, _, aw, fw, hw = BUILDS[build]
-    cx = -1
-    cubes = [cbox(cx, -2.5, 0, aw - 1, 0.5, aw - 1, "shoulder"),
-             cbox(cx, -2, 0, aw, 6.5, aw, "upper_arm"),
-             cbox(cx, 4.5, 0, max(2, fw - 0.5), 4, max(2, fw - 0.5), "forearm"),
-             cbox(cx, 8.5, 0, hw, 2.5, hw, "hand")]
-    if claws:
-        for i in range(3):
-            x = cx - hw / 2 + 0.5 + i * (hw - 1.5) / 2
-            x = h2(x)
-            cubes.append(box(x, 11, -hw / 2, x + 0.5, 12, -hw / 2 + 0.5, "claw"))
-    if drip:
-        cubes.append(box(cx, 11, 0, cx + 0.5, 12.5, 0.5, "drip"))
-    return sym(Part("right_arm", "root", (-5, 2, 0), cubes=cubes))
-
-
-def legs(kind, build, rim=True):
-    """Bent animal legs (thigh, shin, foot) with toes and claws, or hooves. Lengths match the walk cycle."""
-    tw = {"bulky": 4.5, "normal": 4, "slim": 3.5}[build]
+def legs(kind):
+    """Straight player legs with painted paws or hooves, bent animal legs with a big clawed foot, or none."""
     if kind == "none":  # snakes and squids replace their legs with a tail or tentacles
         return [Part("right_leg", "root", (-1.9, 12, 0)), Part("left_leg", "root", (1.9, 12, 0))]
-    thigh = [cbox(0, 0, 0, tw, 6, tw + 0.5, "thigh"), cbox(0, -0.5, 0.5, tw - 1, 0.5, tw - 0.5, "thigh")]
-    if kind == "hooves":
-        shin = [cbox(0, 0, 0, 2, 6, 2, "shin")]
-        foot = [cbox(0, 0, -0.5, 2.5, 1, 2.5, "fetlock"), cbox(0, 1, -0.5, 3, 1, 3, "hoof")]
-    else:
-        sw = h2(tw * 0.7)
-        pw = tw
-        shin = [cbox(0, 0, 0, sw, 6, sw, "shin")]
-        foot = [box(-pw / 2, 0, -4, pw / 2, 2, 1, "paw")]
-        for i in range(3):
-            x = h2(-pw / 2 + 0.25 + i * (pw - 1.5) / 2)
-            foot.append(box(x, 0.5, -5, x + 1, 2, -4, "toe"))
-            foot.append(box(x + 0.25, 1.5, -5.5, x + 0.75, 2, -5, "claw"))
-        if rim:
-            foot.append(box(-pw / 2 - 0.5, 1.5, -4.5, pw / 2 + 0.5, 2, 1.5, "rim"))
+    if kind in ("straight", "hooves"):
+        role = "leg" if kind == "straight" else "hoof_leg"
+        return sym(Part("right_leg", "root", (-1.9, 12, 0), cubes=[Cube(-2, 0, -2, 4, 12, 4, role)]))
+    foot = [box(-2, 0, -4, 2, 2, 1, "paw")]
+    for x in (-2, -0.5, 1):
+        foot.append(box(x, 1, -5, x + 1, 2, -4, "toe"))
     return sym(
-        Part("right_leg", "root", (-1.9, 12, 0), cubes=thigh),
-        Part("right_shin", "right_leg", (0, 5.5, 0), (1.05, 0, 0), shin),
+        Part("right_leg", "root", (-1.9, 12, 0), cubes=[cbox(0, 0, 0, 4, 6, 4, "thigh")]),
+        Part("right_shin", "right_leg", (0, 5.5, 0), (1.05, 0, 0), [cbox(0, 0, 0, 3, 6, 3, "shin")]),
         Part("right_foot", "right_shin", (0, 5.5, 0), (-0.65, 0, 0), foot),
     )
 
 
-def tail(segments, pivot=(0, 10.5, 2), first_pitch=1.0, drip=False):
+def tail(segments, pivot=(0, 10.5, 2), first_pitch=1.0):
     """segments: (w, h, d, pitch, role). A chain tail_1 -> tail_2 -> ... hanging from the lower back."""
     parts, parent, piv = [], "body", pivot
     for i, (w, h, d, pitch, role) in enumerate(segments):
         name = f"tail_{i + 1}"
-        cubes = [cbox(0, 0, 0, w, h, d, role)]
-        if drip and i == len(segments) - 1:
-            cubes.append(box(0, h, 0, 0.5, h + 1.5, 0.5, "drip"))
-        parts.append(Part(name, parent, piv, (first_pitch if i == 0 else pitch, 0, 0), cubes))
+        parts.append(Part(name, parent, piv, (first_pitch if i == 0 else pitch, 0, 0), [cbox(0, 0, 0, w, h, d, role)]))
         parent, piv = name, (0, h - 0.5, 0)
     return parts
 
 
-def taper(n, w0, w1, h, d0=None, d1=None, bend=-0.12, role="tail", tip_role="tail_tip", tip_len=None):
-    """A smoothly narrowing tail of n segments."""
-    d0 = w0 if d0 is None else d0
-    d1 = w1 if d1 is None else d1
-    segs = []
-    for i in range(n):
-        t = i / max(1, n - 1)
-        w = max(0.5, h2(w0 + (w1 - w0) * t))
-        d = max(0.5, h2(d0 + (d1 - d0) * t))
-        last = i == n - 1
-        segs.append((w, tip_len if last and tip_len else h, d, 0 if i == 0 else bend, tip_role if last else role))
-    return segs
-
-
 def wings(inner, outer, fold_yaw, fingers=3):
-    """Membrane wings on the upper back with finger bones: (length, height) of the inner and outer halves."""
+    """Flat membrane wings on the upper back with finger bones: (length, height) of the inner and outer halves."""
     (il, ih), (ol, oh) = inner, outer
-    inner_c = [box(-il, -1, 0, 0, 0, 1, "wing_bone"), box(-il, 0, 0.25, 0, ih, 0.75, "membrane")]
-    outer_c = [box(-ol, -1, 0, 0, 0, 1, "wing_bone"), box(-ol, 0, 0.25, 0, oh, 0.75, "membrane")]
+    inner_c = [box(-il, -1, 0, 0, 0, 1, "wing_bone"), box(-il, 0, 0.5, 0, ih, 0.5, "membrane")]
+    outer_c = [box(-ol, -1, 0, 0, 0, 1, "wing_bone"), box(-ol, 0, 0.5, 0, oh, 0.5, "membrane")]
     for i in range(1, fingers):
-        x = h2(-ol * i / fingers)
-        outer_c.append(box(x - 0.5, 0, 0, x, oh, 1, "wing_bone"))
-    outer_c.append(box(-ol - 1, -1.5, 0, -ol, -0.5, 1, "claw"))
+        x = round(-ol * i / fingers)
+        outer_c.append(box(x - 1, 0, 0, x, oh - 1, 1, "wing_bone"))
+    outer_c.append(box(-ol - 1, -2, 0, -ol, -1, 1, "claw"))
     return sym(
         Part("right_wing", "body", (-2, 2, 2), (0, fold_yaw, 0), inner_c),
         Part("right_wing_tip", "right_wing", (-il + 0.5, 0, 0), (0, 0.5, 0), outer_c),
     )
 
 
-def chest_fluff(w=6, h=4, tuft=True):
-    cubes = [box(-w / 2, 0.5, -3.75, w / 2, 0.5 + h, -2.25, "fluff")]
-    if tuft:
-        cubes.append(box(-w / 2 + 1.5, 0.5 + h, -3.5, w / 2 - 1.5, 2 + h, -2.5, "fluff"))
-    return Part("chest_fluff", "body", cubes=cubes)
-
-
-def anthro(build="normal", head_kw=None, ear=None, legs_kind="digi", rim=True, claws=True):
-    hparts, teeth = head(**(head_kw or {}))
-    parts = hparts + [Part("body", "root", cubes=torso(build))] + arms(build, claws) + legs(legs_kind, build, rim)
+def anthro(muzzle, ear=None, legs_kind="digi", slim=False):
+    parts = head(muzzle) + [body()] + arms(slim) + legs(legs_kind)
     if ear:
         parts += ears(*ear)
-    return parts, teeth
+    return parts
 
 
 # ---------------------------------------------------------------------------------------------
@@ -328,90 +227,80 @@ def anthro(build="normal", head_kw=None, ear=None, legs_kind="digi", rim=True, c
 # ---------------------------------------------------------------------------------------------
 
 def dark():
-    parts, teeth = anthro("bulky", dict(muzzle="canine"), ("pointed", (-2.5, -6, 0.5), 0.15))
-    parts += [chest_fluff(7, 4.5)]
-    parts[0].cubes.append(box(-1, -7, -1.5, 1, -6, 2.5, "fluff"))  # crest of goo along the skull
-    parts += tail([(3, 3.5, 3, 0, "tail"), (4, 4, 4, -0.15, "tail"), (4.5, 4, 4.5, -0.15, "tail"),
-                   (3.5, 3.5, 3.5, -0.12, "tail"), (2, 2.5, 2, -0.1, "tail_tip")],
-                  first_pitch=1.0, drip=True)
+    parts = anthro("canine", ("pointed", (-2.5, -8, 0.5), 0.15))
+    parts[0].cubes.append(box(-1, -9, -2, 1, -8, 3, "head"))  # a crest of goo along the skull
+    parts += tail([(3, 4, 3, 0, "tail"), (4, 4, 4, -0.15, "tail"), (3, 4, 3, -0.15, "tail"),
+                   (2, 3, 2, -0.12, "tail_tip")], first_pitch=1.0)
     return parts
 
 
 def white():
-    parts, teeth = anthro("slim", dict(muzzle="feline", eye_h=3, cheeks=True),
-                          ("cat", (-2.5, -6, 0.5), 0.25))
-    parts += [chest_fluff(5, 3, tuft=False)]
-    parts += tail(taper(6, 2, 1.5, 3.5, bend=-0.3), first_pitch=1.15, drip=True)
+    parts = anthro("feline", ("cat", (-2.5, -8, 0.5), 0.25), slim=True)
+    parts += tail([(2, 4, 2, 0, "tail"), (2, 4, 2, -0.3, "tail"), (2, 4, 2, -0.3, "tail"), (2, 3, 2, -0.3, "tail_tip")],
+                  first_pitch=1.15)
     return parts
 
 
 def shark():
-    parts, teeth = anthro("bulky", dict(hw=7, hh=6, hd=7, muzzle="shark", cheeks=False), None)
+    parts = anthro("shark", None, "straight")
     parts.append(Part("dorsal_fin", "body", (0, 2.5, 2), (-0.6, 0, 0),
-                      [cbox(0, -2.5, 1, 1, 2.5, 4, "fin"), cbox(0, -4.5, 1.5, 1, 2, 3, "fin"),
-                       cbox(0, -6, 2, 1, 1.5, 2, "fin"), cbox(0, -7, 2.5, 1, 1, 1, "fin")]))
-    parts += sym(Part("right_arm_fin", "right_arm", (-2.5, 4, 1), (0.5, 0, 0),
-                      [box(-1, 0, 0, 0, 4, 3, "fin"), box(-1, 4, 1, 0, 5.5, 3, "fin")]))
-    tl = tail([(4.5, 4, 4.5, 0, "tail"), (4, 4, 4, 0.05, "tail"), (3, 4, 3, 0.1, "tail"), (2, 3, 2, 0.1, "tail")],
+                      [cbox(0, -2, 1.5, 1, 2, 3, "fin"), cbox(0, -4, 2, 1, 2, 2, "fin"), cbox(0, -5, 2.5, 1, 1, 1, "fin")]))
+    parts += sym(Part("right_arm_fin", "right_arm", (-3, 4, 1), (0.5, 0, 0),
+                      [box(-1, 0, 0, 0, 4, 3, "fin"), box(-1, 4, 1, 0, 5, 3, "fin")]))
+    tl = tail([(4, 4, 4, 0, "tail"), (3, 4, 3, 0.05, "tail"), (3, 4, 3, 0.1, "tail"), (2, 3, 2, 0.1, "tail")],
               first_pitch=1.2)
     tl.append(Part("tail_fin", "tail_4", (0, 2.5, 0), (0, 0, 0),
-                   [box(-0.5, -1, -1, 0.5, 4, 1, "fin"), box(-0.5, -0.5, 1, 0.5, 2.5, 3, "fin"),
+                   [box(-0.5, -1, -1, 0.5, 4, 1, "fin"), box(-0.5, -1, 1, 0.5, 2, 3, "fin"),
                     box(-0.5, -2, -2, 0.5, 0, 0, "fin")]))
     return parts + tl
 
 
 def fox():
-    parts, teeth = anthro("slim", dict(muzzle="fox"), ("tall", (-2.5, -6, 0.5), 0.2, 0, "ear_tipped"))
-    parts += [chest_fluff(6, 4.5)]
-    parts += tail([(3, 3, 3, 0, "tail"), (4.5, 4, 4.5, -0.2, "tail"), (5.5, 4.5, 5.5, -0.15, "tail"),
-                   (5, 4, 5, -0.12, "tail"), (3.5, 3, 3.5, -0.1, "tail_tip"), (1.5, 1.5, 1.5, -0.1, "tail_tip")],
-                  first_pitch=1.1)
+    parts = anthro("fox", ("tall", (-2.5, -8, 0.5), 0.2, 0, "ear_tipped"), slim=True)
+    parts += tail([(3, 3, 3, 0, "tail"), (4, 4, 4, -0.2, "tail"), (5, 4, 5, -0.15, "tail"),
+                   (4, 4, 4, -0.12, "tail_tip"), (2, 2, 2, -0.1, "tail_tip")], first_pitch=1.1)
     return parts
 
 
 def tiger():
-    parts, teeth = anthro("bulky", dict(hw=7.5, hh=6, hd=6.5, muzzle="tiger"), ("round", (-3, -6, 0.5), 0.15))
-    parts[0].cubes += pair(box(4.5, -3.5, -1, 5.5, 0, 1.5, "cheek"))  # ruff
-    parts += tail(taper(6, 2.5, 2, 3.5, bend=-0.2), first_pitch=1.1)
+    parts = anthro("tiger", ("round", (-3, -8, 0.5), 0.15))
+    parts += tail([(2, 4, 2, 0, "tail"), (2, 4, 2, -0.2, "tail"), (2, 4, 2, -0.2, "tail"), (2, 4, 2, -0.2, "tail"),
+                   (2, 3, 2, -0.2, "tail_tip")], first_pitch=1.1)
     return parts
 
 
 def dragon():
-    parts, teeth = anthro("bulky", dict(hw=7, hh=6, hd=6.5, muzzle="reptile", cheeks=False), None)
-    parts.append(Part("spines", "body", cubes=[cbox(0, y, 2.75, 1, 1.5, 1.5, "bone") for y in (0.5, 3.5, 6.5, 9.5)]))
+    parts = anthro("reptile", None)
+    parts.append(Part("spines", "body", cubes=[cbox(0, y, 2.5, 1, 2, 1, "bone") for y in (0.5, 3.5, 6.5, 9.5)]))
     parts += sym(
-        Part("right_horn", "head", (-2.5, -6.5, 1.5), (-0.75, 0, -0.2),
-             [cbox(0, -3, 0, 2, 3, 2, "bone"), cbox(0, -3.5, 0, 1, 0.5, 1, "bone")]),
-        Part("right_horn_tip", "right_horn", (0, -3, 0), (-0.45, 0, 0),
-             [cbox(0, -2.5, 0, 1.5, 2.5, 1.5, "bone"), cbox(0, -4, 0, 1, 1.5, 1, "bone")]),
+        Part("right_horn", "head", (-2.5, -8, 1.5), (-0.75, 0, -0.2), [cbox(0, -3, 0, 2, 3, 2, "bone")]),
+        Part("right_horn_tip", "right_horn", (0, -3, 0), (-0.45, 0, 0), [cbox(0, -3, 0, 1, 3, 1, "bone")]),
     )
-    parts += sym(Part("right_ear", "head", (-3.5, -4, 1), (0, 0.4, -0.3),
-                      [box(-1, -1, 0, 0, 1, 3, "membrane"), box(-0.5, -1.5, 0, 0, -1, 2.5, "bone")]))
+    parts += sym(Part("right_ear", "head", (-4, -5, 1), (0, 0.4, -0.3),
+                      [box(-1, -1, 0, 0, 1, 3, "membrane_ear"), box(-1, -2, 0, 0, -1, 2, "bone")]))
     parts += wings((8, 10), (9, 9), 0.6)
-    tl = taper(6, 4.5, 2, 4, bend=-0.08)
-    tl[-1] = (2, 3, 2, -0.05, "tail")
-    parts += tail(tl, first_pitch=1.15)
+    parts += tail([(4, 4, 4, 0, "tail"), (4, 4, 4, -0.08, "tail"), (3, 4, 3, -0.08, "tail"), (3, 4, 3, -0.08, "tail"),
+                   (2, 4, 2, -0.08, "tail"), (2, 3, 2, -0.05, "tail")], first_pitch=1.15)
     parts.append(Part("tail_spade", "tail_6", (0, 2, 0), cubes=[box(-2, 0, -0.5, 2, 2, 0.5, "bone"),
                                                                 box(-1, 2, -0.5, 1, 3, 0.5, "bone")]))
     return parts
 
 
 def bat():
-    parts, teeth = anthro("slim", dict(muzzle="pug", eye_h=3), ("tall", (-2.5, -6, 0.5), 0.35))
-    parts += [chest_fluff(7, 4)]
-    parts[0].cubes.append(box(-1.5, -7, -1, 1.5, -6, 2, "fluff"))
+    parts = anthro("pug", ("tall", (-2.5, -8, 0.5), 0.35), slim=True)
+    parts[0].cubes.append(box(-1.5, -9, -1, 1.5, -8, 2, "head"))  # a tuft of fur
     parts += wings((6, 9), (6, 8), 0.5, fingers=4)
-    parts += tail([(2, 2.5, 2, 0, "tail"), (1, 1.5, 1, -0.2, "tail_tip")], first_pitch=0.8)
+    parts += tail([(2, 2, 2, 0, "tail"), (1, 2, 1, -0.2, "tail_tip")], first_pitch=0.8)
     return parts
 
 
 def snake():
-    parts, teeth = anthro("slim", dict(hw=7, hh=5, hd=6.5, muzzle="snake", cheeks=False, crown=True), None, "none")
-    parts.append(Part("hood", "head", (0, -1, 2), (0.15, 0, 0),
-                      [box(-6, -7, 0, 6, 1, 1, "hood"), box(-5, -8, 0, 5, -7, 1, "hood"), box(-4.5, 1, 0, 4.5, 3, 1, "hood")]))
+    parts = anthro("snake", None, "none", slim=True)
+    parts.append(Part("hood", "head", (0, -1, 4), (0.15, 0, 0),
+                      [box(-6, -7, 0, 6, 1, 1, "hood"), box(-5, -8, 0, 5, -7, 1, "hood"), box(-4, 1, 0, 4, 3, 1, "hood")]))
     # The upright torso flows into a long tail lying along the ground behind the snake.
-    segs = [(6.5, 9, 4, 0.0), (6, 6, 4, 1.2), (5.5, 5, 3.5, 0.37), (5, 5, 3, 0.0), (4, 5, 2.5, 0.0),
-            (3, 5, 2, 0.0), (2, 4, 1.5, 0.0), (1, 3, 1, 0.0)]
+    segs = [(6, 9, 4, 0.0), (6, 6, 4, 1.2), (5, 5, 3, 0.37), (5, 5, 3, 0.0), (4, 5, 2, 0.0),
+            (3, 5, 2, 0.0), (2, 4, 1, 0.0), (1, 3, 1, 0.0)]
     parent, piv = "body", (0, 12, 0)
     for i, (w, h, d, pitch) in enumerate(segs):
         name = f"tail_{i + 1}"
@@ -422,49 +311,41 @@ def snake():
 
 
 def squid():
-    parts, teeth = anthro("normal", dict(hw=8, hh=7, hd=7, muzzle="beak", eye_h=3, cheeks=False, crown=False),
-                          None, "none")
-    parts.append(Part("mantle", "head", cubes=[cbox(0, -8.5, 0.5, 7, 1.5, 6, "mantle"), cbox(0, -10, 1, 5, 1.5, 4.5, "mantle"),
-                                               cbox(0, -11, 1.5, 3, 1, 3, "mantle"),
-                                               *pair(box(3.5, -9, 0, 5.5, -7, 2.5, "fin"))]))
+    parts = anthro("beak", None, "none")
+    parts.append(Part("mantle", "head", cubes=[cbox(0, -10, 0.5, 8, 2, 7, "mantle"), cbox(0, -12, 1, 6, 2, 5, "mantle"),
+                                               cbox(0, -13, 1.5, 4, 1, 3, "mantle"),
+                                               *pair(box(4, -11, 0, 6, -8, 3, "fin"))]))
     for i, x in enumerate((-3, -1, 1, 3)):
-        parts.append(Part(f"hair_{i}", "head", (x, -2, 3.5), (0.35, 0, 0),
-                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, 0, 1.5, 3, 1.5, "tentacle"),
-                           cbox(0, 7, 0, 1, 1.5, 1, "tail_tip")]))
+        parts.append(Part(f"hair_{i}", "head", (x, -2, 4.5), (0.35, 0, 0),
+                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, 0, 1, 3, 1, "tentacle")]))
     spots = [(-2.5, -1), (0, -1.2), (2.5, -1), (-2.5, 1), (0, 1.2), (2.5, 1)]
     for i, (x, z) in enumerate(spots):
         roll = 0.18 if x < 0 else (-0.18 if x > 0 else 0)
         pitch = 0.15 if z > 0 else -0.15
         parts.append(Part(f"tentacle_{i}", "body", (x, 11, z), (pitch, 0, roll),
-                          [cbox(0, 0, 0, 2.5, 7, 2.5, "tentacle")]))
+                          [cbox(0, 0, 0, 2, 7, 2, "tentacle")]))
         parts.append(Part(f"tentacle_{i}_low", f"tentacle_{i}", (0, 6.5, 0), (-pitch * 0.6, 0, -roll * 0.6),
-                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, -0.25, 1.5, 2, 1.5, "tentacle"),
-                           cbox(0, 6, -0.5, 1, 1, 1, "tail_tip")]))
+                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, -0.5, 1, 2, 1, "tail_tip")]))
     return parts
 
 
 def deer():
-    parts, teeth = anthro("slim", dict(muzzle="deer", eye_h=3), ("leaf", (-3, -5, 0), 0.3), "hooves", rim=False, claws=False)
-    parts += [chest_fluff(5.5, 4)]
+    parts = anthro("deer", ("leaf", (-4, -6, 0), 0.3), "hooves", slim=True)
     parts += sym(
-        Part("right_antler", "head", (-2, -6.5, 0.5), (0, 0, -0.35),
-             [cbox(0, -5, 0, 1, 5, 1, "bone"), cbox(0, -1, 0, 1.5, 1, 1.5, "bone")]),
-        Part("right_antler_branch", "right_antler", (0, -4.5, 0), (0, 0, -0.7),
-             [cbox(0, -3.5, 0, 1, 3.5, 1, "bone"), cbox(0, -4.5, 0, 0.5, 1, 0.5, "bone")]),
+        Part("right_antler", "head", (-2, -8, 0.5), (0, 0, -0.35), [cbox(0, -5, 0, 1, 5, 1, "bone")]),
+        Part("right_antler_branch", "right_antler", (0, -4.5, 0), (0, 0, -0.7), [cbox(0, -4, 0, 1, 4, 1, "bone")]),
         Part("right_antler_tine", "right_antler", (0, -2, 0), (-0.6, 0, 0.5), [cbox(0, -3, 0, 1, 3, 1, "bone")]),
-        Part("right_antler_tine2", "right_antler_branch", (0, -2, 0), (0.6, 0, 0.6), [cbox(0, -2.5, 0, 0.5, 2.5, 0.5, "bone")]),
+        Part("right_antler_tine2", "right_antler_branch", (0, -2, 0), (0.6, 0, 0.6), [cbox(0, -2, 0, 1, 2, 1, "bone")]),
     )
-    parts += tail([(3, 2.5, 2, 0, "tail_tip"), (2, 1.5, 1.5, -0.2, "tail_tip")], first_pitch=0.4)
+    parts += tail([(3, 2, 2, 0, "tail_tip"), (2, 2, 1, -0.2, "tail_tip")], first_pitch=0.4)
     return parts
 
 
 def otter():
-    """Small, round and soft: a stubby muzzle, button ears, whisker tufts and a thick tapering rudder tail."""
-    parts, teeth = anthro("slim", dict(hw=8, hh=7, hd=7, muzzle="otter", eye_h=3), ("button", (-3, -7, 0.5), 0.4))
-    parts.append(Part("whiskers", "head", cubes=pair(box(2.5, -2, -6.5, 4.5, -1.5, -6, "claw"))))
-    parts += [chest_fluff(6, 6, tuft=False)]
-    parts += tail([(4.5, 4, 3.5, 0, "tail"), (4.5, 4, 2.5, -0.15, "tail"), (3.5, 4, 2, -0.15, "tail"),
-                   (2.5, 3, 1.5, -0.1, "tail_tip")], first_pitch=1.25)
+    """Small, round and soft: a stubby muzzle, button ears and a thick tapering rudder tail."""
+    parts = anthro("otter", ("button", (-3, -8, 0.5), 0.4), "straight", slim=True)
+    parts += tail([(4, 4, 3, 0, "tail"), (4, 4, 2, -0.15, "tail"), (3, 4, 2, -0.15, "tail"),
+                   (2, 3, 1, -0.1, "tail_tip")], first_pitch=1.25)
     return parts
 
 
@@ -535,7 +416,8 @@ def faces(c):
 
 
 # ---------------------------------------------------------------------------------------------
-# Painting
+# Painting: flat pixel art like a player skin. Minecraft shades each face itself, so colours stay flat
+# with a little texel noise; all the detail (bellies, stripes, paws, faces) is drawn in.
 # ---------------------------------------------------------------------------------------------
 
 def clamp(c):
@@ -550,8 +432,13 @@ def shade(c, f):
     return tuple(v * f for v in c[:3])
 
 
-FUR = {"head", "chest", "waist", "hips", "neck", "shoulder", "upper_arm", "forearm", "thigh", "shin", "tail", "ear",
-       "ear_tipped", "mantle", "hood", "tentacle", "fin", "cheek", "muzzle", "lip", "jaw", "fetlock"}
+def lum(c):
+    return 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
+
+
+FUR = {"head", "torso", "arm", "leg", "hoof_leg", "thigh", "shin", "tail", "ear", "mantle", "hood", "tentacle", "fin",
+       "muzzle"}
+SIDES = ("front", "back", "left", "right")
 
 
 class Painter:
@@ -560,399 +447,319 @@ class Painter:
         self.pal = PALETTES[strain]
         self.sp = SPECIES[strain]
         self.img = Image.new("RGBA", (size[0] * PX, size[1] * PX), (0, 0, 0, 0))
-        self.glow = []
+        self.glow = set()
         self.rng = random.Random(sum(map(ord, strain)) * 31)
+        self.glow_marks = strain in ("otter", "squid")
 
     # -- low level --
-    def put(self, r, x, y, col, a=255):
+    def put(self, r, x, y, col, a=255, glow=False):
         x0, y0, w, h = r
         if 0 <= x < w and 0 <= y < h:
             self.img.putpixel((x0 + x, y0 + y), (*clamp(col), a))
+            if glow:
+                self.glow.add((x0 + x, y0 + y))
+            else:
+                self.glow.discard((x0 + x, y0 + y))
 
     def get(self, r, x, y):
         x0, y0, w, h = r
         return self.img.getpixel((x0 + x, y0 + y))[:3]
 
-    def fill(self, r, face, base, role, gloss=True, pattern=True):
-        """A face of goo: lit from above, darker at the edges and underneath, with glossy streaks."""
+    def flat(self, r, col, noise=4):
         x0, y0, w, h = r
-        pal = self.pal
-        light = {"top": 1.10, "bottom": 0.70, "front": 1.0, "back": 0.92, "left": 0.95, "right": 0.95}[face]
         for y in range(h):
             for x in range(w):
-                t = y / max(1, h - 1)
-                col = shade(base, light * (1.06 - 0.16 * t) if face not in ("top", "bottom") else light)
-                if x in (0, w - 1) or y in (0, h - 1):  # soft ambient occlusion at the edges
-                    col = shade(col, 0.9)
-                n = self.rng.randint(-3, 3)
-                col = [v + n for v in col]
-                if pattern:
-                    m = self.marking(role, face, x, y, w, h)
-                    if m is not None:
-                        col = shade(m, light * (1.04 - 0.1 * t))
-                self.put(r, x, y, col)
-        if gloss and face in ("front", "back", "left", "right") and h >= 4 and w >= 2:
-            # A highlight streak running down the upper part of the face, like light on latex.
-            gx = max(0, min(w - 1, int(w * 0.28)))
-            for y in range(int(h * 0.12), max(int(h * 0.12) + 1, int(h * 0.5))):
-                self.put(r, gx, y, mix(self.get(r, gx, y), pal["hi"], 0.55))
-                if w >= 5:
-                    self.put(r, gx + 1, y, mix(self.get(r, gx + 1, y), pal["hi"], 0.25))
-        if gloss and face == "top" and w >= 3 and h >= 3:
-            self.put(r, 1, 1, mix(self.get(r, 1, 1), pal["hi"], 0.6))
+                n = self.rng.randint(-noise, noise)
+                self.put(r, x, y, [v + n for v in col])
+
+    def fur(self, r, face, col, role):
+        """A face of fur or goo with the strain's markings."""
+        x0, y0, w, h = r
+        for y in range(h):
+            for x in range(w):
+                n = self.rng.randint(-4, 4)
+                c, glow = [v + n for v in col], False
+                m = self.marking(role, face, x, y, w, h)
+                if m is not None:
+                    c, glow = m, self.glow_marks
+                self.put(r, x, y, c, glow=glow)
 
     def marking(self, role, face, x, y, w, h):
         """Strain patterns: stripes, spots, scales... Returns a colour or None."""
         s, pal = self.strain, self.pal
-        if role not in FUR:
+        if role not in FUR or role == "muzzle":
             return None
-        if s == "tiger" and role not in ("ear", "muzzle", "lip", "jaw", "cheek") and face not in ("bottom",):
-            if role in ("chest", "waist") and face == "front":
+        if s == "tiger" and face in SIDES and role not in ("ear",):
+            if role == "head" and face == "front":
                 return None
-            k = (y + x // 2) // 7
-            ph = (y + x // 2) % 7
-            if ph < 2 and (k * 7919 + hash(face)) % 3 != 0:
-                edge = min(x, w - 1 - x)
-                if face in ("left", "right") or edge < w * 0.38 or role in ("tail", "upper_arm", "forearm", "thigh", "shin"):
+            if y % 4 == 1:  # dashes reaching in from both edges, like painted stripes
+                n = max(1, w // 4) + (y // 4) % 2
+                if x < n or x >= w - n:
                     return pal["mark"]
-        if s == "tiger" and role == "head" and face == "top" and x % 4 == 1 and y < h - 2:
+        if s == "tiger" and role == "head" and face == "top" and x % 3 == 1 and 1 <= y < h - 2:
             return pal["mark"]
-        if s == "deer" and role in ("chest", "waist", "hips", "thigh") and face in ("back", "left", "right", "top"):
-            if (x // 3 + y // 3) % 4 == 0 and (x % 3) == 1 and (y % 3) == 1 and self.rng.random() < 0.8:
+        if s == "deer" and role in ("torso", "thigh", "leg", "hoof_leg") and face in ("back", "left", "right", "top"):
+            if x % 3 == 1 and y % 3 == 1 and (x // 3 + y // 3) % 2 == 0 and y < h - 3:
                 return pal["mark"]
-        if s == "snake" and face in ("back", "top") and role in ("chest", "waist", "hips", "tail", "hood", "head", "neck"):
-            p = max(4, min(10, w))
+        if s == "snake" and face in ("back", "top") and role in ("torso", "tail", "hood", "head"):
+            p = max(4, min(8, w))
             cx, yy = (w - 1) / 2, y % p
-            dist = abs(x - cx) + abs(yy - (p - 1) / 2)
-            if abs(dist - p / 2.6) < 0.8:
+            if abs(abs(x - cx) + abs(yy - (p - 1) / 2) - p / 2.6) < 0.6:
                 return pal["mark"]
-        if s in ("snake", "dragon") and face not in ("bottom",):
-            if (y % 3 == 0) or ((x + (y // 3 % 2) * 2) % 4 == 0):
-                return shade(pal["base"] if role != "fin" else pal["base"], 0.86)
-        if s == "squid" and self.rng.random() < 0.04:
+        if s in ("snake", "dragon") and face != "bottom" and x % 2 == 0 and y % 2 == (x // 2) % 2:
+            return shade(pal["base"], 0.88)
+        if s == "squid" and self.rng.random() < 0.05:
             return pal["mark"]
-        if s == "otter" and face in ("back", "left", "right", "top") and role in ("chest", "hips", "tail", "head", "thigh") \
-                and (x * 7 + y * 13) % 23 == 0:
+        if s == "otter" and face in ("back", "left", "right", "top") and (x * 7 + y * 13) % 17 == 0:
             return pal["mark"]
-        if s == "shark" and face in ("left", "right") and role in ("chest", "waist", "hips", "tail", "upper_arm", "forearm",
-                                                                    "head", "thigh") and y > h * 0.62:
+        if s == "shark" and face in ("left", "right") and role in ("torso", "tail", "head", "arm", "leg") and y > h * 0.6:
             return pal["accent"]
-        if s == "dark" and self.rng.random() < 0.012:
+        if s == "dark" and self.rng.random() < 0.015:  # glints in the goo
             return pal["hi"]
+        if s == "fox" and role in ("arm", "shin", "leg") and y >= h // 2:  # black socks
+            return pal["mark"]
         return None
-
-    def zigzag(self, r, face):
-        """Furry fringe: every other texel along the bottom edge cut away."""
-        if face in ("top", "bottom"):
-            return
-        x0, y0, w, h = r
-        for x in range(w):
-            if x % 2 == 1:
-                self.put(r, x, h - 1, (0, 0, 0), 0)
 
     # -- cubes --
     def cube(self, c):
         f = faces(c)
         pal, s, role = self.pal, self.strain, c.role
         base = pal["base"]
+        if role in EXPRESSIONS:
+            self.expression(f["front"], role)
+            return
         if role in ("claw", "bone"):
             for n, r in f.items():
-                self.fill(r, n, pal["bone"], role, pattern=False)
-                if role == "bone" and n in ("front", "back", "left", "right"):  # growth rings
+                self.flat(r, pal["bone"])
+                if role == "bone" and n in SIDES:  # growth rings
                     for y in range(1, r[3], 3):
                         for x in range(r[2]):
-                            self.put(r, x, y, shade(self.get(r, x, y), 0.88))
+                            self.put(r, x, y, shade(self.get(r, x, y), 0.85))
             return
-        if role == "nose":
+        if role in ("membrane", "membrane_ear"):
             for n, r in f.items():
-                self.fill(r, n, pal["nose"], role, pattern=False)
-            fr = f["front"]
-            self.put(fr, 0, fr[3] - 1, shade(pal["nose"], 0.5))
-            self.put(fr, fr[2] - 1, fr[3] - 1, shade(pal["nose"], 0.5))
-            return
-        if role == "lid":
-            for n, r in f.items():
-                self.fill(r, n, base, role, gloss=False, pattern=False)
-            fr = f["front"]
-            for x in range(fr[2]):
-                self.put(fr, x, fr[3] - 1, shade(base, 0.55))
-            return
-        if role == "drip":
-            col = mix(base, pal["hi"], 0.15) if s != "dark" else mix(base, pal["mark"], 0.5)
-            for n, r in f.items():
-                self.fill(r, n, col, role, pattern=False)
-                if n not in ("top", "bottom"):
-                    self.put(r, 0, 0, mix(col, pal["hi"], 0.7))
-            return
-        if role == "rim":
-            for n, r in f.items():
-                goo = shade(base, 0.8)
-                self.fill(r, n, goo, role, pattern=False)
-                if n in ("front", "left", "right", "back"):
-                    for x in range(0, r[2], 3):
-                        self.put(r, x, 0, mix(goo, pal["hi"], 0.5))
-            return
-        if role == "membrane":
-            for n, r in f.items():
-                self.fill(r, n, pal["membrane"], role, gloss=False, pattern=False)
+                self.flat(r, pal["membrane"])
                 if n in ("front", "back"):
-                    for x in range(0, r[2], 4):
+                    for x in range(0, r[2], 3):
                         for y in range(r[3]):
                             self.put(r, x, y, shade(pal["membrane"], 0.8))
             return
         if role == "wing_bone":
-            for n, r in f.items():
-                self.fill(r, n, pal["shadow"], role, pattern=False)
+            for r in f.values():
+                self.flat(r, pal["shadow"])
             return
-        if role in ("paw", "toe", "hoof", "hand", "fetlock"):
-            col = pal["paw"] if role != "fetlock" else mix(pal["paw"], base, 0.5)
-            if role == "hoof":
-                col = shade(pal["paw"], 0.8)
+        if role in ("paw", "toe"):
             for n, r in f.items():
-                self.fill(r, n, col, role, pattern=False)
-            if role in ("paw", "hand"):  # pads underneath
-                bt = f["bottom"]
-                pad = mix(pal["nose"], pal["mouth"], 0.4)
-                for y in range(1, bt[3] - 1, 2):
-                    for x in range(1, bt[2] - 1, 2):
-                        self.put(bt, x, y, pad)
+                self.flat(r, pal["paw"])
+            if role == "toe":  # a claw on the tip of each toe
+                self.put(f["front"], 0, 0, pal["bone"])
+            else:
+                self.pads(f["bottom"])
             return
-        if role == "fluff":
-            col = pal["tip"] if s == "fox" else pal["accent"]
+        if role in ("tail_tip", "ear_tip"):
             for n, r in f.items():
-                self.fill(r, n, col, role, pattern=False)
-            return
-        if role == "tail_tip":
-            for n, r in f.items():
-                self.fill(r, n, pal["tip"], role, pattern=False)
-            return
-        if role == "ear_tip":
-            for n, r in f.items():
-                self.fill(r, n, pal["mark"], role, pattern=False)
+                self.flat(r, pal["tip"] if role == "tail_tip" else pal["mark"])
             return
 
-        # fur roles
-        socks = s == "fox" and role in ("forearm", "shin")
+        col = pal["accent"] if role == "muzzle" and self.sp["muzzle_light"] else base
+        if role == "fin" and s == "squid":
+            col = pal["accent"]
         for n, r in f.items():
-            col = pal["mark"] if socks else base
-            if role == "cheek":
-                col = pal["accent"] if self.sp["muzzle_light"] or s in ("tiger", "dark") else base
-            self.fill(r, n, col, role, pattern=not socks)
-            if role == "cheek" and n in ("left", "right"):
-                self.zigzag(r, n)
+            self.fur(r, n, col, role)
 
         fr = f["front"]
-        if role in ("chest", "waist", "hips") and self.sp["belly"]:
-            self.belly(c, f)
+        if role == "torso":
+            self.belly(fr)
+            if s == "shark":
+                self.belly(f["bottom"], full=True)
         elif role == "tail" and self.sp["belly"] == "full":
-            self.paint_strip(fr, pal["accent"], ridged=s in ("snake", "dragon"))
-        elif role == "neck" and self.sp["belly"] == "full":
-            self.paint_strip(fr, pal["accent"], ridged=s in ("snake", "dragon"))
-        elif role in ("ear", "ear_tipped"):
+            self.belly(fr, full=True)
+        elif role == "arm":
+            self.paws(f, 3, claws=True)
+        elif role == "leg":
+            self.paws(f, 2, claws=True)
+        elif role == "hoof_leg":
+            self.paws(f, 2, col=shade(pal["paw"], 0.8))
+            for y in range(fr[3] - 2, fr[3]):
+                self.put(fr, fr[2] // 2, y, shade(pal["paw"], 0.5))
+        elif role == "shin" and s == "fox":
+            pass
+        elif role == "ear":
             x0, y0, w, h = fr
             for y in range(1, h):
                 for x in range(1, w - 1):
-                    self.put(fr, x, y, mix(pal["accent"], pal["nose"], 0.15 if y > h / 2 else 0))
-            if role == "ear_tipped":
-                for n in ("front", "back", "left", "right"):
-                    rr = f[n]
-                    for y in range(min(rr[3], 3)):
-                        for x in range(rr[2]):
-                            self.put(rr, x, y, pal["mark"])
+                    self.put(fr, x, y, mix(pal["accent"], pal["nose"], 0.25))
         elif role == "tentacle":
             x0, y0, w, h = fr
-            for y in range(1, h - 1, 3):
+            for y in range(1, h, 2):
                 self.put(fr, w // 2, y, pal["accent"])
-                if w >= 4:
-                    self.put(fr, w // 2 - 1, y, mix(pal["accent"], base, 0.4))
         elif role == "hood":
             x0, y0, w, h = fr
             for y in range(1, h - 1):
                 for x in range(2, w - 2):
-                    eye = (x - w * 0.3) ** 2 + (y - h * 0.4) ** 2 < 4 or (x - w * 0.7) ** 2 + (y - h * 0.4) ** 2 < 4
-                    col = pal["mark"] if eye else mix(pal["accent"], base, 0.25 if (x + y) % 4 else 0.0)
-                    self.put(fr, x, y, col)
+                    eye = (x - w * 0.3) ** 2 + (y - h * 0.4) ** 2 < 3 or (x - w * 0.7) ** 2 + (y - h * 0.4) ** 2 < 3
+                    self.put(fr, x, y, pal["mark"] if eye else pal["accent"])
         elif role == "head" and c.eyes:
             self.face(c, f)
-        elif role in ("muzzle", "lip", "jaw"):
-            self.muzzle(c, f)
-        elif role == "fin" and s == "shark":
-            pass
+        elif role == "muzzle":
+            self.muzzle(f)
 
-    def paint_strip(self, r, col, ridged=False):
+    def pads(self, r):
+        pad = mix(self.pal["nose"], self.pal["mouth"], 0.4)
+        for y in range(1, r[3] - 1, 2):
+            for x in range(1, r[2] - 1, 2):
+                self.put(r, x, y, pad)
+
+    def paws(self, f, rows, claws=False, col=None):
+        """Hands and feet: the bottom rows of a limb in the paw colour, pads underneath, claws on the front."""
+        col = col or self.pal["paw"]
+        for n in SIDES:
+            r = f[n]
+            for y in range(r[3] - rows, r[3]):
+                for x in range(r[2]):
+                    self.put(r, x, y, [v + self.rng.randint(-3, 3) for v in col])
+        self.flat(f["bottom"], col)
+        if col is self.pal["paw"]:
+            self.pads(f["bottom"])
+        if claws:
+            fr = f["front"]
+            for x in range(0, fr[2], 2):
+                self.put(fr, x, fr[3] - 1, self.pal["bone"])
+
+    def belly(self, r, full=None):
+        """The pale front: a chest and belly patch, or the full front for scaly and finned strains."""
+        pal, s = self.pal, self.strain
+        full = self.sp["belly"] == "full" if full is None else full
         x0, y0, w, h = r
         for y in range(h):
             for x in range(w):
-                cc = mix(col, self.pal["shadow"], 0.12 + 0.1 * y / max(1, h))
-                if ridged and y % 3 == 2:
-                    cc = mix(cc, self.pal["shadow"], 0.3)
-                self.put(r, x, y, cc)
-
-    def belly(self, c, f):
-        fr = f["front"]
-        x0, y0, w, h = fr
-        full = self.sp["belly"] == "full"
-        pal = self.pal
-        for y in range(h):
-            for x in range(w):
-                inset = 0 if full else max(2, w // 5)
-                if c.role == "chest" and not full:  # a rounded chest patch
-                    inset = max(2, w // 5) + (1 if y < 2 else 0)
-                if c.role == "hips" and not full and y > h * 0.6:
+                if full:
+                    inside = 1 <= x < w - 1 or w <= 4
+                else:
+                    inset = 1 if y < 5 else 2  # a broad chest narrowing to the belly
+                    inside = inset <= x < w - inset and 1 <= y < h - 2
+                if not inside:
                     continue
-                if inset <= x < w - inset:
-                    col = mix(pal["accent"], pal["shadow"], 0.08 + 0.18 * y / max(1, h))
-                    if self.strain in ("snake", "dragon", "shark") and y % 3 == 2:
-                        col = mix(col, pal["shadow"], 0.25)
-                    if x in (inset, w - inset - 1):
-                        col = mix(col, pal["base"], 0.35)
-                    self.put(fr, x, y, col)
-        if c.role == "chest" and not full:  # pecs
-            for x in range(max(2, w // 5), w - max(2, w // 5)):
-                self.put(fr, x, h - 1, mix(self.get(fr, x, h - 1), pal["shadow"], 0.3))
+                col = pal["accent"]
+                if full and s in ("snake", "dragon", "shark") and y % 2 == 1:
+                    col = mix(col, pal["shadow"], 0.25)
+                self.put(r, x, y, [v + self.rng.randint(-3, 3) for v in col])
+        if not full and w >= 8 and s != "bat":  # the line under the chest
+            for x in (2, 3, 4, 5):
+                self.put(r, x, 5, mix(self.get(r, x, 5), pal["shadow"], 0.35))
+        if s == "bat":  # a fluffy ruff with a ragged edge
+            for x in range(1, w - 1):
+                self.put(r, x, 5, pal["accent"] if x % 2 else pal["base"])
+        if s == "dark":  # goo running down the chest
+            for x, n in ((2, 4), (5, 6), (3, 2)):
+                for y in range(n):
+                    self.put(r, x, y, pal["mark"])
 
     def face(self, c, f):
-        """Eyes with irises, pupils, highlights and brows on the head's front face."""
+        """Two-by-two eyes with pupils and a highlight, plus cheek and forehead markings."""
         fr = f["front"]
-        pal, sp = self.pal, self.sp
+        pal, sp, s = self.pal, self.sp, self.strain
         for i, (ex, ey, ew, eh) in enumerate(c.eyes):
-            inner_right = i == 0  # the first eye's inner side is towards the face centre at +x
+            inner = ex + ew - 1 if i == 0 else ex  # the pixel column towards the middle of the face
             for y in range(eh):
-                for x in range(ew):
-                    xx = x if inner_right else ew - 1 - x  # 0 = outer edge, ew-1 = inner edge
-                    # tapered almond: cut the outer bottom and inner top corners
-                    if (xx == 0 and y == eh - 1 and eh >= 3) or (xx == ew - 1 and y == 0 and eh >= 3):
-                        continue
-                    col = pal["eye"]
-                    if y == eh - 1:
-                        col = shade(col, 0.8)
-                    glow = True
-                    if sp["pupil"] == "slit" and xx == 2:
-                        col, glow = shade(pal["nose"], 0.6), False
-                    elif sp["pupil"] == "round" and xx in (1, 2) and y >= (1 if eh >= 3 else 0) and y < eh - (1 if eh >= 3 else 0):
-                        col, glow = (14, 12, 18), False
-                    if xx == 1 and y == 0 and sp["pupil"] != "glow":
-                        col, glow = (255, 255, 255), True
-                    self.put(fr, ex + x, ey + y, col)
-                    if glow:
-                        self.glow.append((fr[0] + ex + x, fr[1] + ey + y))
-            # brow
-            if sp["brow"] == "angry":
-                for x in range(ew):
-                    xx = x if inner_right else ew - 1 - x
-                    yb = ey - 1 if xx < ew - 1 else ey
-                    self.put(fr, ex + x, yb, shade(pal["shadow"], 0.7))
-                    if yb == ey and (fr[0] + ex + x, fr[1] + ey) in self.glow:
-                        self.glow.remove((fr[0] + ex + x, fr[1] + ey))
-            else:
-                for x in range(1, ew - 1):
-                    self.put(fr, ex + x, ey - 2, mix(pal["base"], pal["shadow"], 0.5))
+                for x in range(ex, ex + ew):
+                    col, glow = pal["eye"], True
+                    if sp["pupil"] == "slit" and x == inner:
+                        col, glow = (16, 14, 18), False
+                    elif sp["pupil"] == "round" and x == inner and y == eh - 1:
+                        col, glow = (16, 14, 18), False
+                    elif sp["pupil"] == "round" and x == inner and y == 0:
+                        col = (255, 255, 255)
+                    self.put(fr, x, ey + y, col, glow=glow)
         x0, y0, w, h = fr
-        if self.strain == "tiger":  # cheek stripes and forehead marks
-            for y in (h - 4, h - 2):
-                for x in (0, 1):
-                    self.put(fr, x, y, pal["mark"])
-                    self.put(fr, w - 1 - x, y, pal["mark"])
-            for x in (w // 2 - 1, w // 2):
+        if s == "tiger":  # cheek stripes and forehead marks
+            for y in (5, 7):
+                self.put(fr, 0, y, pal["mark"])
+                self.put(fr, w - 1, y, pal["mark"])
+            for x in (3, 4):
+                self.put(fr, x, 0, pal["mark"])
                 self.put(fr, x, 1, pal["mark"])
-                self.put(fr, x, 2, pal["mark"])
-        if self.strain == "shark":  # gills on the sides of the head
-            for n in ("left", "right"):
-                r = f[n]
-                for gx in (r[2] - 3, r[2] - 5, r[2] - 7):
-                    for y in range(r[3] // 2, r[3] - 2):
-                        self.put(r, gx, y, shade(pal["base"], 0.55))
-        if self.strain == "fox":  # white cheeks under the eyes
-            for y in range(h - 4, h):
-                for x in range(0, 3):
+            self.put(fr, 2, 0, pal["mark"])
+            self.put(fr, 5, 0, pal["mark"])
+        if s == "fox":  # white cheeks under the eyes
+            for y in range(5, 8):
+                for x in (0, 1):
                     self.put(fr, x, y, pal["tip"])
                     self.put(fr, w - 1 - x, y, pal["tip"])
-        if self.strain == "squid":
-            for n in ("left", "right", "back", "top"):
+        if s == "white":  # soft blush
+            for x in (1, 6):
+                self.put(fr, x, 5, mix(pal["base"], pal["nose"], 0.45))
+        if s == "shark":  # gills on the sides of the head
+            for n in ("left", "right"):
                 r = f[n]
-                for i in range(4):
-                    self.put(r, self.rng.randrange(r[2]), self.rng.randrange(r[3]), pal["mark"])
-        if self.strain == "white":  # soft blush
-            for x in (1, 2, w - 3, w - 2):
-                self.put(fr, x, h - 2, mix(self.get(fr, x, h - 2), pal["nose"], 0.35))
+                for gx in (r[2] - 2, r[2] - 4):
+                    for y in (4, 5, 6):
+                        self.put(r, gx, y, shade(pal["base"], 0.6))
+        if s == "dark":  # a pale mask around the eyes
+            for (x, y) in ((0, 3), (7, 3), (0, 4), (7, 4), (3, 4), (4, 4)):
+                self.put(fr, x, y, pal["accent"])
 
-    def muzzle(self, c, f):
+    def brow_colour(self):
+        b = self.pal["base"]
+        return mix(b, self.pal["hi"], 0.55) if lum(b) < 70 else shade(b, 0.4)
+
+    def expression(self, r, kind):
+        """A transparent 8x8 plate laid over the face: only the pixels that change are painted."""
+        pal = self.pal
+        base, dark = pal["base"], self.brow_colour()
+        if self.strain == "dark":
+            base = pal["accent"]  # the mask colour around the eyes
+        if kind == "lids":  # closed eyes: lid colour with a lash line underneath
+            for (ex, ey, ew, eh) in EYES:
+                for x in range(ex, ex + ew):
+                    self.put(r, x, ey, base)
+                    self.put(r, x, ey + 1, dark)
+        elif kind == "face_angry":  # brows slanting down to the middle
+            for (x, y) in ((0, 2), (1, 2), (2, 3), (7, 2), (6, 2), (5, 3)):
+                self.put(r, x, y, dark)
+        elif kind == "face_hurt":  # eyes squeezed shut: > <
+            for (ex, ey, ew, eh) in EYES:
+                for x in range(ex, ex + ew):
+                    for y in range(ey, ey + eh):
+                        self.put(r, x, y, base)
+            for (x, y) in ((1, 2), (2, 3), (1, 4), (6, 2), (5, 3), (6, 4)):
+                self.put(r, x, y, dark)
+
+    def muzzle(self, f):
         pal, sp, s = self.pal, self.sp, self.strain
-        light = sp["muzzle_light"]
-        role = c.role
-        acc = pal["accent"]
-        if light or role == "jaw":
-            sides = ("front", "left", "right", "bottom") if role != "muzzle" else ("front",)
-            for n in sides:
-                self.fill(f[n], n, acc, role, pattern=False)
-            if role == "muzzle" and light:
-                for n in ("left", "right"):  # the pale fur creeps up the sides of the muzzle
-                    r = f[n]
-                    for y in range(r[3] // 2, r[3]):
-                        for x in range(r[2]):
-                            self.put(r, x, y, mix(acc, pal["base"], 0.25))
-        if s == "shark" and role in ("lip", "muzzle"):  # only the underside is pale
-            self.fill(f["bottom"], "bottom", acc, role, pattern=False)
-        mouth = pal["mouth"]
         teeth = sp["teeth"]
-        if role == "muzzle" and s in ("dragon", "shark", "snake"):  # nostrils
-            fr = f["front"]
-            self.put(fr, 1, 1, shade(pal["base"], 0.4))
-            self.put(fr, fr[2] - 2, 1, shade(pal["base"], 0.4))
-        if role == "muzzle" and teeth != "beak":  # a darker bridge line between the eyes
-            tp = f["top"]
-            for y in range(tp[3]):
-                self.put(tp, tp[2] // 2, y, mix(self.get(tp, tp[2] // 2, y), pal["shadow"], 0.18))
-        if role == "lip":
-            bt = f["bottom"]
-            x0, y0, w, h = bt
-            for y in range(h):
-                for x in range(w):
-                    self.put(bt, x, y, mix(mouth, (0, 0, 0), 0.25 + 0.3 * y / max(1, h)))
-            # teeth along the edge of the upper jaw (front of the bottom face = its last rows... v grows towards +z)
+        fr, tp = f["front"], f["top"]
+        w, h = fr[2], fr[3]
+        if teeth == "beak":
+            beak = mix(pal["nose"], pal["bone"], 0.55)
+            for r in f.values():
+                self.flat(r, beak)
             for x in range(w):
-                if teeth == "row" or (teeth == "fangs" and x in (1, w - 2)) or (teeth == "small" and x in (w // 2 - 1, w // 2)):
-                    self.put(bt, x, 0, pal["bone"])
-            if teeth == "row":
-                for y in range(h):
-                    self.put(bt, 0, y, pal["bone"])
-                    self.put(bt, w - 1, y, pal["bone"])
-            fr = f["front"]
-            if teeth == "row":  # teeth show even with the mouth shut
-                for x in range(fr[2]):
-                    if x % 2 == 0:
-                        self.put(fr, x, fr[3] - 1, pal["bone"])
-            elif teeth == "fangs" and s in ("dark", "tiger", "bat"):
-                self.put(fr, 1, fr[3] - 1, pal["bone"])
-                self.put(fr, fr[2] - 2, fr[3] - 1, pal["bone"])
-            if s in ("white", "tiger", "otter", "fox"):  # whisker spots
-                for (x, y) in ((1, 1), (2, 2), (fr[2] - 2, 1), (fr[2] - 3, 2)):
-                    self.put(fr, x, y, shade(self.get(fr, x, y), 0.7))
-            if teeth != "beak":  # a mouth line down the middle
-                self.put(fr, fr[2] // 2, fr[3] - 2, shade(self.get(fr, fr[2] // 2, fr[3] - 2), 0.75))
-                self.put(fr, fr[2] // 2, fr[3] - 1, shade(self.get(fr, fr[2] // 2, fr[3] - 1), 0.75))
-        if role == "jaw":
-            tp = f["top"]
-            x0, y0, w, h = tp
-            for y in range(h):
-                for x in range(w):
-                    col = mix(mouth, (0, 0, 0), 0.15)
-                    if 1 <= x < w - 1 and y < h - 1 and teeth != "beak":
-                        col = mix(mouth, (255, 160, 170), 0.25)  # tongue
-                    self.put(tp, x, y, col)
+                self.put(fr, x, h // 2, shade(beak, 0.6))
+            return
+        if s in ("dragon", "shark", "snake"):  # nostrils
+            self.put(fr, 0, 0, shade(pal["base"], 0.45))
+            self.put(fr, w - 1, 0, shade(pal["base"], 0.45))
+        else:  # a nose on the tip, showing on top too
+            for x in range(w // 2 - 1, w // 2 + 1):
+                self.put(fr, x, 0, pal["nose"])
+                self.put(tp, x, tp[3] - 1, pal["nose"])
+        if s == "shark":  # only the underside is pale
+            self.flat(f["bottom"], pal["accent"])
+        # the mouth: a dark line along the bottom row, front and sides, with teeth showing
+        mouth = shade(pal["mouth"], 0.6)
+        if h >= 2:
             for x in range(w):
-                if teeth == "row" or (teeth == "fangs" and x in (1, w - 2)):
-                    self.put(tp, x, 0, pal["bone"])
-            if teeth == "row":
-                for y in range(h):
-                    self.put(tp, 0, y, pal["bone"])
-                    self.put(tp, w - 1, y, pal["bone"])
-            if teeth == "beak":
-                for n, r in f.items():
-                    self.fill(r, n, mix(pal["nose"], pal["bone"], 0.55), role, pattern=False)
-        if role in ("muzzle", "lip") and teeth == "beak":
-            for n, r in f.items():
-                self.fill(r, n, mix(pal["nose"], pal["bone"], 0.55), role, pattern=False)
+                tooth = teeth == "row" and x % 2 == 0 or teeth == "fangs" and x in (0, w - 1) and s in ("dark", "tiger", "bat") \
+                        or teeth == "snake" and x in (0, w - 1)
+                self.put(fr, x, h - 1, pal["bone"] if tooth else mouth)
+            for n in ("left", "right"):
+                r = f[n]
+                for x in range(r[2]):
+                    self.put(r, x, r[3] - 1, pal["bone"] if teeth == "row" and x % 2 == 0 else mouth)
+        if s in ("white", "tiger", "otter", "fox") and h >= 2:  # whisker spots
+            for x in (0, w - 1):
+                self.put(fr, x, h - 2, shade(self.get(fr, x, h - 2), 0.7))
 
 
 def paint_creature(strain, parts, size):
@@ -964,21 +771,18 @@ def paint_creature(strain, parts, size):
     glow = Image.new("RGBA", p.img.size, (0, 0, 0, 0))
     for (x, y) in p.glow:
         glow.putpixel((x, y), p.img.getpixel((x, y)))
-    if strain == "otter":  # bioluminescent spots and tail tip
-        mark = p.pal["mark"]
-        for y in range(p.img.size[1]):
-            for x in range(p.img.size[0]):
-                px = p.img.getpixel((x, y))
-                if px[3] and max(abs(px[i] - mark[i]) for i in range(3)) < 30:
-                    glow.putpixel((x, y), px)
     return p.img, glow
 
 
 def face_crop(strain, parts, img):
-    """The head's front face, for the mod icon."""
+    """The head's front face with the snout drawn on, for the mod icon."""
     head = parts[0].cubes[0]
     fx, fy, w, h = faces(head)["front"]
-    return img.crop((fx, fy, fx + w, fy + h))
+    face = img.crop((fx, fy, fx + w, fy + h))
+    snout = next(p for p in parts if p.name == "snout").cubes[0]
+    sx, sy, sw, sh = faces(snout)["front"]
+    face.paste(img.crop((sx, sy, sx + sw, sy + sh)), ((w - sw) // 2, h - sh))
+    return face
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1026,8 +830,7 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 
 /**
  * GENERATED by tools/gen_assets.py (shapes in tools/creatures.py): do not edit by hand. Change the creature
- * shapes there and re-run it. Textures are painted at {PX} texels per model pixel, so each image is {PX}x the
- * size given to LayerDefinition.create.
+ * shapes there and re-run it. Textures are pixel art at one texel per model pixel, like a player skin.
  */
 @SuppressWarnings("unused")
 public final class BeastModels {{

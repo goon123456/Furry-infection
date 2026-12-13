@@ -23,8 +23,10 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     private final List<ModelPart> tentacles = new ArrayList<>();
     private final List<ModelPart> hair = new ArrayList<>();
     private final ModelPart rightEar, leftEar, rightWing, leftWing, rightWingTip, leftWingTip;
-    /** The hinged lower jaw (a child of the snout) and the eyelids shown while blinking; null on old models. */
-    private final ModelPart jaw, lids;
+    /** A hinged lower jaw (a child of the snout), if the model has one. */
+    private final ModelPart jaw;
+    /** Painted faces laid over the eyes: closed, angry and hurt. At most one shows at a time; null if absent. */
+    private final ModelPart lids, faceAngry, faceHurt;
     private final boolean digitigrade;
     /** Ears, horns, tails, wings, fins...: what a hybrid takes from its second strain. See {@link #features()}. */
     private final List<ModelPart> features = new ArrayList<>();
@@ -59,6 +61,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         ModelPart snout = optional(head, "snout");
         jaw = snout == null ? null : optional(snout, "jaw");
         lids = optional(head, "lids");
+        faceAngry = optional(head, "face_angry");
+        faceHurt = optional(head, "face_hurt");
 
         for (String n : HEAD_FEATURES) if (head.hasChild(n)) features.add(head.getChild(n));
         for (String n : BODY_FEATURES) if (body.hasChild(n)) features.add(body.getChild(n));
@@ -93,6 +97,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         List<ModelPart> core = new ArrayList<>(List.of(head, body, rightArm, leftArm, rightLeg, leftLeg));
         if (head.hasChild("snout")) core.add(head.getChild("snout"));
         if (lids != null) core.add(lids);
+        if (faceAngry != null) core.add(faceAngry);
+        if (faceHurt != null) core.add(faceHurt);
         if (rightLeg.hasChild("right_shin")) {
             ModelPart rs = rightLeg.getChild("right_shin"), ls = leftLeg.getChild("left_shin");
             core.add(rs);
@@ -125,20 +131,26 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         animateEars(age);
         animateWings(entity, age);
         animateTentacles(limbAngle, limbDistance, age);
-        blink(entity, age);
+        expression(entity, age);
         BeastAnimator.animate(this, entity, limbAngle, limbDistance, age);
     }
 
-    /** Every few seconds the eyes close for a moment, each creature on its own rhythm; shut while melting away. */
-    private void blink(T entity, float age) {
+    /**
+     * Picks the face: squeezed shut when hurt or dying, eyes closed while blinking or asleep, brows down when
+     * hunting or attacking, otherwise the plain painted face. Each creature blinks on its own rhythm.
+     */
+    private void expression(T entity, float age) {
         if (lids == null) return;
         int id = entity.getId();
         float period = 70 + (id * 17 & 31);
         float c = (age + id * 23) % period;
-        boolean closed = c < 2.5f || entity.deathTime > 6 || entity.isSleeping();
-        // A quick double blink now and then.
-        if (!closed && (id & 3) == 0 && c >= 5 && c < 7) closed = true;
-        lids.visible = closed;
+        boolean closed = c < 2.5f || entity.isSleeping();
+        if (!closed && (id & 3) == 0 && c >= 5 && c < 7) closed = true; // a quick double blink now and then
+        boolean hurt = entity.hurtTime > 0 || entity.deathTime > 0;
+        boolean angry = entity instanceof Mob mob ? mob.isAggressive() : attackTime > 0;
+        lids.visible = closed && !hurt;
+        if (faceHurt != null) faceHurt.visible = hurt;
+        if (faceAngry != null) faceAngry.visible = angry && !hurt && !closed;
     }
 
     private void animateTail(float limbAngle, float limbDistance, float age) {
