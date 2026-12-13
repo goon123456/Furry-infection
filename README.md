@@ -65,7 +65,7 @@ voice. After 20 minutes it grows into an adult. Nests stop hatching once 6 or mo
 Mining a crystal with a pickaxe gives 1–3 goo; with Silk Touch you get the crystal itself, to grow your own.
 The `doGooSpread` game rule stops crystals growing.
 
-![A goo nest at night with an adult and a juvenile wolf, and a nest found in a lush cave](docs/nests.png)
+![A dark goo nest at night with an adult and a juvenile wolf, and a white goo nest with a freshly hatched kit](docs/nests.png)
 
 ### Lumen otter
 
