@@ -23,6 +23,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     private final List<ModelPart> tentacles = new ArrayList<>();
     private final List<ModelPart> hair = new ArrayList<>();
     private final ModelPart rightEar, leftEar, rightWing, leftWing, rightWingTip, leftWingTip;
+    /** The hinged lower jaw (a child of the snout) and the eyelids shown while blinking; null on old models. */
+    private final ModelPart jaw, lids;
     private final boolean digitigrade;
     /** Ears, horns, tails, wings, fins...: what a hybrid takes from its second strain. See {@link #features()}. */
     private final List<ModelPart> features = new ArrayList<>();
@@ -54,6 +56,9 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         rightWingTip = rightWing == null ? null : rightWing.getChild("right_wing_tip");
         leftWingTip = leftWing == null ? null : leftWing.getChild("left_wing_tip");
         digitigrade = rightLeg.hasChild("right_shin");
+        ModelPart snout = optional(head, "snout");
+        jaw = snout == null ? null : optional(snout, "jaw");
+        lids = optional(head, "lids");
 
         for (String n : HEAD_FEATURES) if (head.hasChild(n)) features.add(head.getChild(n));
         for (String n : BODY_FEATURES) if (body.hasChild(n)) features.add(body.getChild(n));
@@ -71,6 +76,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     public ModelPart leftEar() { return leftEar; }
     public ModelPart rightWing() { return rightWing; }
     public ModelPart leftWing() { return leftWing; }
+    public ModelPart jaw() { return jaw; }
+    public ModelPart lids() { return lids; }
 
     /** True for forms whose tail or tentacles replace their legs (snakes, squids). */
     public boolean legless() { return strain == Strain.SNAKE || strain == Strain.SQUID; }
@@ -85,6 +92,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     public List<ModelPart> core() {
         List<ModelPart> core = new ArrayList<>(List.of(head, body, rightArm, leftArm, rightLeg, leftLeg));
         if (head.hasChild("snout")) core.add(head.getChild("snout"));
+        if (lids != null) core.add(lids);
         if (rightLeg.hasChild("right_shin")) {
             ModelPart rs = rightLeg.getChild("right_shin"), ls = leftLeg.getChild("left_shin");
             core.add(rs);
@@ -117,7 +125,20 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         animateEars(age);
         animateWings(entity, age);
         animateTentacles(limbAngle, limbDistance, age);
+        blink(entity, age);
         BeastAnimator.animate(this, entity, limbAngle, limbDistance, age);
+    }
+
+    /** Every few seconds the eyes close for a moment, each creature on its own rhythm; shut while melting away. */
+    private void blink(T entity, float age) {
+        if (lids == null) return;
+        int id = entity.getId();
+        float period = 70 + (id * 17 & 31);
+        float c = (age + id * 23) % period;
+        boolean closed = c < 2.5f || entity.deathTime > 6 || entity.isSleeping();
+        // A quick double blink now and then.
+        if (!closed && (id & 3) == 0 && c >= 5 && c < 7) closed = true;
+        lids.visible = closed;
     }
 
     private void animateTail(float limbAngle, float limbDistance, float age) {

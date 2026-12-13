@@ -63,6 +63,7 @@ public final class BeastAnimator {
         if (!entity.onGround() || swimming || action != null) { /* wings busy */ } else idleWings(m, entity, age);
 
         if (aggressive) hunting(m, age);
+        else idleJaw(m, entity, age, limbDistance);
         if (!player && m.attackTime > 0) attack(m, entity, age);
         moodParts(m, aggressive, entity.hurtTime > 0, age);
         if (entity.hurtTime > 0) flinch(m, Math.max(0, entity.hurtTime - partial) / 10f);
@@ -81,6 +82,12 @@ public final class BeastAnimator {
         m.body.xScale = m.body.yScale = m.body.zScale = 1;
         m.hat.copyFrom(m.head);
         for (String n : new String[]{"snout"}) if (m.head.hasChild(n)) m.head.getChild(n).resetPose();
+        if (m.jaw() != null) m.jaw().resetPose();
+    }
+
+    /** Opens the lower jaw (radians), never closing it past what's already set this frame. */
+    private static void jaw(AnthroBeastModel<?> m, float open) {
+        if (m.jaw() != null) m.jaw().xRot = Math.max(m.jaw().xRot, open);
     }
 
     // ---- idle --------------------------------------------------------------------------------
@@ -194,8 +201,17 @@ public final class BeastAnimator {
 
     // ---- combat ------------------------------------------------------------------------------
 
+    /** Panting after a run and the odd yawn. */
+    private static void idleJaw(AnthroBeastModel<?> m, LivingEntity entity, float age, float limbDistance) {
+        if (m.jaw() == null) return;
+        if (limbDistance > 0.5f) jaw(m, 0.12f + Mth.sin(age * 0.9f) * 0.08f);
+        float c = (age + entity.getId() * 71) % 600f;
+        if (c < 30) jaw(m, Mth.sin(c / 30f * Mth.PI) * 0.75f);
+    }
+
     /** Claws raised and reaching while it hunts. */
     private static void hunting(AnthroBeastModel<?> m, float age) {
+        jaw(m, 0.18f + Mth.sin(age * 0.23f) * 0.1f); // a snarl
         float sway = Mth.sin(age * 0.09f) * 0.05f;
         m.rightArm.xRot = Math.min(m.rightArm.xRot, -1.25f + sway);
         m.leftArm.xRot = Math.min(m.leftArm.xRot, -1.25f - sway);
@@ -221,6 +237,7 @@ public final class BeastAnimator {
         float[] T = {0f, 0.35f, 0.6f, 1f};
         switch (attackFor(m.strain(), side)) {
             case CLAW -> {
+                jaw(m, kf(a, T, 0.2f, 0.45f, 0.3f, 0.2f));
                 float body = kf(a, T, 0, 0.25f, -0.4f, 0) * side;
                 twistBody(m, body);
                 ModelPart arm = side > 0 ? m.rightArm : m.leftArm;
@@ -228,6 +245,7 @@ public final class BeastAnimator {
                 arm.zRot = kf(a, T, 0, 0.45f, -0.7f, 0) * side;
             }
             case BITE -> {
+                jaw(m, kf(a, T, 0.2f, 0.9f, 0.05f, 0.2f)); // wide open, then snaps shut
                 m.head.z += kf(a, T, 0, 1.5f, -3.5f, 0);
                 m.head.xRot += kf(a, T, 0, -0.35f, 0.45f, 0);
                 m.body.xRot += kf(a, T, 0, -0.05f, 0.25f, 0);
@@ -236,6 +254,7 @@ public final class BeastAnimator {
                 if (m.head.hasChild("snout")) m.head.getChild("snout").z += kf(a, T, 0, 0, -0.8f, 0);
             }
             case HEADBUTT -> {
+                jaw(m, kf(a, T, 0.1f, 0.35f, 0, 0.1f));
                 m.head.xRot += kf(a, T, 0, -0.35f, 1.05f, 0);
                 m.head.z += kf(a, T, 0, 1, -2, 0);
                 m.body.xRot += kf(a, T, 0, -0.1f, 0.35f, 0);
@@ -247,6 +266,7 @@ public final class BeastAnimator {
                 for (ModelPart t : m.tentacles()) t.xRot += kf(a, T, 0, 0.4f, -0.5f, 0);
             }
             case TAIL_WHIP -> {
+                jaw(m, kf(a, T, 0.2f, 0.5f, 0.3f, 0.2f));
                 twistBody(m, kf(a, T, 0, 0.5f, -0.9f, 0));
                 m.head.yRot -= kf(a, T, 0, 0.3f, -0.4f, 0);
                 List<ModelPart> tail = m.tail();
@@ -269,6 +289,7 @@ public final class BeastAnimator {
     /** Recoils from a hit: head snaps back, arms fly out. h runs 1 to 0. */
     private static void flinch(AnthroBeastModel<?> m, float h) {
         float f = h * h;
+        jaw(m, 0.55f * f); // a yelp
         m.head.xRot -= 0.4f * f;
         m.head.z += 1.2f * f;
         m.body.xRot -= 0.12f * f;
@@ -280,6 +301,7 @@ public final class BeastAnimator {
     /** Slumping as it melts (the melt itself is a renderer squash). d runs 0 to 1. */
     private static void dying(AnthroBeastModel<?> m, float d) {
         d = Mth.clamp(d, 0, 1);
+        jaw(m, 0.5f * d);
         m.head.xRot = Mth.lerp(d, m.head.xRot, 0.7f);
         m.rightArm.xRot = Mth.lerp(d, m.rightArm.xRot, 0.1f);
         m.leftArm.xRot = Mth.lerp(d, m.leftArm.xRot, 0.1f);
@@ -296,6 +318,7 @@ public final class BeastAnimator {
         switch (action) {
             case HOWL, EMOTE_HOWL -> {
                 float env = ramp(p, 0.2f, 0.25f);
+                jaw(m, (0.8f + Mth.sin(age * 0.7f) * 0.08f) * env);
                 m.head.xRot = Mth.lerp(env, m.head.xRot, -1.05f) + Mth.sin(age * 2.2f) * 0.03f * env;
                 m.head.yRot *= 1 - env;
                 m.body.xRot -= 0.12f * env;
@@ -308,6 +331,7 @@ public final class BeastAnimator {
             }
             case LUNGE -> {
                 float env = ramp(p, 0.15f, 0.4f);
+                jaw(m, 0.7f * env);
                 lean(m, 0.9f * env);
                 m.rightArm.xRot = Mth.lerp(env, m.rightArm.xRot, -2.1f);
                 m.leftArm.xRot = Mth.lerp(env, m.leftArm.xRot, -2.1f);
@@ -332,6 +356,7 @@ public final class BeastAnimator {
             }
             case ABSORB -> {
                 float env = ramp(p, 0.2f, 0.3f);
+                jaw(m, 0.6f * env);
                 m.rightArm.xRot = Mth.lerp(env, m.rightArm.xRot, -0.45f);
                 m.leftArm.xRot = Mth.lerp(env, m.leftArm.xRot, -0.45f);
                 m.rightArm.zRot += 1.3f * env;
@@ -359,6 +384,7 @@ public final class BeastAnimator {
             }
             case SPIT -> {
                 float[] T = {0f, 0.25f, 0.45f, 1f};
+                jaw(m, kf(p, T, 0, 0.4f, 0.85f, 0));
                 m.head.xRot += kf(p, T, 0, -0.75f, 0.45f, 0);
                 m.head.z += kf(p, T, 0, 1.2f, -2.2f, 0);
                 m.body.xRot += kf(p, T, 0, -0.15f, 0.12f, 0);
@@ -366,6 +392,7 @@ public final class BeastAnimator {
             case TRANSFORM -> {
                 // Writhing as the goo spreads; settles at the end.
                 float env = ramp(p, 0.05f, 0.15f);
+                jaw(m, (0.3f + Mth.sin(age * 0.6f) * 0.25f) * env);
                 m.rightArm.zRot += Mth.sin(age * 1.7f) * 0.3f * env;
                 m.leftArm.zRot -= Mth.sin(age * 1.9f + 1) * 0.3f * env;
                 m.rightArm.xRot += Mth.sin(age * 1.3f) * 0.35f * env;
@@ -382,6 +409,7 @@ public final class BeastAnimator {
             }
             case STRETCH -> {
                 float env = ramp(p, 0.3f, 0.3f);
+                jaw(m, 0.8f * env); // a big yawn
                 m.rightArm.xRot = Mth.lerp(env, m.rightArm.xRot, -3.0f);
                 m.leftArm.xRot = Mth.lerp(env, m.leftArm.xRot, -3.0f);
                 m.rightArm.zRot -= 0.15f * env;
@@ -404,6 +432,7 @@ public final class BeastAnimator {
             }
             case SNIFF -> {
                 float env = ramp(p, 0.15f, 0.2f);
+                jaw(m, Math.max(0, Mth.sin(age * 1.8f)) * 0.08f * env);
                 lean(m, 0.6f * env);
                 m.head.xRot = Mth.lerp(env, m.head.xRot, 0.5f + Mth.sin(age * 1.8f) * 0.12f);
                 m.head.yRot += Mth.sin(age * 0.25f) * 0.4f * env;

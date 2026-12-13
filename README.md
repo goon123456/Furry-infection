@@ -8,8 +8,12 @@ spreads until you turn into a goo beast yourself, unless you find a cure first.
 
 ## Creatures
 
-Every creature is an upright anthro animal made of goo, with its own 3D model: muzzle, ears, bent animal legs, and a
-tail, wings or tentacles that animate as it moves.
+Every creature is an upright anthro animal made of goo, with its own 3D model built from many small boxes: a shaped
+skull with cheek fluff, a proper muzzle with a nose and a jaw that opens, eyelids that blink, a chest, waist and hips,
+arms with hands and claws, bent animal legs with toes, and a tail, wings, fins or tentacles that animate as it moves.
+Goo drips from their chins, hands and tails and pools around their feet. The textures are painted at twice vanilla's
+resolution with glossy latex highlights, and each species has its own eyes (slit, round or glowing pupils), markings
+and teeth. No two creatures are quite the same size: each one is a little taller or shorter and bulkier or leaner.
 
 | Creature | Where | What it does | Drops |
 |---|---|---|---|
@@ -26,7 +30,7 @@ tail, wings or tentacles that animate as it moves.
 
 None of the creatures burn in sunlight. If a creature kills a villager, the villager turns into one.
 
-![Side view](docs/creatures_side.png)
+![Close-ups of every creature](docs/creatures_side.png)
 
 ### How they hunt
 
@@ -135,8 +139,10 @@ them keep working.
 
 ![Combat swings and flinch](docs/anim_combat.png)
 
-- **Idle:** creatures breathe, tilt their heads, sniff and look around, each on its own rhythm. Ears flatten and
-  tails lift when they are angry or hurt.
+- **Idle:** creatures breathe, blink, tilt their heads, sniff, look around and now and then yawn, each on its own
+  rhythm. Ears flatten and tails lift when they are angry or hurt.
+- **Faces:** the jaw opens to bite, snarls while hunting, gapes in a howl or a spit, yelps when hit and pants after
+  a run.
 - **Moving:** creatures lean into a run and paddle when swimming. White Goo Cats crouch low while stalking.
 - **Combat:** creatures raise their claws when they have a target. Each strain has its own attack: alternating claw
   swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids), and a bite or tail whip
@@ -628,8 +634,9 @@ change or turn off any of them.
 
 ## Changing the models and textures
 
-All creature shapes, colors and textures come from `tools/gen_assets.py`. It writes the Java model geometry
-(`BeastModels.java`) and paints textures that line up with it. Change a palette or a creature's parts there, then run:
+All creature shapes, colors and textures come from `tools/creatures.py`. Running `tools/gen_assets.py` writes the Java
+model geometry (`BeastModels.java`) from it and paints textures that line up with it, at two texels per model pixel.
+Change a palette or a creature's parts in `creatures.py`, then run:
 
 ```bash
 python3 tools/gen_assets.py

@@ -42,9 +42,25 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
     @Override
     protected void scale(T entity, PoseStack matrices, float partial) {
         if (scale != 1.0f) matrices.scale(scale, scale, scale);
+        float[] v = variety(entity);
+        matrices.scale(v[1], v[0], v[1]);
         squash(entity, matrices, partial);
         // Sitting pets drop down so their outstretched legs rest on the ground.
         if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) matrices.translate(0, 0.6, 0);
+    }
+
+    /**
+     * No two creatures are quite the same size: each is a little taller or shorter (up to 7%) and bulkier or
+     * leaner (up to 6% more or less on top of the height), fixed for its whole life by its UUID.
+     * Returns {height, width} multipliers.
+     */
+    public static float[] variety(net.minecraft.world.entity.Entity entity) {
+        long bits = entity.getUUID().getLeastSignificantBits() ^ entity.getUUID().getMostSignificantBits();
+        float a = ((bits & 0xFFFF) / 65535f) * 2 - 1;          // -1..1
+        float b = (((bits >>> 16) & 0xFFFF) / 65535f) * 2 - 1;  // -1..1
+        float height = 1 + a * 0.07f;
+        float width = height * (1 + b * 0.06f);
+        return new float[]{height, width};
     }
 
     /** Whole-body squash and stretch: melting into and bursting out of a puddle, pulsing, melting on death. */
