@@ -33,7 +33,9 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     private final List<ModelPart> lowerBody = new ArrayList<>();
 
     private static final String[] HEAD_FEATURES = {"right_ear", "left_ear", "right_horn", "left_horn", "right_antler",
-            "left_antler", "hood", "mantle", "whiskers", "hair_0", "hair_1", "hair_2", "hair_3"};
+            "left_antler", "right_brow", "left_brow", "hood", "mantle", "whiskers", "hair_0", "hair_1", "hair_2", "hair_3"};
+    /** Fur that belongs to the face itself (cheeks, the tuft between the ears): a hybrid keeps its own. */
+    private static final String[] HEAD_FUR = {"right_cheek", "left_cheek", "tuft"};
     private static final String[] BODY_FEATURES = {"chest_fluff", "dorsal_fin", "spines", "right_wing", "left_wing"};
     private static final String[] ARM_FEATURES = {"right_arm_fin", "left_arm_fin"};
 
@@ -106,6 +108,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     public List<ModelPart> core() {
         List<ModelPart> core = new ArrayList<>(List.of(head, body, rightArm, leftArm, rightLeg, leftLeg));
         if (head.hasChild("snout")) core.add(head.getChild("snout"));
+        for (String n : HEAD_FUR) if (head.hasChild(n)) core.add(head.getChild(n));
         if (lids != null) core.add(lids);
         if (faceAngry != null) core.add(faceAngry);
         if (faceHurt != null) core.add(faceHurt);

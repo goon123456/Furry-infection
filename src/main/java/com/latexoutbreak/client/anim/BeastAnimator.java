@@ -84,7 +84,7 @@ public final class BeastAnimator {
     public static final class Mood {
         private float lastAge = Float.NaN, lastAttack, dt;
         private final Spring hunt = new Spring(), idle = new Spring(), swim = new Spring(), stalk = new Spring(),
-                air = new Spring(), run = new Spring(), duck = new Spring(), gait = new Spring();
+                air = new Spring(), run = new Spring(), duck = new Spring(), gait = new Spring(), calm = new Spring();
         /** Which arm the current claw swing uses: 1 right, -1 left. Flips with every new swing. */
         private int side = 1;
 
@@ -216,6 +216,8 @@ public final class BeastAnimator {
         float drop = duckDrop(entity);
         if (drop > 0) md.duckDrop = drop;
         md.duck.step(drop > 0 ? 1 : 0, dt, 0.4f, 1);
+        // not in the middle of an action: eased, so a wing stretch an action cuts short folds away instead of vanishing
+        md.calm.step(ClientBeastActions.get(entity) == null ? 1 : 0, dt, 0.5f, 1);
 
         // the stride follows the ground actually covered, in long steps that lengthen with speed
         if (walking && dt < 10) md.stride += md.speed * dt / ((1.0f + 2.0f * pace) * size) * Mth.PI;
@@ -304,7 +306,8 @@ public final class BeastAnimator {
         if (low > 0) stalk(m, age, limbDistance, low);
         if (drop > STALK_DROP) stoop(m, drop - STALK_DROP);
         if (md.idle() > 0) idleHead(m, entity, age, md.idle());
-        if (md.air() < 1 && md.swim() < 1 && action == null) idleWings(m, entity, age, (1 - md.air()) * (1 - md.swim()));
+        float calm = unit(md.calm.x);
+        if (md.air() < 1 && md.swim() < 1 && calm > 0) idleWings(m, entity, age, (1 - md.air()) * (1 - md.swim()) * calm);
 
         if (md.hunt() > 0) hunting(m, entity, md, age, md.hunt());
         else idleJaw(m, entity, age, limbDistance);

@@ -4,6 +4,6 @@
   "package": "com.latexoutbreak.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["PlayerEntityMixin", "CraftingMenuMixin"],
-  "client": ["client.PlayerEntityRendererMixin"],
+  "client": ["client.PlayerEntityRendererMixin", "client.HumanoidArmorLayerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

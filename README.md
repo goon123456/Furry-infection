@@ -8,13 +8,22 @@ spreads until you turn into a goo beast yourself, unless you find a cure first.
 
 ## Creatures
 
-Every creature is an upright goo animal built in Minecraft's own blocky style, on the same body as a player: a big
-square head with a short block snout, flat block ears, and a tail, wings, fins, horns or tentacles that animate as it
-moves. Wolves, cats, foxes, tigers, dragons and bats stand on bent animal legs with big clawed feet; sharks, otters and
-deer have straight legs. The detail is flat 64×64 pixel art, like a player skin: pale bellies, stripes, spots, scales,
-paws and claws, and faces with their own eyes (slit, round or glowing) and teeth. Their faces change: they blink, glare
-with their brows down while hunting and squeeze their eyes shut when hurt. Eyes and markings that glow keep glowing in
-the dark. No two creatures are quite the same size: each one is a little taller or shorter and bulkier or leaner.
+Every creature is an upright goo animal built in Minecraft's own blocky style, on the same skeleton as a player, but
+each has its own silhouette. They have a slightly oversized head with a muzzle and a hinged lower jaw that opens when
+they bite, howl and pant; ears that are two pixels thick and step up to a point; cheek fur, gill plates or jaw frills;
+a chest that narrows to a waist and widens again at the hips; slim upper arms that end in big forearms and clawed paws;
+and a tail, wings, fins, horns, antlers or tentacles that animate as they move. Wolves, cats, foxes, tigers, dragons
+and bats stand on bent animal legs with haunches and big three-toed paws, deer stand on bent legs with cloven hooves,
+and sharks and otters are flat-footed with long toes. Wolves have a mane and a heavy brush, foxes a deep chest ruff and
+an enormous tail, tigers and dragons a broad chest and heavy shoulders, sharks a tall dorsal fin, fins on their forearms
+and calves and a crescent tail, and dragons and bats wings with finger bones and a stepped membrane.
+
+Shapes are only used where the outline changes. Everything else is flat pixel art on a 64×64 or 128×64 texture, one
+texel to a model pixel like a player skin: pale bellies that run in one piece from chest to hips, stripes and spots that
+line up from one box to the next, scales, paw pads, the roof of the mouth and teeth, and faces with their own eyes
+(slit, round or glowing). Their faces change: they blink, glare with their brows down while hunting and squeeze their
+eyes shut when hurt. Eyes and markings that glow keep glowing in the dark. No two creatures are quite the same size:
+each one is a little taller or shorter and bulkier or leaner.
 
 | Creature | Where | What it does | Drops |
 |---|---|---|---|
@@ -31,7 +40,7 @@ the dark. No two creatures are quite the same size: each one is a little taller 
 
 None of the creatures burn in sunlight. If a creature kills a villager, the villager turns into one.
 
-![Close-ups of every creature](docs/creatures_side.png)
+![Every creature from behind: tails, wings, fins, manes and hoods](docs/creatures_side.png)
 
 ### How they think
 
@@ -168,7 +177,26 @@ and never infects anyone. Wild otters run from you unless you're holding a fish.
 You turn into the full 3D body of the creature that infected you. Your walking, swinging, sneaking and swimming
 animate on the beast body, and you get a beast arm in first person. The transformation survives death.
 
-![A player transformed into a goo dragon](docs/player_dragon.png)
+![A player transformed into a goo wolf](docs/player_form.png)
+
+### Armour on a beast body
+
+Armour is rebuilt to fit whatever you have turned into, instead of floating around you as a human-shaped shell:
+
+![Transformed players in iron, trimmed diamond, dyed leather, netherite, gold and chainmail](docs/beast_armor.png)
+
+* **Helmets** sit on the bigger skull. Ears, horns, antlers, a cobra's hood and the muzzle come through them.
+* **Chestplates** are three plates (chest, waist, hips) that step in at the waist like the body does, with pauldrons
+  on the upper arms. Paws and claws stay free; tails, wings and back fins come out behind.
+* **Leggings** are a belt, thigh plates with a guard over the haunch, and a greave on the shin of a bent leg.
+* **Boots** are a cuff on the shin and a boot around the paw or hoof, with the toes sticking out in front.
+* A **goo snake** has no legs: its leggings become a skirt of plates around the top of its tail, and boots don't show.
+  A **goo squid** wears only the belt of its leggings.
+
+It works with every armour that uses the normal armour texture layout, vanilla or modded, and keeps dyes, armour trims
+and the enchantment glint. Armour that brings its own 3D model (the Hazmat Suit, or another mod's) is drawn exactly as
+that model, unchanged. Only how the armour looks changes; protection is the same. During the transformation sequence
+each piece switches over as the goo reaches that part of you.
 
 | Form | Perks | Ability |
 |---|---|---|
@@ -193,7 +221,7 @@ glides *and* never takes fall damage), and creatures of both strains treat you a
 Injecting a second strain's serum into someone who is already transformed (yourself, a restrained player, or a
 player in a cryo chamber) also fuses it in. Purified Antiserum cures hybrids like any other form.
 
-![Hybrids, front and back: dark/fox, fox/dragon, snake/bat, white/shark, tiger/deer](docs/hybrids.png)
+![Hybrids, front and back: dark/fox, tiger/dragon, white/bat, shark/deer, snake/dragon](docs/hybrids.png)
 
 Creatures of your own strain leave you alone. Other strains still
 attack you. Your attacks infect other players, and villagers you kill turn into your kind of creature.
@@ -741,10 +769,19 @@ change or turn off any of them.
 
 All creature shapes, colors and textures come from `tools/creatures.py`. Running `tools/gen_assets.py` writes the Java
 model geometry (`BeastModels.java`) from it and paints textures that line up with it, at one texel per model pixel, like a player skin.
+It also writes the fitted armour (`BeastArmorModels.java`), which is worked out from each creature's own boxes, so
+armour keeps fitting when a shape changes.
 Change a palette or a creature's parts in `creatures.py`, then run:
 
 ```bash
 python3 tools/gen_assets.py
+```
+
+To look at a shape without starting the game, `tools/preview.py` draws any creature from four sides with its texture
+(it needs numpy and Pillow):
+
+```bash
+python3 tools/preview.py fox dragon --out /tmp/preview
 ```
 
 The lab models (GeckoLib `.geo.json` files, their animations and box-UV textures) come from `tools/gen_lab.py`

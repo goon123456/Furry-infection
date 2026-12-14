@@ -47,7 +47,8 @@ public class LatexPlayerFeature extends RenderLayer<AbstractClientPlayer, Player
     public void render(PoseStack matrices, MultiBufferSource vertexConsumers, int light, AbstractClientPlayer player,
                        float limbAngle, float limbDistance, float tickDelta, float animationProgress, float headYaw, float headPitch) {
         Strain strain = beastStrain(player);
-        if (strain == null || player.isInvisible()) return;
+        if (strain == null) return;
+        boolean invisible = player.isInvisible(); // armour still shows on an invisible player, as it normally does
 
         AnthroBeastModel<AbstractClientPlayer> model = pose(strain, player, limbAngle, limbDistance, tickDelta, animationProgress, headYaw, headPitch);
         int overlay = LivingEntityRenderer.getOverlayCoords(player, 0.0f);
@@ -65,7 +66,8 @@ public class LatexPlayerFeature extends RenderLayer<AbstractClientPlayer, Player
             reveal(model, transform);
             if (second != null) reveal(second, transform);
         }
-        drawForm(model, second, strain, hybrid, matrices, vertexConsumers, light, overlay);
+        if (!invisible) drawForm(model, second, strain, hybrid, matrices, vertexConsumers, light, overlay);
+        BeastArmor.render(model, strain, player, matrices, vertexConsumers, light);
         if (transform >= 0) {
             unreveal(model);
             if (second != null) unreveal(second);

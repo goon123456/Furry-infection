@@ -229,6 +229,7 @@ def save(img, folder, name):
 def main():
     blocks = creatures.build_all(lambda img, name: save(img, "entity", name))
     creatures.write_java(JAVA_OUT, blocks)
+    creatures.write_armour_java(os.path.join(os.path.dirname(JAVA_OUT), "BeastArmorModels.java"))
 
     items()
     save(puddle("dark"), "block", "dark_goo_puddle")
