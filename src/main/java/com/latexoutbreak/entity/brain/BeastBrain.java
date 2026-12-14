@@ -59,6 +59,8 @@ public final class BeastBrain {
     private @Nullable LivingEntity prey;
     private @Nullable LivingEntity told; // what the mob's target was after we last looked
     private @Nullable LivingEntity grudge;
+    /** The grudge is against one of its own kind who turned on it (as opposed to prey that fought back). */
+    private boolean grudgeAgainstKin;
     private Vec3 lastKnown = Vec3.ZERO, heading = Vec3.ZERO;
     private @Nullable Vec3 preyWas;
     private boolean seesPrey;
@@ -138,6 +140,11 @@ public final class BeastBrain {
         return target instanceof Mob && target instanceof LatexBeast other && LatexBeast.rivals(mob.strain(), other.strain());
     }
 
+    /** Hunted as prey, and now one of its own kind: the hunt is over, and whatever they did while human is forgotten. */
+    private boolean turnedKin(LivingEntity target) {
+        return target instanceof Player && !LatexBeast.isEnemy(mob, target) && !(target == grudge && grudgeAgainstKin);
+    }
+
     private boolean valid(@Nullable LivingEntity target) {
         return target != null && target != mob && target.isAlive() && !target.isRemoved() && target.level() == mob.level()
                 && EntitySelector.NO_CREATIVE_OR_SPECTATOR.test(target) && mob.canAttack(target)
@@ -153,6 +160,9 @@ public final class BeastBrain {
             return;
         }
         syncTarget();
+        // a player who finishes transforming into this creature's own strain is one of the pack from that moment
+        if (grudge != null && turnedKin(grudge)) grudge = null;
+        if (prey != null && turnedKin(prey)) calm();
         stateTicks++;
         if (attackCooldown > 0) attackCooldown--;
         if (callCooldown > 0) callCooldown--;
@@ -370,6 +380,7 @@ public final class BeastBrain {
         if (attacker instanceof LatexBeast other && !LatexBeast.rivals(mob.strain(), other.strain())) return; // an accident
         if (!valid(attacker)) return;
         grudge = attacker;
+        grudgeAgainstKin = attacker instanceof Player && !LatexBeast.isEnemy(mob, attacker);
         style.onHurt(this, attacker);
         if (mob.distanceToSqr(attacker) < 18 * 18 || mob.getSensing().hasLineOfSight(attacker)) {
             if (state != State.CHASE || prey == attacker || !seesPrey || mob.distanceToSqr(attacker) < mob.distanceToSqr(prey)) spot(attacker);
