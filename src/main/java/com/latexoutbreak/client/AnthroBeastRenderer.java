@@ -2,6 +2,7 @@ package com.latexoutbreak.client;
 
 import com.latexoutbreak.LatexOutbreak;
 import com.latexoutbreak.anim.BeastAction;
+import com.latexoutbreak.client.anim.BeastAnimator;
 import com.latexoutbreak.client.anim.ClientBeastActions;
 import com.latexoutbreak.client.model.AnthroBeastModel;
 import com.latexoutbreak.client.model.BeastModels;
@@ -42,6 +43,8 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
     @Override
     protected void scale(T entity, PoseStack matrices, float partial) {
         if (scale != 1.0f) matrices.scale(scale, scale, scale);
+        // Vanilla tints a dying mob red until it vanishes. These take their time dying: a flash, then their own colour.
+        model.plain = entity.deathTime > 5;
         float[] v = variety(entity);
         matrices.scale(v[1], v[0], v[1]);
         squash(entity, matrices, partial);
@@ -106,11 +109,12 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
             sxz *= Mth.lerp(t, 1.25f, 1);
         }
         if (entity.deathTime > 0) {
-            // Death: the body sags and spreads into a puddle instead of tipping over.
-            float d = Math.min(1, (entity.deathTime + partial - 1) / 18f);
-            d = d * d;
-            sy *= 1 - 0.9f * d;
-            sxz *= 1 + 0.6f * d;
+            // Death: once it's down on its knees (see BeastAnimator) the body pours out into a puddle.
+            float d = Mth.clamp((BeastAnimator.dying(entity, partial) - 0.48f) / 0.52f, 0, 1);
+            d = d * d * (3 - 2 * d);
+            float ripple = Mth.sin(d * 9f) * 0.03f * d * (1 - d) * 4;
+            sy *= 1 - 0.93f * d;
+            sxz *= 1 + 0.7f * d + ripple;
         }
         if (sy != 1 || sxz != 1) matrices.scale(sxz, sy, sxz);
     }
@@ -126,6 +130,13 @@ public class AnthroBeastRenderer<T extends Mob> extends HumanoidMobRenderer<T, A
         float lean = entity.getSwimAmount(tickDelta);
         if (lean > 0.0f) {
             matrices.mulPose(Axis.XP.rotationDegrees(Mth.lerp(lean, entity.getXRot(), -10.0f - entity.getXRot())));
+        }
+        // The whole body tips into its own acceleration and banks into turns, pivoting at the feet. The model
+        // keeps the head level through it (BeastAnimator.balance).
+        BeastAnimator.Mood mood = BeastAnimator.peek(entity);
+        if (mood != null && entity.deathTime == 0) {
+            if (mood.lean() != 0) matrices.mulPose(Axis.XP.rotation(-mood.lean()));
+            if (mood.bank() != 0) matrices.mulPose(Axis.ZP.rotation(mood.bank()));
         }
     }
 }

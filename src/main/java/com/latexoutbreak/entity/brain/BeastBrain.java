@@ -1,5 +1,6 @@
 package com.latexoutbreak.entity.brain;
 
+import com.latexoutbreak.GunCompat;
 import com.latexoutbreak.ModSounds;
 import com.latexoutbreak.entity.AbstractLatexBeast;
 import com.latexoutbreak.entity.LatexBeast;
@@ -22,6 +23,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -46,6 +48,7 @@ public final class BeastBrain {
     public final Moves moves;
     final Idle idle;
     private final Search search;
+    private final Cover cover;
 
     private State state = State.IDLE;
     private int stateTicks;
@@ -88,6 +91,7 @@ public final class BeastBrain {
         this.moves = new Moves(mob);
         this.idle = new Idle(this);
         this.search = new Search(this);
+        this.cover = new Cover(this);
         this.pry = new PryDoorGoal(mob);
         this.sabotage = new SabotageGoal(mob);
         moves.setMaxGap(style.leapRange());
@@ -104,6 +108,10 @@ public final class BeastBrain {
     public int unseen() { return unseen; }
     public int stateTicks() { return stateTicks; }
     public Idle idle() { return idle; }
+    /** Waiting behind something for the shooting to stop. */
+    public boolean inCover() { return cover.hiding(); }
+    /** Running for somewhere it can't be shot at. */
+    public boolean seekingCover() { return cover.running(); }
     /** Whoever last hurt it. It'll go for them whatever they are. */
     public @Nullable LivingEntity grudge() { return grudge; }
 
@@ -206,6 +214,7 @@ public final class BeastBrain {
         if (next != State.CHASE) {
             setTarget(null);
             seesPrey = false;
+            cover.reset();
         }
     }
 
@@ -388,6 +397,20 @@ public final class BeastBrain {
             investigate(attacker.position(), true, 1f);
         }
         Pack.alarm(this, attacker);
+        if (source.getDirectEntity() instanceof AbstractArrow || GunCompat.isBullet(source)) { // arrows, bolts, tridents, bullets
+            cover.shotAt(attacker, true);
+            Pack.underFire(this, attacker);
+        }
+    }
+
+    /** A shot from {@code shooter} passed close by, or dropped one of the pack beside it. */
+    public void shotAt(LivingEntity shooter) {
+        if (state == State.CHASE && shooter == prey) cover.shotAt(shooter, false);
+    }
+
+    /** Behind cover it can't see its prey, but it's listening: it doesn't lose track of where they are. */
+    void keepTrack() {
+        unseen = Math.min(unseen, style.trackTicks() - 1);
     }
 
     // ---- idle ---------------------------------------------------------------------------------
@@ -463,7 +486,7 @@ public final class BeastBrain {
             role = Pack.role(this, prey);
         }
         if (runTask(pry)) return;
-        if (!moves.busy()) style.pursue(this, prey, knows);
+        if (!moves.busy() && !cover.tick(prey, knows)) style.pursue(this, prey, knows);
     }
 
     /** Lost it. Most creatures start looking; some have other ideas. */
@@ -490,13 +513,13 @@ public final class BeastBrain {
 
     /** Where this creature should be heading to get at its prey, allowing for its place in the hunt. */
     public Vec3 approach(LivingEntity target) {
-        if (role == Pack.Role.DIRECT || mob.distanceToSqr(target) < 4.5 * 4.5) return target.position();
+        if (role == Pack.Role.DIRECT || mob.distanceToSqr(target) < 4.5 * 4.5) return cover.weave(target, target.position());
         Vec3 post = Pack.post(this, target, role);
         if (post == null || moves.near(post, 1.6)) {
             role = Pack.Role.DIRECT; // in place: close in
             return target.position();
         }
-        return post;
+        return cover.weave(target, post);
     }
 
     /** Bites, claws or butts the prey if it's in reach. Returns true on a hit. */

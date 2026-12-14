@@ -10,6 +10,7 @@ import com.latexoutbreak.entity.GooSnakeEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.util.LandRandomPos;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -68,6 +69,15 @@ public class Style {
     public boolean answersCalls(BeastBrain brain) { return true; }
     /** Goes to look when it hears something. */
     public boolean investigates(BeastBrain brain) { return true; }
+    /**
+     * Gets out of the line of fire when it's shot at (see {@link Cover}). The heavy ones that shrug off bullets
+     * keep coming until they're badly hurt.
+     */
+    public boolean usesCover(BeastBrain brain) {
+        AbstractLatexBeast mob = brain.mob;
+        if (mob.isInWater()) return false;
+        return mob.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE) < 0.35 || mob.getHealth() < mob.getMaxHealth() * 0.5f;
+    }
     /** Having seen this, does it attack? */
     public boolean wantsPrey(BeastBrain brain, LivingEntity candidate) { return true; }
 
@@ -352,6 +362,7 @@ public class Style {
         @Override public boolean flanks() { return false; }
         @Override public float ambushChance() { return 0.5f; }
         @Override public double patrolSpeed() { return 1.0; }
+        @Override public boolean usesCover(BeastBrain brain) { return false; } // nothing to hide behind up there
 
         @Override
         public double ambushBonus(BeastBrain brain, BlockPos pos) {

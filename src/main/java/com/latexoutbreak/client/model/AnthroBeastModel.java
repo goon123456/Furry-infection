@@ -72,6 +72,14 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         for (int i = 0; body.hasChild("tentacle_" + i); i++) lowerBody.add(body.getChild("tentacle_" + i));
     }
 
+    /** Set by the renderer: draw without the red hurt tint (a creature part-way through its long death). */
+    public boolean plain;
+
+    @Override
+    public void renderToBuffer(com.mojang.blaze3d.vertex.PoseStack pose, com.mojang.blaze3d.vertex.VertexConsumer buffer, int light, int overlay, int color) {
+        super.renderToBuffer(pose, buffer, light, plain ? net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY : overlay, color);
+    }
+
     public Strain strain() { return strain; }
     public List<ModelPart> tail() { return tail; }
     public List<ModelPart> tentacles() { return tentacles; }
@@ -82,6 +90,8 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     public ModelPart leftWing() { return leftWing; }
     public ModelPart jaw() { return jaw; }
     public ModelPart lids() { return lids; }
+    /** Legs with a raised heel: a thigh, a shin slanting back and a foot (anything with a shin part). */
+    public boolean digitigrade() { return digitigrade; }
 
     /** True for forms whose tail or tentacles replace their legs (snakes, squids). */
     public boolean legless() { return strain == Strain.SNAKE || strain == Strain.SQUID; }
@@ -154,7 +164,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
             }
         }
 
-        animateTail(limbAngle, limbDistance, age);
+        animateTail(mood, limbAngle, limbDistance, age);
         animateEars(age);
         animateWings(mood, limbDistance, age);
         animateTentacles(limbAngle, limbDistance, age);
@@ -182,7 +192,7 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         if (faceAngry != null) faceAngry.visible = angry && !hurt && !closed;
     }
 
-    private void animateTail(float limbAngle, float limbDistance, float age) {
+    private void animateTail(BeastAnimator.Mood mood, float limbAngle, float limbDistance, float age) {
         for (ModelPart t : tail) t.resetPose();
         if (tail.isEmpty()) return;
         if (strain == Strain.SNAKE) {
@@ -196,13 +206,15 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
             }
             return;
         }
-        float speed = Math.min(1, limbDistance);
-        float wag = Mth.sin(age * 0.15f) * (0.12f + limbDistance * 0.3f);
-        tail.get(0).yRot += wag;
-        tail.get(0).xRot += speed * (rightWing != null ? 0.32f : 0.55f); // the tail streams out behind when running, clear of the legs
+        // The tail is carried by springs: it streams out behind at a run, clear of the legs, floats up in a fall,
+        // swings wide of a turn, and takes a moment to settle once the body has stopped. Under that, a slow sway.
+        float speed = mood.stream();
+        float wag = Mth.sin(age * 0.09f) * (0.1f + 0.12f * Math.min(1, limbDistance));
+        tail.get(0).yRot += wag + mood.tailYaw(0);
+        tail.get(0).xRot += speed * (rightWing != null ? 0.32f : 0.55f) + mood.tailLift();
         for (int i = 1; i < tail.size(); i++) {
-            tail.get(i).yRot += Mth.sin(age * 0.15f - i * 0.6f) * 0.12f;
-            tail.get(i).xRot += speed * 0.1f;
+            tail.get(i).yRot += Mth.sin(age * 0.09f - i * 0.7f) * 0.1f + mood.tailYaw(i) * 0.6f;
+            tail.get(i).xRot += speed * 0.1f + mood.tailLift() * 0.25f;
         }
         if (riding) {
             // Sitting down: the tail lies out along the ground behind instead of hanging through it.

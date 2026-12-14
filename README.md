@@ -207,21 +207,36 @@ away can hear it. There is a 3-second cooldown.
 Creatures and transformed players are animated in code on the existing models, so resource packs that retexture
 them keep working.
 
+The creatures are meant to move a little too smoothly. Nothing they do starts or stops dead: every pose flows into
+the next on damped springs rather than snapping or ticking over.
+
 ![Combat swings and flinch](docs/anim_combat.png)
 
 - **Idle:** creatures breathe, blink, tilt their heads, sniff and look around, each on its own
   rhythm. Ears flatten and tails lift when they are angry or hurt.
 - **Faces:** creatures blink on their own rhythm, glare with their brows down while hunting or attacking, and squeeze
   their eyes shut when hurt.
-- **Moving:** creatures lean into a run and paddle when swimming. Any creature lying in wait crouches low, and so does
-  a cat that's stalking you. Tigers and alpha wolves hunch down to get under a low ceiling.
-- **Combat:** creatures raise their claws when they have a target. Each strain has its own attack: alternating claw
-  swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids), and a bite or tail whip
-  (dragons). A hit makes them flinch.
+- **Moving:** their legs fold and roll through each stride (thigh, shin and foot each move) in long, gliding steps
+  that follow the ground they actually cover, with the hips turning against the shoulders and the arms swinging a
+  beat behind. The whole body tips into its own acceleration, rocks back as it stops and banks into turns, while the
+  head stays level and locked on whatever it's looking at. Tails, ears and wings trail after the body: a tail
+  streams out behind at a run, swings wide of a turn, floats up in a fall and takes a moment to settle once the
+  creature has stopped. Heads ease into every turn instead of snapping round, and are never quite still.
+  Creatures paddle when swimming. Any creature lying in wait crouches low, and so does a cat that's stalking you or
+  anything sheltering from gunfire. Tigers and alpha wolves hunch down to get under a low ceiling.
+- **Combat:** creatures raise their claws when they have a target, pawing the air in time with their stride, head
+  tipping slowly from side to side as they come. An attack has three parts that run into one another. Close to
+  something it can hit, a creature **coils**: the arm (or head, or tail) it's about to use draws slowly back, so you
+  can see the blow coming. The **strike** releases that in a couple of ticks, and the **follow-through** carries on
+  well past the target before drifting back, by which time the other arm is already coiling. Each strain has its own
+  attack: alternating claw swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids),
+  and a bite or a tail whip that runs down the tail segment by segment (dragons). A hit makes them flinch.
 - **Actions:** alpha howls, tiger and stalker lunges, snakes melting into a puddle and springing out, the absorb pulse
   in goo wars, hatchlings squeezing out of crystals, juveniles stretching as they grow up, and the dragon rearing
   before it spits.
-- **Death:** creatures melt into a flat puddle instead of toppling over.
+- **Death:** a creature takes about two seconds to die, in one slow movement. The blow arches it back with its arms
+  drifting up; its legs fold and it sinks to its knees, tipping forward with its head rolling onto one shoulder; then
+  it pours itself out into a flat puddle. (The red hurt tint is only a flash at the start, so you can watch it go.)
 
 ![Melt, spring and death melt](docs/anim_melt.png)
 
@@ -579,6 +594,24 @@ rifle or a shotgun blast at close range far fewer. Juveniles have half the healt
   off.
 * **Gunfire is loud**: every creature within 32 blocks that isn't already on someone's heels comes to where the shot
   was fired. A gun with a silencer or suppressor carries only a quarter as far.
+* **They take cover**: see below.
+
+**Taking cover.** Creatures don't run straight into gunfire. Once shots are landing on one (bullets, arrows, crossbow
+bolts or tridents), or bullets are passing close by, or one of its pack is hit beside it:
+
+* It looks for somewhere within about 12 blocks that you can't see (a wall, a tree trunk, a dip in the ground),
+  preferring spots closer to you than it is now, and runs there.
+* Behind cover it waits, crouched low, listening. It doesn't lose track of you while it hides.
+* It moves up when the shooting stops for a second or so, **which is exactly what a reload sounds like**, or when
+  it runs out of patience (four to seven seconds): to the next piece of cover closer in if there is one, otherwise
+  straight at you. It also moves if you walk round and can see it again.
+* One that's badly hurt (under about a third of its health) stays hidden through the pauses and waits for you to
+  come to it.
+* With nowhere to hide, it weaves from side to side as it closes in instead of coming in a straight line.
+* Inside about 10 blocks it stops bothering and just goes for you.
+
+Tigers and alpha wolves, which shrug off bullets, keep coming until they're below half health; bats stay in the air.
+Without a gun mod the same applies to bows and crossbows. `creatures.takeCover = false` in the config turns it off.
 
 **Simple Voice Chat.** The infected can hear you talk. Normal talking carries about 16 blocks, shouting up to 32, quiet
 talk less, and whispering (Simple Voice Chat's whisper key) only 4. Creatures in earshot that aren't already hunting
@@ -672,6 +705,7 @@ labPBR mode.
 | `villagerConversion` | true | Villagers killed by creatures turn into creatures |
 | `spawnRate` | 1.0 | Fraction of natural creature spawns allowed (spawn eggs, spawners and nests aren't affected) |
 | `healthMultiplier` / `damageMultiplier` | 1.0 | Creature health and attack damage |
+| `takeCover` | true | Creatures being shot at take cover, wait for a pause in the shooting and weave as they close in |
 | `samplesPerStrain` | 3 | Samples needed to research a strain |
 | `immunitySerumStrains` / `hazmatStrains` | 3 / 5 | Strains needed for those unlocks |
 | `guns.enabled` | true | Gun balance when TACZ is installed (see [Gun mods and voice chat](#gun-mods-and-voice-chat)) |

@@ -58,6 +58,12 @@ public final class Pack {
         }
     }
 
+    /** One of them has been shot: the ones beside it, after the same prey, know they're being shot at too. */
+    static void underFire(BeastBrain victim, LivingEntity shooter) {
+        AbstractLatexBeast mob = victim.mob;
+        for (AbstractLatexBeast other : others(mob, mob.position(), 8)) other.brain().shotAt(shooter);
+    }
+
     /** Works out this creature's place among everything hunting the same prey. */
     static Role role(BeastBrain brain, LivingEntity prey) {
         AbstractLatexBeast mob = brain.mob;

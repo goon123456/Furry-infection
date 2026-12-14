@@ -17,6 +17,7 @@ public final class LatexConfig {
     public static final ModConfigSpec.DoubleValue SPAWN_RATE;
     public static final ModConfigSpec.DoubleValue CREATURE_HEALTH;
     public static final ModConfigSpec.DoubleValue CREATURE_DAMAGE;
+    public static final ModConfigSpec.BooleanValue USE_COVER;
 
     public static final ModConfigSpec.BooleanValue GUN_BALANCE;
     public static final ModConfigSpec.DoubleValue GUN_HEALTH;
@@ -57,6 +58,9 @@ public final class LatexConfig {
                 .defineInRange("healthMultiplier", 1.0, 0.1, 10.0);
         CREATURE_DAMAGE = b.comment("Multiplies the attack damage of every creature.")
                 .defineInRange("damageMultiplier", 1.0, 0.0, 10.0);
+        USE_COVER = b.comment("Whether creatures being shot at (guns, bows, crossbows) take cover, wait for a pause in the",
+                        "shooting and weave as they close in. Off, they run straight at the shooter.")
+                .define("takeCover", true);
         b.pop();
 
         b.comment("Balance for gun mods. Only used when TACZ (Timeless and Classics Zero) is installed.").push("guns");

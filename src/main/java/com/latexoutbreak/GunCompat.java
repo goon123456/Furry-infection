@@ -1,5 +1,6 @@
 package com.latexoutbreak;
 
+import com.latexoutbreak.entity.AbstractLatexBeast;
 import com.latexoutbreak.entity.LatexBeast;
 import com.latexoutbreak.entity.ModEntities;
 import java.util.HashMap;
@@ -183,6 +184,7 @@ public final class GunCompat {
         if (e.getLevel().isClientSide() || !(e.getEntity() instanceof Projectile bullet) || !active()) return;
         if (!BuiltInRegistries.ENTITY_TYPE.getKey(bullet.getType()).getNamespace().equals(TACZ)) return;
         int radius = LatexConfig.GUN_ALERT_RADIUS.get();
+        if (bullet.getOwner() instanceof LivingEntity owner) nearMisses(owner, bullet);
         if (radius <= 0 || !(bullet.getOwner() instanceof LivingEntity shooter)) return;
         long now = e.getLevel().getGameTime();
         Long last = LAST_ALERT.get(shooter.getUUID());
@@ -190,6 +192,19 @@ public final class GunCompat {
         LAST_ALERT.put(shooter.getUUID(), now);
         if (LAST_ALERT.size() > 256) LAST_ALERT.clear();
         Noise.alert(shooter, silenced(shooter.getMainHandItem(), e.getLevel()) ? radius * SILENCED : radius);
+    }
+
+    /** Creatures a bullet is about to pass close to know they're being shot at, hit or not. */
+    private static void nearMisses(LivingEntity shooter, Projectile bullet) {
+        Vec3 from = shooter.getEyePosition();
+        Vec3 v = bullet.getDeltaMovement();
+        Vec3 dir = v.lengthSqr() > 1e-4 ? v.normalize() : shooter.getViewVector(1f);
+        for (AbstractLatexBeast beast : shooter.level().getEntitiesOfClass(AbstractLatexBeast.class, shooter.getBoundingBox().inflate(48),
+                b -> b.isAlive() && b.brain() != null && b.brain().prey() == shooter)) {
+            Vec3 rel = beast.getBoundingBox().getCenter().subtract(from);
+            double along = rel.dot(dir);
+            if (along > 0 && rel.subtract(dir.scale(along)).lengthSqr() < 2.2 * 2.2) beast.brain().shotAt(shooter);
+        }
     }
 
     /** A gun with a silencer or suppressor fitted (TACZ keeps its attachments in the item's data). */

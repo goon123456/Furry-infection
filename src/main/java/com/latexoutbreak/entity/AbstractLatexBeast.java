@@ -355,6 +355,17 @@ public abstract class AbstractLatexBeast extends Monster implements LatexBeast {
     @Override
     protected void registerGoals() { }
 
+    /** A goo creature takes this long to die: it folds up and pours itself onto the floor (see client BeastAnimator). */
+    public static final int DEATH_TICKS = 38;
+
+    @Override
+    protected void tickDeath() {
+        if (++deathTime >= DEATH_TICKS && !level().isClientSide() && !isRemoved()) {
+            level().broadcastEntityEvent(this, (byte) 60);
+            remove(RemovalReason.KILLED);
+        }
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
