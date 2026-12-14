@@ -117,22 +117,51 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
     public void setupAnim(T entity, float limbAngle, float limbDistance, float age, float headYaw, float headPitch) {
         if (entity instanceof net.minecraft.world.entity.TamableAnimal pet && pet.isInSittingPose()) riding = true;
         if (BeastAnimator.sitting(entity, limbDistance)) riding = true;
+        // Creatures have their own attacks (BeastAnimator), so vanilla's arm swing is left out for them;
+        // it would fight with them and jerk the other arm. Players keep it for mining and hitting.
+        float swing = attackTime;
+        if (!(entity instanceof Player)) attackTime = 0;
         super.setupAnim(entity, limbAngle, limbDistance, age, headYaw, headPitch);
+        attackTime = swing;
+        BeastAnimator.Mood mood = BeastAnimator.mood(this, entity, limbDistance, age);
 
-        if (digitigrade && !riding) {
-            // Thighs tilt forward, shins back: the bent "animal leg" stance.
-            rightLeg.xRot -= 0.4f;
-            leftLeg.xRot -= 0.4f;
-            rightLeg.y -= 0.3f;
-            leftLeg.y -= 0.3f;
+        if (riding) {
+            // Legs flat out in front, so a creature sitting on the floor rests on them instead of sinking in.
+            rightLeg.xRot = -1.52f;
+            leftLeg.xRot = -1.52f;
+        } else {
+            // Vanilla's stride reaches 80 degrees each way at a sprint: near splits, and it drives the legs
+            // through tails and wings. Shorten it the faster they go; a walk is untouched.
+            float stride = 1 - 0.3f * Mth.clamp(limbDistance * 1.6f - 0.6f, 0, 1);
+            rightLeg.xRot *= stride;
+            leftLeg.xRot *= stride;
+        }
+        if (digitigrade) {
+            for (ModelPart leg : new ModelPart[]{rightLeg, leftLeg}) {
+                ModelPart shin = leg.getChild(leg == rightLeg ? "right_shin" : "left_shin");
+                ModelPart foot = shin.getChild(leg == rightLeg ? "right_foot" : "left_foot");
+                shin.resetPose();
+                foot.resetPose();
+                if (riding) {
+                    // Sitting: the leg straightens out along the ground, toes up, rather than folding under it.
+                    shin.xRot = 0.08f;
+                    foot.xRot = -0.25f;
+                } else {
+                    // Thighs tilt forward, shins back: the bent "animal leg" stance.
+                    leg.xRot -= 0.4f;
+                    leg.y -= 0.3f;
+                }
+            }
         }
 
         animateTail(limbAngle, limbDistance, age);
         animateEars(age);
-        animateWings(entity, age);
+        animateWings(mood, limbDistance, age);
         animateTentacles(limbAngle, limbDistance, age);
         expression(entity, age);
-        BeastAnimator.animate(this, entity, limbAngle, limbDistance, age);
+        BeastAnimator.animate(this, entity, mood, limbAngle, limbDistance, age);
+        // Hair tentacles hang down whichever way the head tips, instead of swinging into the back.
+        for (ModelPart h : hair) h.xRot = Math.max(0.1f, h.xRot - Mth.clamp(head.xRot, -1.3f, 0.8f) * 0.85f);
     }
 
     /**
@@ -167,11 +196,18 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
             }
             return;
         }
+        float speed = Math.min(1, limbDistance);
         float wag = Mth.sin(age * 0.15f) * (0.12f + limbDistance * 0.3f);
         tail.get(0).yRot += wag;
-        tail.get(0).xRot += limbDistance * 0.35f; // tail lifts when running
+        tail.get(0).xRot += speed * (rightWing != null ? 0.32f : 0.55f); // the tail streams out behind when running, clear of the legs
         for (int i = 1; i < tail.size(); i++) {
             tail.get(i).yRot += Mth.sin(age * 0.15f - i * 0.6f) * 0.12f;
+            tail.get(i).xRot += speed * 0.1f;
+        }
+        if (riding) {
+            // Sitting down: the tail lies out along the ground behind instead of hanging through it.
+            tail.get(0).xRot = 1.45f;
+            for (int i = 1; i < tail.size(); i++) tail.get(i).xRot = 0.03f;
         }
     }
 
@@ -188,26 +224,24 @@ public class AnthroBeastModel<T extends LivingEntity> extends HumanoidModel<T> {
         }
     }
 
-    private void animateWings(T entity, float age) {
+    /** Folded on the ground (tucked further back at a run), spread and beating in the air, blending between. */
+    private void animateWings(BeastAnimator.Mood mood, float limbDistance, float age) {
         if (rightWing == null) return;
         rightWing.resetPose();
         leftWing.resetPose();
         rightWingTip.resetPose();
         leftWingTip.resetPose();
-        boolean airborne = !entity.onGround() && !entity.isInWater();
-        if (airborne) {
-            float flap = Mth.sin(age * (strain == Strain.BAT ? 1.3f : 0.7f)) * 0.7f;
-            rightWing.yRot = 0.15f;
-            leftWing.yRot = -0.15f;
-            rightWing.zRot = flap;
-            leftWing.zRot = -flap;
-            rightWingTip.yRot = 0.1f + flap * 0.4f;
-            leftWingTip.yRot = -0.1f - flap * 0.4f;
-        } else {
-            float breathe = Mth.sin(age * 0.06f) * 0.05f;
-            rightWing.zRot += breathe;
-            leftWing.zRot -= breathe;
-        }
+        float air = mood.air();
+        // Beating mostly above the shoulders: on a deep downstroke the two membranes would cross behind the back.
+        float flap = (0.3f + Mth.sin(age * (strain == Strain.BAT ? 1.3f : 0.7f)) * 0.45f) * air;
+        float breathe = Mth.sin(age * 0.06f) * 0.05f * (1 - air);
+        float tuck = Math.min(1, limbDistance) * 0.12f * (1 - air);
+        rightWing.yRot = Mth.lerp(air, rightWing.yRot + tuck, 0.15f);
+        leftWing.yRot = Mth.lerp(air, leftWing.yRot - tuck, -0.15f);
+        rightWing.zRot += flap + breathe; // positive lifts the right wing
+        leftWing.zRot -= flap + breathe;
+        rightWingTip.yRot = Mth.lerp(air, rightWingTip.yRot, 0.1f + flap * 0.4f);
+        leftWingTip.yRot = Mth.lerp(air, leftWingTip.yRot, -0.1f - flap * 0.4f);
     }
 
     private void animateTentacles(float limbAngle, float limbDistance, float age) {

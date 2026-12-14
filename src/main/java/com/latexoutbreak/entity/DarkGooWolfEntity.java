@@ -79,11 +79,19 @@ public class DarkGooWolfEntity extends AbstractLatexBeast {
         data = super.finalizeSpawn(world, difficulty, reason, data);
         boolean natural = reason == MobSpawnType.NATURAL || reason == MobSpawnType.CHUNK_GENERATION;
         if (natural && !(data instanceof PackData)) {
-            setAlpha(true);
+            if (fitsAsAlpha(world)) setAlpha(true);
             return new PackData();
         }
-        if (reason == MobSpawnType.SPAWN_EGG && random.nextInt(4) == 0) setAlpha(true);
+        if (reason == MobSpawnType.SPAWN_EGG && random.nextInt(4) == 0 && fitsAsAlpha(world)) setAlpha(true);
         return data;
+    }
+
+    /**
+     * The spot was only checked for an ordinary wolf. An alpha is 30% bigger, and under a low cave roof it would
+     * grow into the rock and suffocate, so there the pack goes without one.
+     */
+    private boolean fitsAsAlpha(ServerLevelAccessor world) {
+        return world.noCollision(this, getType().getDimensions().scale(1.3f).makeBoundingBox(position()).deflate(1.0E-4));
     }
 
     @Override

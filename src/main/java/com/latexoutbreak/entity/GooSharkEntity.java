@@ -48,7 +48,29 @@ public class GooSharkEntity extends Drowned implements LatexBeast {
     @Override
     protected void addBehaviourGoals() {
         super.addBehaviourGoals(); // keeps the drowned swimming AI
+        this.goalSelector.addGoal(0, new com.latexoutbreak.entity.ai.SurfaceChaseGoal(this, () -> this.groundNavigation));
+        this.goalSelector.removeAllGoals(goal -> goal instanceof net.minecraft.world.entity.ai.goal.RemoveBlockGoal); // no trampling turtle eggs
         LatexBeast.setUpTargets(this, this.targetSelector);
+    }
+
+    /**
+     * The drowned this is built on come with zombie habits that don't suit it: babies, chicken jockeys, a pumpkin
+     * on the head at Halloween, hoarding dropped gear, and turning the villagers it kills into zombies.
+     */
+    @Override
+    public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason,
+                                                                   @javax.annotation.Nullable net.minecraft.world.entity.SpawnGroupData data) {
+        if (data == null) data = new Zombie.ZombieGroupData(false, false);
+        data = super.finalizeSpawn(world, difficulty, reason, data);
+        setBaby(false);
+        setCanPickUpLoot(false);
+        setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.item.ItemStack.EMPTY);
+        return data;
+    }
+
+    @Override
+    public boolean killedEntity(net.minecraft.server.level.ServerLevel world, net.minecraft.world.entity.LivingEntity victim) {
+        return true; // no zombie villagers
     }
 
     @Override

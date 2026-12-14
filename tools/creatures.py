@@ -184,9 +184,10 @@ def legs(kind):
     for x in (-2, -0.5, 1):
         foot.append(box(x, 1, -5, x + 1, 2, -4, "toe"))
     return sym(
-        Part("right_leg", "root", (-1.9, 12, 0), cubes=[cbox(0, 0, 0, 4, 6, 4, "thigh")]),
-        Part("right_shin", "right_leg", (0, 5.5, 0), (1.05, 0, 0), [cbox(0, 0, 0, 3, 6, 3, "shin")]),
-        Part("right_foot", "right_shin", (0, 5.5, 0), (-0.65, 0, 0), foot),
+        # the thigh starts a pixel above the hip so its tilted top stays tucked inside the body
+        Part("right_leg", "root", (-1.9, 12, 0), cubes=[cbox(0, -1, 0, 4, 7, 4, "thigh")]),
+        Part("right_shin", "right_leg", (0, 5.5, 0), (1.05, 0, 0), [cbox(0, 0, 0, 3, 7, 3, "shin")]),
+        Part("right_foot", "right_shin", (0, 6.5, 0), (-0.65, 0, 0), foot),  # lengths put the sole on the ground
     )
 
 
@@ -200,7 +201,7 @@ def tail(segments, pivot=(0, 10.5, 2), first_pitch=1.0):
     return parts
 
 
-def wings(inner, outer, fold_yaw, fingers=3):
+def wings(inner, outer, fold_yaw, fingers=3, pivot_y=3):
     """Flat membrane wings on the upper back with finger bones: (length, height) of the inner and outer halves."""
     (il, ih), (ol, oh) = inner, outer
     inner_c = [box(-il, -1, 0, 0, 0, 1, "wing_bone"), box(-il, 0, 0.5, 0, ih, 0.5, "membrane")]
@@ -210,7 +211,7 @@ def wings(inner, outer, fold_yaw, fingers=3):
         outer_c.append(box(x - 1, 0, 0, x, oh - 1, 1, "wing_bone"))
     outer_c.append(box(-ol - 1, -2, 0, -ol, -1, 1, "claw"))
     return sym(
-        Part("right_wing", "body", (-2, 2, 2), (0, fold_yaw, 0), inner_c),
+        Part("right_wing", "body", (-1, pivot_y, 2), (0, fold_yaw, 0), inner_c),
         Part("right_wing_tip", "right_wing", (-il + 0.5, 0, 0), (0, 0.5, 0), outer_c),
     )
 
@@ -243,7 +244,7 @@ def white():
 
 def shark():
     parts = anthro("shark", None, "straight")
-    parts.append(Part("dorsal_fin", "body", (0, 2.5, 2), (-0.6, 0, 0),
+    parts.append(Part("dorsal_fin", "body", (0, 4, 2), (-0.6, 0, 0),
                       [cbox(0, -2, 1.5, 1, 2, 3, "fin"), cbox(0, -4, 2, 1, 2, 2, "fin"), cbox(0, -5, 2.5, 1, 1, 1, "fin")]))
     parts += sym(Part("right_arm_fin", "right_arm", (-3, 4, 1), (0.5, 0, 0),
                       [box(-1, 0, 0, 0, 4, 3, "fin"), box(-1, 4, 1, 0, 5, 3, "fin")]))
@@ -271,14 +272,14 @@ def tiger():
 
 def dragon():
     parts = anthro("reptile", None)
-    parts.append(Part("spines", "body", cubes=[cbox(0, y, 2.5, 1, 2, 1, "bone") for y in (0.5, 3.5, 6.5, 9.5)]))
+    parts.append(Part("spines", "body", cubes=[cbox(0, y, 2.5, 1, 2, 1, "bone") for y in (2.5, 5.5, 8.5)]))
     parts += sym(
         Part("right_horn", "head", (-2.5, -8, 1.5), (-0.75, 0, -0.2), [cbox(0, -3, 0, 2, 3, 2, "bone")]),
         Part("right_horn_tip", "right_horn", (0, -3, 0), (-0.45, 0, 0), [cbox(0, -3, 0, 1, 3, 1, "bone")]),
     )
     parts += sym(Part("right_ear", "head", (-4, -5, 1), (0, 0.4, -0.3),
                       [box(-1, -1, 0, 0, 1, 3, "membrane_ear"), box(-1, -2, 0, 0, -1, 2, "bone")]))
-    parts += wings((8, 10), (9, 9), 0.6)
+    parts += wings((8, 8), (9, 7), 0.85)
     parts += tail([(4, 4, 4, 0, "tail"), (4, 4, 4, -0.08, "tail"), (3, 4, 3, -0.08, "tail"), (3, 4, 3, -0.08, "tail"),
                    (2, 4, 2, -0.08, "tail"), (2, 3, 2, -0.05, "tail")], first_pitch=1.15)
     parts.append(Part("tail_spade", "tail_6", (0, 2, 0), cubes=[box(-2, 0, -0.5, 2, 2, 0.5, "bone"),
@@ -289,7 +290,7 @@ def dragon():
 def bat():
     parts = anthro("pug", ("tall", (-2.5, -8, 0.5), 0.35), slim=True)
     parts[0].cubes.append(box(-1.5, -9, -1, 1.5, -8, 2, "head"))  # a tuft of fur
-    parts += wings((6, 9), (6, 8), 0.5, fingers=4)
+    parts += wings((6, 7), (6, 6), 0.85, fingers=4)
     parts += tail([(2, 2, 2, 0, "tail"), (1, 2, 1, -0.2, "tail_tip")], first_pitch=0.8)
     return parts
 
@@ -297,11 +298,11 @@ def bat():
 def snake():
     parts = anthro("snake", None, "none", slim=True)
     parts.append(Part("hood", "head", (0, -1, 4), (0.15, 0, 0),
-                      [box(-6, -7, 0, 6, 1, 1, "hood"), box(-5, -8, 0, 5, -7, 1, "hood"), box(-4, 1, 0, 4, 3, 1, "hood")]))
+                      [box(-6, -7, 0, 6, 0, 1, "hood"), box(-5, -8, 0, 5, -7, 1, "hood"), box(-4, 0, 0, 4, 3, 1, "hood")]))
     # The upright torso flows into a long tail lying along the ground behind the snake.
     segs = [(6, 9, 4, 0.0), (6, 6, 4, 1.2), (5, 5, 3, 0.37), (5, 5, 3, 0.0), (4, 5, 2, 0.0),
             (3, 5, 2, 0.0), (2, 4, 1, 0.0), (1, 3, 1, 0.0)]
-    parent, piv = "body", (0, 12, 0)
+    parent, piv = "body", (0, 11.5, 0)
     for i, (w, h, d, pitch) in enumerate(segs):
         name = f"tail_{i + 1}"
         parts.append(Part(name, parent, piv, (pitch, 0, 0),
@@ -316,8 +317,8 @@ def squid():
                                                cbox(0, -13, 1.5, 4, 1, 3, "mantle"),
                                                *pair(box(4, -11, 0, 6, -8, 3, "fin"))]))
     for i, x in enumerate((-3, -1, 1, 3)):
-        parts.append(Part(f"hair_{i}", "head", (x, -2, 4.5), (0.35, 0, 0),
-                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, 0, 1, 3, 1, "tentacle")]))
+        parts.append(Part(f"hair_{i}", "head", (x, -5, 4.5), (0.35, 0, 0),
+                          [cbox(0, 0, 0, 2, 4, 2, "tentacle"), cbox(0, 4, 0, 1, 2, 1, "tentacle")]))
     spots = [(-2.5, -1), (0, -1.2), (2.5, -1), (-2.5, 1), (0, 1.2), (2.5, 1)]
     for i, (x, z) in enumerate(spots):
         roll = 0.18 if x < 0 else (-0.18 if x > 0 else 0)

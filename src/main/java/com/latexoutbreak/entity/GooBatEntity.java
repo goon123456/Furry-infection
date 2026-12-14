@@ -2,6 +2,7 @@ package com.latexoutbreak.entity;
 
 import com.latexoutbreak.infection.Strain;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -18,12 +19,25 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 /** A small flying goo bat that lives in caves and swoops down to bite. */
 public class GooBatEntity extends AbstractLatexBeast {
     public GooBatEntity(EntityType<? extends Monster> type, Level world) {
         super(type, world);
-        this.moveControl = new FlyingMoveControl(this, 20, true);
+        this.moveControl = new FlyingMoveControl(this, 20, true) {
+            @Override
+            public void tick() {
+                // Heading for a point straight above or below, the facing is decided by rounding error and the
+                // bat spins on the spot. Keep whatever way it was facing.
+                boolean vertical = operation == Operation.MOVE_TO
+                        && Mth.square(wantedX - mob.getX()) + Mth.square(wantedZ - mob.getZ()) < 0.09;
+                float yaw = mob.getYRot();
+                super.tick();
+                if (vertical) mob.setYRot(yaw);
+            }
+        };
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -40,10 +54,30 @@ public class GooBatEntity extends AbstractLatexBeast {
 
     @Override
     protected PathNavigation createNavigation(Level world) {
-        FlyingPathNavigation nav = new FlyingPathNavigation(this, world);
+        FlyingPathNavigation nav = new FlyingPathNavigation(this, world) {
+            /**
+             * Flyers skip ahead to any waypoint they can see, and the stock test for "can see" is one thin ray.
+             * Next to a one-block gap that ray slips through beside the wall while the bat's body can't, so it
+             * aims for a point behind the wall and hangs there. Check that the whole body fits along the line.
+             */
+            @Override
+            protected boolean canMoveDirectly(Vec3 from, Vec3 to) {
+                if (!super.canMoveDirectly(from, to)) return false;
+                Vec3 step = to.subtract(from);
+                int steps = Mth.ceil(step.length() / 0.35);
+                AABB box = mob.getBoundingBox();
+                for (int i = 1; i <= steps; i++) {
+                    if (!level.noCollision(mob, box.move(step.scale(i / (double) steps)))) return false;
+                }
+                return true;
+            }
+        };
         nav.setCanOpenDoors(false);
         nav.setCanFloat(true);
         nav.setCanPassDoors(true);
+        // Flying searches every direction, so the default budget runs out behind a couple of walls and the bat
+        // gives up against the first one.
+        nav.setMaxVisitedNodesMultiplier(3f);
         return nav;
     }
 

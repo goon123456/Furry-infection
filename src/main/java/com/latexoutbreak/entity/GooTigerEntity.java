@@ -22,6 +22,12 @@ public class GooTigerEntity extends AbstractLatexBeast {
     @Override public Strain strain() { return Strain.TIGER; }
     @Override public int infectionPerHit() { return 12; }
 
+    /** A cat lands on its feet: its own pounces off a ledge shouldn't hurt it. */
+    @Override
+    protected int calculateFallDamage(float fallDistance, float damageMultiplier) {
+        return super.calculateFallDamage(fallDistance, damageMultiplier) - 5;
+    }
+
     @Override
     protected void initAttackGoals() {
         this.goalSelector.addGoal(1, new PounceGoal(this));
