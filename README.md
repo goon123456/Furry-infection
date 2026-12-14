@@ -20,29 +20,96 @@ the dark. No two creatures are quite the same size: each one is a little taller 
 |---|---|---|---|
 | **Dark Goo Wolf** | Forests, taigas (rarely anywhere) | Tough pack hunter, 28 HP. Packs of 2–4 follow a bigger alpha. At war with white cats | Dark Goo |
 | **White Goo Cat** | Mountains, snowy biomes (rarely anywhere) | Fast but fragile, 16 HP. A stalker. At war with dark wolves | White Goo |
-| **Goo Shark** | Oceans, rivers | Swims fast, strong bite | Goo Shark Tooth |
+| **Goo Shark** | Oceans, rivers | Swims fast and charges, strong bite. Walks out of the water after you, more slowly | Goo Shark Tooth |
 | **Goo Fox** | Taigas, forests | Turns invisible for a moment after every bite | Goo Fox Tail Tuft |
 | **Goo Tiger** | Jungles, savannas | Huge (36 HP, 7 damage); pounces from up to 10 blocks away | Goo Tiger Claw |
 | **Goo Dragon** | Badlands, mountains | Spits infectious goo from range, glides instead of falling | Goo Dragon Scale |
 | **Goo Bat** | Caves (below y=50) | Small, flies and swoops down to bite | Goo Bat Wing Membrane |
 | **Goo Snake** | Jungles, swamps, deserts | Hooded serpent with a poisonous bite. An ambusher | Goo Snake Fang |
-| **Goo Squid** | Deep oceans | Bite blinds you, and it squirts blinding ink when hit | Goo Ink Sac |
-| **Goo Deer** | Plains, meadows, forests | Runs away from you, but charges with its antlers if you get within 4 blocks | Goo Deer Antler |
+| **Goo Squid** | Deep oceans | Comes up from underneath and drags you down. Bite blinds you, and it squirts blinding ink when hit. Can leave the water | Goo Ink Sac |
+| **Goo Deer** | Plains, meadows, forests | Runs away from you, but charges with its antlers if you get within 4 blocks, then bounds off again | Goo Deer Antler |
 
 None of the creatures burn in sunlight. If a creature kills a villager, the villager turns into one.
 
 ![Close-ups of every creature](docs/creatures_side.png)
 
-### How they hunt
+### How they think
 
-* **Pack hunters (dark wolves).** The first wolf of a pack is its **alpha**: 30% bigger, with more health and a
-  harder hit. When the alpha picks a target it howls and the whole pack turns on it. Packmates near the alpha get
-  Strength and Speed, and wander back to it when they have nothing to chase.
-* **Stalkers (white cats).** While you look at a stalking cat it only creeps toward you, very slowly. Look away and
-  it rushes you, and from a few blocks out it lunges.
-* **Ambushers (snakes).** With nothing to hunt, a snake flattens itself into what looks like a goo puddle and goes
-  still and silent. Step within about a block and a half of it and it springs up at you. Hitting the "puddle"
-  wakes it too.
+Goo creatures don't use Minecraft's monster AI. Each one has a brain of its own that sees, hears, hunts, searches
+and gets bored, so you can sneak past them, distract them and lose them, and they can find you again.
+
+**What they see.** A creature looks out of the front of its head, across about 160°. Stay behind it and it can't
+see you at all, unless you come within two or three blocks, when it feels you there (sneaking, you have to all but
+touch it). It also needs a moment to be sure of what it's looking at: half a second up close, three or four seconds
+at the edge of its sight. While it's making you out it stops, stares at you and makes a low noise. That's your
+warning to get out of view. Light matters: in pitch dark it sees less than half as far as in daylight. Sneaking
+nearly halves the distance again, and sprinting gets you noticed sooner.
+
+**What they hear.** They hear where a sound came from, not who made it: they walk over to the spot and look around.
+
+| Sound | Carries |
+|---|---|
+| Sneaking | silent |
+| Walking, swimming, eating, placing a block | 4–5 blocks |
+| Buttons and levers, chests and barrels, firing a bow | 6–7 blocks |
+| Landing from a fall, being hurt, breaking a block | 8–9 blocks |
+| Doors, trapdoors and gates, splashing into water | 10 blocks |
+| An arrow, snowball or anything else thrown, where it lands | 12 blocks |
+| Sprinting | 13 blocks |
+| Note blocks, jukeboxes, goat horns, lightning | 16–32 blocks |
+| Explosions | 48 blocks |
+
+Gunshots, voice chat and facility alarms count too (see below). Because a thrown snowball, egg or arrow makes its
+noise where it lands, you can throw one down a corridor to send them the wrong way.
+
+**The chase.** Once a creature is sure, it commits. Break its line of sight and for two or three seconds it still
+knows where you are; after that it runs to where it last saw you. Stay out of sight for 8 seconds (12 for wolves)
+and it has lost you, and starts to **search**: first the spot it last saw you, then the corners, dark places and
+hiding spots around it, favouring the way you were heading, stopping at each to look around. It keeps that up for
+about 35 seconds (wolves 45) and then gives up. Any noise you make while it's searching brings it straight over.
+
+**Getting to you.** A creature that knows where you are:
+
+* opens wooden doors (iron doors stop it, and lab doors only give way
+  [without power](#doors-that-crush-creatures-that-pry));
+* jumps gaps up to 3 blocks wide (tigers 4), and won't walk off a drop of more than 3 blocks unless you're down there;
+* swims, about as fast as you do without sprinting, and dives after you if you hide under water, coming up for air
+  when its breath runs low;
+* ducks: tigers and alpha wolves are over two blocks tall, but they hunch down and follow you through a
+  two-block-high corridor, a little slower;
+* squeezes through [vents](#lab-building-blocks);
+* goes round lava, fire and cactus instead of through them.
+
+**Packs.** A creature that spots you calls out. Its own kind within 24 blocks join the hunt, and other strains
+within 14 blocks come to see what the noise is (dark and white goo never help each other). Hurt one and its kin
+within 16 blocks turn on you. Hunters of the same strain don't queue up behind each other: the nearest comes straight
+at you, the others swing round to either side, and one runs ahead to cut you off.
+
+**With nobody to hunt** they keep busy:
+
+* **Patrol.** Most walk a circuit of three or four points, stop at each to look around, and move the circuit on
+  after a couple of laps.
+* **Ambush.** Some pick a dark corner or a spot beside a doorway, turn to face the open, crouch and wait, for
+  half a minute to a minute and a half.
+* **Guard.** One that lives by a nest of its strain's crystals stays within a few blocks of it, circles it, watches
+  harder than usual and comes back after a chase.
+
+**Each strain hunts its own way:**
+
+| Strain | Style |
+|---|---|
+| **Dark wolves** | A pack. The first wolf of a pack is its **alpha**: 30% bigger, with more health and a harder hit. When any wolf spots you it howls and the whole pack knows where you are, seen or not. Packmates near the alpha get Strength and Speed, and drift back to it when there's nothing to chase. They track longest and search longest. |
+| **White cats** | Stalkers. While you look at a cat that's hunting you it only creeps toward you, very slowly. Look away and it rushes you, and from a few blocks out it lunges. |
+| **Foxes** | Bite, vanish, and slip round to come at you from another side. Sharp ears. |
+| **Tigers** | Lie in wait more than the others, and pounce from up to 10 blocks away. |
+| **Dragons** | Keep their distance: they hold 6 to 11 blocks off, sidestep, spit goo, and back away if you close in. Corner one and it bites, and if its spit keeps hitting cover it comes in to bite. |
+| **Bats** | See poorly but hear very well, in every direction. They swoop in to bite, then break off to a perch above you and come again. |
+| **Snakes** | Ambushers. With nothing to hunt, a snake flattens itself into what looks like a goo puddle and goes still and silent. Step within about a block and a half of it and it springs up at you; hitting the "puddle" wakes it too. A snake that loses you doesn't search: it becomes a puddle again where it is. |
+| **Sharks** | At home in the water by day and night: fast, and they charge from a distance. They'll walk out after you, but slowly. |
+| **Squids** | Hang in deep, dark water, come at you from below and drag you under. |
+| **Deer** | Not hunters. A deer runs from you, hears you coming a long way off and ignores other creatures' calls, but get within 4 blocks (or hit it) and it charges, hits once and bounds away. |
+
+![A tiger and an alpha wolf ducking under a low ceiling, four creatures lying in wait; a shark and a squid swimming, a wolf and a tiger diving after a villager, and the sea strains coming ashore](docs/ai.png)
 
 ![An alpha and its pack, a snake disguised as a puddle](docs/hunting.png)
 
@@ -79,6 +146,8 @@ and never infects anyone. Wild otters run from you unless you're holding a fish.
 * **Trust can be lost.** Hit your otter and it turns on you at once. Leave it unfed for 3 in-game days and it gets
   hungry and tells you so; after 5 days it goes feral, forgets you and attacks. A grudge fades after a minute, and
   then you can win it back with fish.
+* **Otters dive.** One that's after something under water swims down to it, and it can hold its breath for two
+  minutes before it has to come up.
 
 ![Lumen otters, one sitting, next to a dark goo wolf](docs/otters.png)
 
@@ -144,7 +213,8 @@ them keep working.
   rhythm. Ears flatten and tails lift when they are angry or hurt.
 - **Faces:** creatures blink on their own rhythm, glare with their brows down while hunting or attacking, and squeeze
   their eyes shut when hurt.
-- **Moving:** creatures lean into a run and paddle when swimming. White Goo Cats crouch low while stalking.
+- **Moving:** creatures lean into a run and paddle when swimming. Any creature lying in wait crouches low, and so does
+  a cat that's stalking you. Tigers and alpha wolves hunch down to get under a low ceiling.
 - **Combat:** creatures raise their claws when they have a target. Each strain has its own attack: alternating claw
   swipes, a lunging bite (sharks and snakes), a headbutt (deer), a tentacle lash (squids), and a bite or tail whip
   (dragons). A hit makes them flinch.
@@ -223,9 +293,9 @@ recipe book. Creative players can craft everything.
   creatures are burned and slowed, and transformed players are slowed. Two doors with sprayers between them make an
   airlock. A redstone signal switches it off.
 * **Vents**: solid for people, but goo creatures and transformed players squeeze through them (and can still stand on
-  top). Transformed players sneak into a vent to drop into a crawl. A creature that can't reach its prey squeezes into a
-  nearby vent and crawls through vent tunnels after it. Creatures now remember prey that ducks out of sight for 10
-  seconds, so hiding behind a wall with a vent in it won't save you.
+  top). Transformed players sneak into a vent to drop into a crawl. A creature that can't reach where it's going squeezes
+  into a nearby vent and crawls through vent tunnels to get there: chasing, searching or coming to look at a noise.
+  Every strain does it, sharks and squids included.
 * **Furniture and props:** Lab Desk, Lab Computer (use it to read a random entry from the facility's logs), Locker (holds
   27 stacks; stack two for a full-height locker), Lab Shelf, Goo Hazard Sign and a glowing Exit Sign.
 
@@ -507,12 +577,12 @@ rifle or a shotgun blast at close range far fewer. Juveniles have half the healt
 * **Goo absorbs bullets**: body shots lose 15% of their damage. Headshots, fire and explosions don't.
 * **Flinch**: a bullet staggers a creature for a moment (at most every 1.5 seconds). Tigers and alpha wolves shrug it
   off.
-* **Gunfire is loud**: every creature within 32 blocks that isn't already hunting comes after the shooter. A gun with
-  a silencer or suppressor carries only a quarter as far.
+* **Gunfire is loud**: every creature within 32 blocks that isn't already on someone's heels comes to where the shot
+  was fired. A gun with a silencer or suppressor carries only a quarter as far.
 
 **Simple Voice Chat.** The infected can hear you talk. Normal talking carries about 16 blocks, shouting up to 32, quiet
 talk less, and whispering (Simple Voice Chat's whisper key) only 4. Creatures in earshot that aren't already hunting
-come after you, through walls, so keep your voice down when they're close. Transformed players are safe from their own
+come to where they heard you, through walls, so keep your voice down when they're close. Transformed players are safe from their own
 strain as usual.
 
 ## Recipe viewers and tooltips

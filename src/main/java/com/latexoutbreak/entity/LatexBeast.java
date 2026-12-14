@@ -10,12 +10,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.goal.GoalSelector;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.animal.IronGolem;
-import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -30,10 +24,8 @@ public interface LatexBeast {
     /** True while this beast is creeping low after prey (the stalker's crouch). */
     default boolean isStalking() { return false; }
 
-    /** Beasts that can crouch and stalk. */
-    interface Stalker {
-        void setStalking(boolean stalking);
-    }
+    /** This beast's mind. Null on the client. */
+    default com.latexoutbreak.entity.brain.BeastBrain brain() { return null; }
 
     /** True while this beast is disguised (the ambusher lying flat as a harmless-looking puddle). */
     default boolean isDisguised() { return false; }
@@ -55,20 +47,6 @@ public interface LatexBeast {
             return rivals(self.strain(), other.strain());
         }
         return true;
-    }
-
-    /** Replaces vanilla targeting with latex-beast targeting. */
-    static <T extends PathfinderMob & LatexBeast> void setUpTargets(T mob, GoalSelector targetSelector) {
-        targetSelector.removeAllGoals(goal -> true);
-        targetSelector.addGoal(1, new HurtByTargetGoal(mob));
-        // Hunters remember prey that ducks out of sight for 10 seconds, long enough to find a way round (or a vent).
-        targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(mob, Player.class, 10, true, false, t -> isEnemy(mob, t))
-                .setUnseenMemoryTicks(200));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, AbstractVillager.class, 10, true, false, null)
-                .setUnseenMemoryTicks(200));
-        targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(mob, IronGolem.class, 10, true, false, null));
-        targetSelector.addGoal(4, new NearestAttackableTargetGoal<>(mob, Mob.class, 20, true, false,
-                t -> t instanceof LatexBeast && isEnemy(mob, t)));
     }
 
     /** Called after a successful melee hit. */

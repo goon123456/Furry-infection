@@ -46,7 +46,7 @@ public final class BeastAnimator {
      */
     public static final class Mood {
         private float lastAge = Float.NaN, lastAttack;
-        private float hunt, idle, swim, stalk, air, run;
+        private float hunt, idle, swim, stalk, air, run, duck;
         /** Which arm the current claw swing uses: 1 right, -1 left. Flips with every new swing. */
         private int side = 1;
 
@@ -56,6 +56,9 @@ public final class BeastAnimator {
         public float stalk() { return smooth(stalk); }
         public float air() { return smooth(air); }
         public float run() { return smooth(run); }
+        private float duckDrop;
+        /** How far into its duck under a low ceiling it is, 0 to 1. */
+        public float duck() { return smooth(duck); }
     }
 
     private static final Map<LivingEntity, Mood> MOODS = new WeakHashMap<>();
@@ -66,6 +69,19 @@ public final class BeastAnimator {
 
     private static boolean swimming(LivingEntity entity) {
         return entity.isInWater() && !entity.onGround() && !(entity instanceof Player && entity.isVisuallySwimming());
+    }
+
+    /** How far a full stalking crouch lowers the top of the head, in model pixels (see {@link #lean}). */
+    private static final float STALK_DROP = 4.2f * 1.15f;
+
+    /**
+     * How far a creature has to lower its head to get under the ceiling it's ducking beneath, in pixels of the
+     * 32-pixel figure, with a little to spare for its ears. Zero when it isn't ducking.
+     */
+    private static float duckDrop(LivingEntity entity) {
+        if (!(entity instanceof com.latexoutbreak.entity.AbstractLatexBeast beast) || !beast.isDucking()) return 0;
+        float standing = entity.getType().getDimensions().height() * entity.getScale() * com.latexoutbreak.client.AnthroBeastRenderer.variety(entity)[0];
+        return 32f * Math.max(0, 1 - entity.getBbHeight() / standing) + 3.5f;
     }
 
     /** Advances this entity's eased states to this frame and returns them. Call once per setupAnim, first. */
@@ -93,6 +109,9 @@ public final class BeastAnimator {
         md.stalk = ease(md.stalk, stalking ? 1 : 0, dt * 0.12f);
         md.air = ease(md.air, airborne ? 1 : 0, dt * 0.25f);
         md.run = ease(md.run, run, dt * 0.2f);
+        float drop = duckDrop(entity);
+        if (drop > 0) md.duckDrop = drop;
+        md.duck = ease(md.duck, drop > 0 ? 1 : 0, dt * 0.15f);
 
         float attack = m.attackTime;
         if (attack > 0 && (md.lastAttack <= 0 || attack < md.lastAttack - 0.5f)) md.side = -md.side; // a new swing
@@ -113,7 +132,10 @@ public final class BeastAnimator {
         if (md.run() > 0) run(m, md.run());
         if (md.swim() > 0) swim(m, age, md.swim());
         if (md.air() > 0 && m.rightWing() != null) fly(m, md.air());
-        if (md.stalk() > 0) stalk(m, age, limbDistance, md.stalk());
+        float drop = md.duck() * md.duckDrop;
+        float low = Math.max(md.stalk(), Math.min(1, drop / STALK_DROP));
+        if (low > 0) stalk(m, age, limbDistance, low);
+        if (drop > STALK_DROP) stoop(m, drop - STALK_DROP);
         if (md.idle() > 0) idleHead(m, entity, age, md.idle());
         if (md.air() < 1 && md.swim() < 1 && action == null) idleWings(m, entity, age, (1 - md.air()) * (1 - md.swim()));
 
@@ -276,6 +298,22 @@ public final class BeastAnimator {
             m.tail().get(0).xRot += 0.5f * w;
             for (int i = 1; i < m.tail().size(); i++) m.tail().get(i).yRot += Mth.sin(age * 0.6f - i) * 0.2f * w; // tip twitches
         }
+        m.hat.copyFrom(m.head);
+    }
+
+    /**
+     * Lower still than a stalk, for the big ones under a low ceiling: the torso tips over from the hips until the
+     * head has come down {@code pixels} more, close to going on all fours.
+     */
+    private static void stoop(AnthroBeastModel<?> m, float pixels) {
+        float already = 0.5f * 1.15f; // how far the stalk has tipped the torso
+        float angle = (float) Math.acos(Mth.clamp(Mth.cos(already) - pixels / 12f, -1, 1)) - already;
+        float before = m.head.z;
+        pitchBody(m, angle);
+        m.head.xRot -= angle * 0.85f; // still looking ahead, not at the floor
+        // keep its weight over its feet: everything slides back half as far as the head went forward
+        float back = (before - m.head.z) * 0.5f;
+        for (ModelPart part : new ModelPart[]{m.body, m.head, m.rightArm, m.leftArm, m.rightLeg, m.leftLeg}) part.z += back;
         m.hat.copyFrom(m.head);
     }
 

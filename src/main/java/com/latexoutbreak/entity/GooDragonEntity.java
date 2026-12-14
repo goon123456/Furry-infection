@@ -4,8 +4,6 @@ import com.latexoutbreak.infection.Strain;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.level.Level;
@@ -18,18 +16,6 @@ public class GooDragonEntity extends AbstractLatexBeast implements RangedAttackM
     public static AttributeSupplier.Builder createAttributes() { return beastAttributes(30, 5, 0.26); }
 
     @Override public Strain strain() { return Strain.DRAGON; }
-
-    @Override
-    protected void initAttackGoals() {
-        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.0, 30, 50, 14.0f) {
-            @Override
-            public boolean canUse() {
-                LivingEntity t = GooDragonEntity.this.getTarget();
-                return super.canUse() && t != null && GooDragonEntity.this.distanceToSqr(t) > 9;
-            }
-        });
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
-    }
 
     @Override
     public void performRangedAttack(LivingEntity target, float pullProgress) {

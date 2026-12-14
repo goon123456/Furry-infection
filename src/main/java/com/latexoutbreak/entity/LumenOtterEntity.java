@@ -43,13 +43,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * The lumen otter: a small, rare, shy creature of glowing teal goo that lives by rivers, swamps and lush caves.
  * It isn't a strain and can't infect anyone. Wild ones flee from people, but hold out a fish and one may come
- * closer; feed it and it may decide to trust you. A tame otter follows you, fights any latex beast it sees, and
- * can be told to sit (sneak + use with an empty hand).
+ * closer; feed it and it may decide to trust you. A tame otter follows you, fights any latex beast it sees (diving
+ * after the ones under water), and can be told to sit (sneak + use with an empty hand).
  * <p>
  * Trust can be lost. Hurt it and it turns on you at once. Leave it unfed for days and it grows hungry, then feral:
  * it forgets you and attacks.
@@ -66,9 +67,14 @@ public class LumenOtterEntity extends TamableAnimal {
     private boolean warnedHungry;
     @Nullable private UUID grudge;
     private int grudgeTicks;
+    /** Swimming down after something under water (and, when its breath runs low, on its way back up). */
+    private boolean diving, surfacing;
 
     public LumenOtterEntity(EntityType<? extends TamableAnimal> type, Level world) {
         super(type, world);
+        this.moveControl = new com.latexoutbreak.entity.brain.BeastMoveControl(this); // keeps steering while it swims
+        var swim = getAttribute(Attributes.WATER_MOVEMENT_EFFICIENCY); // and it's an otter
+        if (swim != null) swim.setBaseValue(1.0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -85,7 +91,10 @@ public class LumenOtterEntity extends TamableAnimal {
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(0, new FloatGoal(this) {
+            @Override public boolean canUse() { return !diving && super.canUse(); }
+            @Override public boolean canContinueToUse() { return !diving && super.canContinueToUse(); }
+        });
         this.goalSelector.addGoal(1, new PanicGoal(this, 1.5) {
             @Override public boolean canUse() { return !isTame() && grudge == null && super.canUse(); }
         });
@@ -193,9 +202,32 @@ public class LumenOtterEntity extends TamableAnimal {
         }
     }
 
+    /** Otters hold their breath for two minutes. */
+    @Override
+    public int getMaxAirSupply() { return 2400; }
+
+    /**
+     * An otter is at home under water: when what it's fighting is below the surface it goes down after it instead
+     * of bobbing about overhead, and comes up when it needs air.
+     */
+    private void dive() {
+        diving = false;
+        if (getAirSupply() < 100) surfacing = true;
+        else if (getAirSupply() > getMaxAirSupply() / 2) surfacing = false;
+        LivingEntity target = getTarget();
+        if (surfacing || target == null || !target.isAlive() || !isInWater() || !target.isInWater()) return;
+        Vec3 to = target.position().add(0, target.getBbHeight() * 0.4, 0).subtract(position());
+        if (to.y > 0.2 || to.x * to.x + to.z * to.z > 64) return;
+        diving = true;
+        double len = to.length();
+        if (len > 0.3) setDeltaMovement(getDeltaMovement().add(to.scale(0.06 / len)));
+        getLookControl().setLookAt(target, 30f, 30f);
+    }
+
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        dive();
         if (grudge != null && --grudgeTicks <= 0) {
             grudge = null;
             setTarget(null);

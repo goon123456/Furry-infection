@@ -25,8 +25,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A hooded goo serpent from jungles, swamps and deserts. Its bite is venomous as well as infectious.
- * An ambusher: when it has nothing to hunt it flattens itself into what looks like a harmless puddle of goo,
- * and springs up at whoever steps on it.
+ * An ambusher: when it has nothing to hunt it finds a spot where people walk, flattens itself into what looks like
+ * a harmless puddle of goo, and springs up at whoever steps on it.
  */
 public class GooSnakeEntity extends AbstractLatexBeast {
     private static final EntityDataAccessor<Boolean> HIDDEN = SynchedEntityData.defineId(GooSnakeEntity.class, EntityDataSerializers.BOOLEAN);
@@ -79,7 +79,15 @@ public class GooSnakeEntity extends AbstractLatexBeast {
             return;
         }
         if (hideCooldown > 0) hideCooldown--;
-        else if (getTarget() == null && onGround() && !isInWater() && random.nextInt(120) == 0) setHidden(true);
+    }
+
+    /** Melts into a puddle where it is, if it's able to just now. Its brain picks the place. */
+    public boolean tryHide() {
+        if (isHidden()) return true;
+        if (hideCooldown > 60) hideCooldown = 60; // settling in doesn't take long
+        if (hideCooldown > 0 || getTarget() != null || !onGround() || isInWater()) return false;
+        setHidden(true);
+        return true;
     }
 
     private LivingEntity findPrey(ServerLevel world) {

@@ -3,7 +3,6 @@ package com.latexoutbreak.entity;
 import com.latexoutbreak.LatexOutbreak;
 import com.latexoutbreak.ModSounds;
 import com.latexoutbreak.infection.Strain;
-import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -33,7 +31,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * A pack-hunting wolf made of dark latex. Packs spawn together around a bigger alpha: the alpha shares its prey
- * with the pack, its howl rallies them, and packmates near it hit harder and run faster.
+ * with the pack, its howl rallies them, and packmates near it hit harder and run faster. How the pack hunts is in
+ * {@link com.latexoutbreak.entity.brain.Style}.
  */
 public class DarkGooWolfEntity extends AbstractLatexBeast {
     private static final EntityDataAccessor<Boolean> ALPHA = SynchedEntityData.defineId(DarkGooWolfEntity.class, EntityDataSerializers.BOOLEAN);
@@ -94,18 +93,13 @@ public class DarkGooWolfEntity extends AbstractLatexBeast {
         return world.noCollision(this, getType().getDimensions().scale(1.3f).makeBoundingBox(position()).deflate(1.0E-4));
     }
 
-    @Override
-    protected void registerGoals() {
-        super.registerGoals();
-        this.goalSelector.addGoal(6, new FollowAlphaGoal(this));
-    }
-
     private List<DarkGooWolfEntity> pack() {
         return level().getEntitiesOfClass(DarkGooWolfEntity.class, getBoundingBox().inflate(PACK_RANGE),
                 w -> w != this && w.isAlive() && !w.isAlpha());
     }
 
-    private DarkGooWolfEntity nearestAlpha() {
+    /** The pack leader within range, if this wolf has one. */
+    public DarkGooWolfEntity nearestAlpha() {
         DarkGooWolfEntity best = null;
         double bestD = Double.MAX_VALUE;
         for (DarkGooWolfEntity w : level().getEntitiesOfClass(DarkGooWolfEntity.class, getBoundingBox().inflate(PACK_RANGE),
@@ -157,46 +151,5 @@ public class DarkGooWolfEntity extends AbstractLatexBeast {
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         entityData.set(ALPHA, tag.getBoolean("Alpha")); // attribute modifiers are saved with the attributes
-    }
-
-    /** Packmates without prey stay near their alpha. */
-    static class FollowAlphaGoal extends Goal {
-        private final DarkGooWolfEntity wolf;
-        private DarkGooWolfEntity alpha;
-        private int repath;
-
-        FollowAlphaGoal(DarkGooWolfEntity wolf) {
-            this.wolf = wolf;
-            setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (wolf.isAlpha() || wolf.getTarget() != null || wolf.tickCount % 20 != 0) return false;
-            alpha = wolf.nearestAlpha();
-            return alpha != null && wolf.distanceToSqr(alpha) > 36;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return alpha != null && alpha.isAlive() && wolf.getTarget() == null && wolf.distanceToSqr(alpha) > 9;
-        }
-
-        @Override
-        public void start() { repath = 0; }
-
-        @Override
-        public void stop() {
-            alpha = null;
-            wolf.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            if (--repath <= 0) {
-                repath = 10;
-                wolf.getNavigation().moveTo(alpha, 1.0);
-            }
-        }
     }
 }

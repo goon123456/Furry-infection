@@ -54,6 +54,7 @@ public class LatexOutbreak {
         Infection.init(modBus);
         com.latexoutbreak.ability.StrainAbilities.init();
         com.latexoutbreak.entity.Rivalry.init();
+        Noise.init();
         com.latexoutbreak.worldgen.ModFeatures.init(modBus);
         com.latexoutbreak.lab.LabRegistry.init(modBus);
         com.latexoutbreak.research.ResearchRegistry.init(modBus);

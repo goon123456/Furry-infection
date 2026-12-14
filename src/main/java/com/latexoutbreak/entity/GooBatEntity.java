@@ -10,10 +10,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomFlyingGoal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
@@ -67,7 +63,10 @@ public class GooBatEntity extends AbstractLatexBeast {
                 int steps = Mth.ceil(step.length() / 0.35);
                 AABB box = mob.getBoundingBox();
                 for (int i = 1; i <= steps; i++) {
-                    if (!level.noCollision(mob, box.move(step.scale(i / (double) steps)))) return false;
+                    AABB at = box.move(step.scale(i / (double) steps));
+                    if (!level.noCollision(mob, at)) return false;
+                    // the stock ray ignores liquids, and a short cut across a lava pool is no short cut
+                    if (level.getFluidState(BlockPos.containing(at.getCenter())).is(net.minecraft.tags.FluidTags.LAVA)) return false;
                 }
                 return true;
             }
@@ -79,15 +78,6 @@ public class GooBatEntity extends AbstractLatexBeast {
         // gives up against the first one.
         nav.setMaxVisitedNodesMultiplier(3f);
         return nav;
-    }
-
-    @Override
-    protected void registerGoals() {
-        this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.4, true));
-        this.goalSelector.addGoal(6, new WaterAvoidingRandomFlyingGoal(this, 1.0));
-        this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-        initTargets();
     }
 
     @Override
